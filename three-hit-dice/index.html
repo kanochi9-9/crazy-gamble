@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>THREE HIT DICE | THE GAME OF PREDICTION</title>
+<meta name="description" content="サイコロの出目をDとUに変換し、3文字のパターンを予想してCPUと競うカジノ風ゲーム。実際のお金は使いません。">
+<style>
+  :root{
+    --gold:#d4af37; --gold-light:#f3d97b; --gold-dark:#8a6d1f;
+    --red:#6d0a16; --red-deep:#3d060c; --red-bright:#c8102e;
+    --black:#070708; --panel:rgba(14,13,16,.94); --white:#fffdf5;
+    --green:#2ecc71;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{
+    min-height:100svh;color:var(--white);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+    background:
+      radial-gradient(ellipse 95% 50% at 50% -8%, rgba(143,15,29,.5), transparent 62%),
+      radial-gradient(ellipse 75% 45% at 50% 112%, rgba(212,175,55,.14), transparent 60%),
+      linear-gradient(180deg,#141318 0%,#050506 100%);
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:10px 12px 18px;display:flex;flex-direction:column;min-height:100svh;}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .back-btn{
+    display:inline-flex;align-items:center;gap:4px;text-decoration:none;
+    border:1px solid rgba(212,175,55,.7);border-radius:999px;
+    background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;
+    padding:7px 16px;font-size:13px;font-weight:700;letter-spacing:.1em;white-space:nowrap;
+  }
+  .back-btn:hover{box-shadow:0 0 0 1px var(--gold),0 0 14px rgba(212,175,55,.35);}
+  .record{font-size:12px;color:#cbb26a;letter-spacing:.08em;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .record b{color:#fff;font-size:13px;}
+
+  header{text-align:center;padding:4px 0 0;}
+  h1{
+    margin:0;font-family:Georgia,"Times New Roman","Hiragino Mincho ProN",serif;
+    font-size:clamp(26px,6.8vw,46px);letter-spacing:.16em;text-indent:.16em;font-weight:700;
+    background:linear-gradient(180deg,#fff6c9 0%,var(--gold-light) 35%,var(--gold) 55%,#9a7b24 80%,var(--gold-light) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.85));
+  }
+  .subtitle{margin:1px 0 0;font-size:10px;letter-spacing:.42em;text-indent:.42em;color:#e8d9a0;}
+
+  /* ---------- status ---------- */
+  .statusbar{display:flex;gap:8px;justify-content:center;margin:10px 0 8px;}
+  .stat{
+    background:var(--panel);border:1px solid rgba(212,175,55,.55);border-radius:12px;
+    padding:5px 18px;text-align:center;min-width:128px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 3px 10px rgba(0,0,0,.5);
+  }
+  .stat .label{display:block;font-size:9px;letter-spacing:.3em;color:#cbb26a;}
+  .stat .value{display:block;font-size:20px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;}
+  .stat .value small{font-size:12px;color:#e8d9a0;font-weight:600;}
+
+  /* ---------- history & message ---------- */
+  .history{
+    min-height:38px;display:flex;align-items:center;gap:5px;overflow-x:auto;
+    padding:4px 6px;scrollbar-width:none;
+  }
+  .history::-webkit-scrollbar{display:none;}
+  .history .empty{margin:0 auto;font-size:12px;color:#9d8f68;letter-spacing:.15em;}
+  .hist-chip{
+    flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-weight:800;font-size:14px;line-height:1;
+    border:2px dashed rgba(255,255,255,.55);color:#fff;
+  }
+  .hist-chip small{font-size:8px;font-weight:600;opacity:.85;}
+  .hist-chip.d{background:radial-gradient(circle at 35% 30%,#3a3a42,#101014);}
+  .hist-chip.u{background:radial-gradient(circle at 35% 30%,#d21f3c,#6d0a16);}
+  .hist-chip.recent{border-style:solid;border-color:var(--gold-light);box-shadow:0 0 10px rgba(212,175,55,.65);}
+  .message{
+    margin:2px 0 10px;text-align:center;font-size:15px;font-weight:700;min-height:22px;
+    color:#f3ead2;text-shadow:0 1px 3px rgba(0,0,0,.8);
+  }
+  .message.win{color:var(--green);font-size:19px;}
+  .message.lose{color:#ff5b6e;font-size:19px;}
+  .message.draw{color:var(--gold-light);font-size:19px;}
+
+  /* ---------- pattern cards ---------- */
+  .board{
+    flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-content:stretch;
+    padding:14px;border-radius:24px;position:relative;
+    background:radial-gradient(ellipse 88% 72% at 50% 40%, #8f0f1d 0%, var(--red) 52%, #42050d 100%);
+    border:3px solid var(--gold);
+    box-shadow:inset 0 0 0 2px #3d2c05,inset 0 0 60px rgba(0,0,0,.55),0 14px 34px rgba(0,0,0,.65);
+  }
+  .board::before{content:"";position:absolute;inset:8px;border:1px solid rgba(243,217,123,.45);border-radius:17px;pointer-events:none;}
+  .card{
+    appearance:none;cursor:pointer;position:relative;color:var(--white);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:16px 4px 10px;border-radius:16px;
+    background:linear-gradient(165deg,rgba(26,24,30,.96),rgba(8,8,10,.96));
+    border:2px solid rgba(212,175,55,.4);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.8),0 6px 16px rgba(0,0,0,.55);
+    transition:transform .1s,box-shadow .18s,border-color .18s;
+    font-family:inherit;
+  }
+  .card:hover:not(:disabled){border-color:rgba(243,217,123,.85);}
+  .card:active:not(:disabled){transform:translateY(1px);}
+  .card:disabled{cursor:default;}
+  .card.you{border-color:var(--gold-light);box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(212,175,55,.55),inset 0 0 22px rgba(212,175,55,.14);}
+  .card.cpu{border-color:#ff5b6e;box-shadow:0 0 0 2px rgba(200,16,46,.85),0 0 16px rgba(200,16,46,.5),inset 0 0 22px rgba(200,16,46,.16);}
+  .card.you.cpu{border-color:var(--gold-light);box-shadow:0 0 0 2px var(--gold),0 0 0 4px rgba(200,16,46,.8),0 0 20px rgba(212,175,55,.6);}
+  .card.reach-you{animation:reachYou .65s ease-in-out infinite alternate;}
+  .card.reach-cpu{animation:reachCpu .65s ease-in-out infinite alternate;}
+  .card.reach-you.reach-cpu{animation:reachBoth .65s ease-in-out infinite alternate;}
+  @keyframes reachYou{from{box-shadow:0 0 0 2px var(--gold),0 0 8px rgba(46,204,113,.35);}to{box-shadow:0 0 0 3px var(--green),0 0 26px rgba(46,204,113,.95);}}
+  @keyframes reachCpu{from{box-shadow:0 0 0 2px rgba(200,16,46,.8),0 0 8px rgba(255,59,48,.35);}to{box-shadow:0 0 0 3px #ff3b30,0 0 26px rgba(255,59,48,.95);}}
+  @keyframes reachBoth{from{box-shadow:0 0 0 3px var(--green),0 0 10px rgba(46,204,113,.5);}to{box-shadow:0 0 0 3px #ff3b30,0 0 26px rgba(255,59,48,.9);}}
+  .badges{position:absolute;top:6px;left:0;right:0;display:flex;justify-content:center;gap:5px;min-height:17px;}
+  .badge{font-size:9px;font-weight:800;letter-spacing:.18em;padding:2px 8px;border-radius:999px;line-height:1.35;}
+  .badge.you{background:linear-gradient(180deg,#f3d97b,#b8912a);color:#241a02;}
+  .badge.cpu{background:linear-gradient(180deg,#e0334d,#8f0f1d);color:#fff;}
+  .plate{
+    width:min(92px,86%);aspect-ratio:1.55;border-radius:50%;margin-top:12px;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(ellipse at 50% 38%, #4c4c56 0%, #232329 55%, #0c0c0f 100%);
+    border:2px solid rgba(212,175,55,.75);
+    box-shadow:inset 0 6px 14px rgba(0,0,0,.85),inset 0 -3px 8px rgba(255,255,255,.08),0 5px 12px rgba(0,0,0,.6);
+  }
+  .die{
+    width:clamp(34px,9.5vw,50px);aspect-ratio:1;border-radius:19%;
+    background:linear-gradient(145deg,#ffffff,#e9e2cf);
+    box-shadow:0 4px 9px rgba(0,0,0,.65),inset 0 -3px 6px rgba(0,0,0,.18);
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+    padding:13%;
+  }
+  .die .pip{border-radius:50%;align-self:center;justify-self:center;width:82%;aspect-ratio:1;}
+  .die .pip.on{background:#17171c;box-shadow:inset 0 1px 2px rgba(0,0,0,.7);}
+  .die .pip.on.red{background:#c8102e;}
+  .die .q{grid-column:1/4;grid-row:1/4;display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,serif;font-weight:700;color:#8a6d1f;font-size:clamp(20px,5.5vw,28px);}
+  .die.rolling{animation:roll .62s cubic-bezier(.3,.7,.4,1);}
+  @keyframes roll{
+    0%{transform:rotate(0deg) translate(0,0) scale(1);}
+    25%{transform:rotate(140deg) translate(4px,-5px) scale(1.08);}
+    55%{transform:rotate(260deg) translate(-4px,3px) scale(.96);}
+    80%{transform:rotate(335deg) translate(2px,-2px) scale(1.03);}
+    100%{transform:rotate(360deg) translate(0,0) scale(1);}
+  }
+  .pattern{
+    margin-top:6px;font-family:Georgia,"Times New Roman",serif;font-weight:700;
+    font-size:clamp(21px,6vw,32px);letter-spacing:.14em;text-indent:.14em;line-height:1.15;
+  }
+  .pattern .d{color:#f5f1e3;}
+  .pattern .u{color:#ff8296;}
+  .pattern .hit{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px;text-decoration-thickness:3px;}
+
+  /* ---------- controls ---------- */
+  .controls{padding-top:12px;}
+  .bet-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;}
+  .bet-label{font-size:12px;letter-spacing:.25em;color:#cbb26a;font-weight:700;}
+  .quick-btn{
+    appearance:none;cursor:pointer;border:1px solid rgba(212,175,55,.7);border-radius:999px;
+    background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;
+    padding:8px 15px;font-size:13px;font-weight:700;min-height:38px;font-family:inherit;
+  }
+  .quick-btn:hover:not(:disabled){box-shadow:0 0 0 1px var(--gold);}
+  .quick-btn:disabled{opacity:.35;cursor:not-allowed;}
+  .bet-input-wrap{display:inline-flex;align-items:center;gap:5px;background:var(--panel);
+    border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:4px 8px 4px 16px;}
+  #betInput{
+    width:62px;background:transparent;border:none;outline:none;color:#fff;
+    font-size:18px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;font-family:inherit;
+  }
+  .bet-input-wrap small{color:#e8d9a0;font-size:12px;padding-right:6px;}
+  .slider-row{display:flex;justify-content:center;padding:8px 6px 2px;}
+  input[type=range]{width:min(520px,100%);accent-color:var(--gold);height:30px;cursor:pointer;}
+  input[type=range]:disabled{cursor:not-allowed;opacity:.4;}
+  .action-row{display:flex;justify-content:center;gap:10px;padding-top:8px;flex-wrap:wrap;}
+  .big-btn{
+    appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;
+    min-width:min(320px,86vw);min-height:56px;padding:14px 34px;
+    font-size:18px;font-weight:800;letter-spacing:.18em;text-indent:.18em;
+    color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 55%,#a8821f);
+    border:2px solid #ffe9a3;
+    box-shadow:0 8px 22px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.7);
+    transition:transform .08s,box-shadow .15s,opacity .15s;
+  }
+  .big-btn:hover:not(:disabled){box-shadow:0 8px 26px rgba(0,0,0,.6),0 0 20px rgba(212,175,55,.55);}
+  .big-btn:active:not(:disabled){transform:translateY(2px);}
+  .big-btn:disabled{opacity:.4;cursor:not-allowed;}
+  .reset-btn{
+    appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;
+    min-height:56px;padding:14px 26px;font-size:15px;font-weight:800;letter-spacing:.1em;
+    color:#fff;background:linear-gradient(180deg,#c8102e,#6d0a16);
+    border:2px solid #ff8296;box-shadow:0 8px 22px rgba(0,0,0,.6);
+  }
+  .howto{margin:12px auto 0;max-width:640px;text-align:center;font-size:12px;line-height:1.75;color:#b9a888;}
+  footer{margin-top:8px;text-align:center;font-size:11px;color:#8d7f5e;}
+
+  @media (max-height:700px){
+    .wrap{padding-top:6px;}
+    h1{font-size:clamp(22px,6vw,34px);}
+    .stat{padding:3px 14px;} .stat .value{font-size:17px;}
+    .history{min-height:32px;} .hist-chip{width:26px;height:26px;font-size:12px;}
+    .message{margin-bottom:6px;font-size:14px;min-height:19px;}
+    .board{gap:7px;padding:10px;}
+    .card{padding:13px 2px 7px;}
+    .plate{margin-top:9px;}
+    .pattern{font-size:clamp(18px,5.4vw,26px);}
+    .big-btn{min-height:50px;padding:11px 28px;font-size:16px;}
+    .howto{display:none;}
+  }
+  @media (max-width:420px){
+    .board{gap:7px;padding:10px;}
+    .stat{min-width:112px;padding:5px 10px;}
+    .record{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back-btn" href="../">← トップ</a>
+    <span class="record">戦績 <b id="recordValue">0勝 0敗 0分</b></span>
+  </div>
+
+  <header>
+    <h1>THREE HIT DICE</h1>
+    <p class="subtitle">THE GAME OF PREDICTION</p>
+  </header>
+
+  <div class="statusbar">
+    <div class="stat"><span class="label">YOUR CHIPS</span><span class="value" id="chipsValue">100<small> 枚</small></span></div>
+    <div class="stat"><span class="label">YOUR BET</span><span class="value" id="betValue">10<small> 枚</small></span></div>
+  </div>
+
+  <div class="history" id="history" aria-label="出目履歴"></div>
+  <p class="message" id="message" role="status" aria-live="polite"></p>
+
+  <main class="board" id="board" aria-label="予想パターン選択"></main>
+
+  <section class="controls" aria-label="ベットと操作">
+    <div id="betControls">
+      <div class="bet-row">
+        <span class="bet-label">ベット</span>
+        <button type="button" class="quick-btn" data-bet="10">10</button>
+        <button type="button" class="quick-btn" data-bet="50">50</button>
+        <button type="button" class="quick-btn" data-bet="100">100</button>
+        <button type="button" class="quick-btn" data-bet="max">MAX</button>
+        <span class="bet-input-wrap">
+          <input id="betInput" type="number" inputmode="numeric" min="1" max="100" step="1" value="10" aria-label="ベット額">
+          <small>枚</small>
+        </span>
+      </div>
+      <div class="slider-row">
+        <input id="betSlider" type="range" min="1" max="100" step="1" value="10" aria-label="ベット額スライダー">
+      </div>
+    </div>
+    <div class="action-row">
+      <button type="button" class="big-btn" id="actionBtn">ゲーム開始</button>
+      <button type="button" class="reset-btn" id="resetBtn" hidden>100枚にリセット</button>
+    </div>
+    <p class="howto">出目1〜3はD、4〜6はU。直近3文字が自分の予想と一致したら勝ち、賭け金の2倍が戻ります。</p>
+    <footer>実際のお金は使いません。チップと戦績はお使いのブラウザに保存されます。</footer>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var PATTERNS = ["DDD","DDU","DUD","DUU","UDD","UDU","UUD","UUU"];
+  var SAVE_KEY = "three-hit-dice-save-v1";
+  var PIP_MAP = {
+    1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]
+  };
+
+  var els = {};
+  ["board","history","message","chipsValue","betValue","recordValue",
+   "betControls","betInput","betSlider","actionBtn","resetBtn"].forEach(function(id){
+    els[id] = document.getElementById(id);
+  });
+  var quickBtns = Array.prototype.slice.call(document.querySelectorAll(".quick-btn"));
+
+  var save = loadSave();
+  var state = {
+    phase: "setup",           // setup | playing | rolling | finished
+    chips: save.chips,
+    bet: save.bet || 10,
+    playerPattern: null,
+    cpuPattern: randomPattern(),
+    history: [],              // [{value:1-6, letter:"D"|"U"}]
+    stats: save.stats
+  };
+  state.bet = clampBet(state.bet);
+
+  function loadSave(){
+    var fallback = { chips:100, bet:10, stats:{wins:0,losses:0,draws:0} };
+    try{
+      var raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return fallback;
+      var data = JSON.parse(raw);
+      if(typeof data.chips !== "number" || data.chips < 0) return fallback;
+      var s = data.stats || {};
+      return {
+        chips: Math.floor(data.chips),
+        bet: (typeof data.bet === "number") ? Math.floor(data.bet) : 10,
+        stats: {
+          wins: Math.max(0, Math.floor(s.wins||0)),
+          losses: Math.max(0, Math.floor(s.losses||0)),
+          draws: Math.max(0, Math.floor(s.draws||0))
+        }
+      };
+    }catch(e){ return fallback; }
+  }
+  function persist(){
+    try{
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        chips: state.chips, bet: state.bet, stats: state.stats
+      }));
+    }catch(e){ /* 保存できなくてもゲームは続行 */ }
+  }
+  function maxBet(){ return Math.max(0, Math.min(100, state.chips)); }
+  function clampBet(v){
+    v = Math.floor(Number(v) || 1);
+    var hi = Math.max(1, maxBet());
+    return Math.min(hi, Math.max(1, v));
+  }
+  function randomPattern(){ return PATTERNS[Math.floor(Math.random()*PATTERNS.length)]; }
+  function letterOf(v){ return v <= 3 ? "D" : "U"; }
+  function lastLetters(n){
+    return state.history.slice(-n).map(function(h){ return h.letter; }).join("");
+  }
+  function isReach(pattern){
+    if(state.phase !== "playing" || !pattern || state.history.length < 2) return false;
+    return lastLetters(2) === pattern.slice(0,2);
+  }
+  // 直近の履歴末尾と一致している予想の先頭文字数（進捗表示用）
+  function progressOf(pattern){
+    var letters = state.history.map(function(h){ return h.letter; }).join("");
+    for(var k = Math.min(3, letters.length); k > 0; k--){
+      if(letters.slice(-k) === pattern.slice(0,k)) return k;
+    }
+    return 0;
+  }
+
+  /* ---------- 札の生成 ---------- */
+  var cardEls = {};
+  PATTERNS.forEach(function(pattern){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "card";
+    btn.dataset.pattern = pattern;
+    btn.setAttribute("aria-label", "予想 " + pattern);
+    btn.setAttribute("aria-pressed", "false");
+
+    var badges = document.createElement("span");
+    badges.className = "badges";
+    var youBadge = document.createElement("span");
+    youBadge.className = "badge you"; youBadge.textContent = "YOU"; youBadge.hidden = true;
+    var cpuBadge = document.createElement("span");
+    cpuBadge.className = "badge cpu"; cpuBadge.textContent = "CPU"; cpuBadge.hidden = true;
+    badges.appendChild(youBadge); badges.appendChild(cpuBadge);
+
+    var plate = document.createElement("span");
+    plate.className = "plate";
+    var die = document.createElement("span");
+    die.className = "die";
+    plate.appendChild(die);
+
+    var pat = document.createElement("span");
+    pat.className = "pattern";
+
+    btn.appendChild(badges);
+    btn.appendChild(plate);
+    btn.appendChild(pat);
+    btn.addEventListener("click", function(){ selectPattern(pattern); });
+    els.board.appendChild(btn);
+    cardEls[pattern] = { btn:btn, die:die, pat:pat, youBadge:youBadge, cpuBadge:cpuBadge };
+  });
+
+  function renderDie(dieEl, value){
+    dieEl.innerHTML = "";
+    if(!value){
+      var q = document.createElement("span");
+      q.className = "q"; q.textContent = "?";
+      dieEl.appendChild(q);
+      return;
+    }
+    var on = PIP_MAP[value];
+    for(var i=0;i<9;i++){
+      var pip = document.createElement("span");
+      pip.className = "pip" + (on.indexOf(i) >= 0 ? " on" + (value === 1 ? " red" : "") : "");
+      dieEl.appendChild(pip);
+    }
+  }
+
+  /* ---------- 描画 ---------- */
+  function render(){
+    els.chipsValue.innerHTML = state.chips.toLocaleString("ja-JP") + "<small> 枚</small>";
+    els.betValue.innerHTML = state.bet.toLocaleString("ja-JP") + "<small> 枚</small>";
+    els.recordValue.textContent =
+      state.stats.wins + "勝 " + state.stats.losses + "敗 " + state.stats.draws + "分";
+
+    // ベット操作
+    var setup = state.phase === "setup";
+    els.betInput.disabled = !setup || state.chips <= 0;
+    els.betSlider.disabled = !setup || state.chips <= 0;
+    els.betSlider.max = String(Math.max(1, maxBet()));
+    if(document.activeElement !== els.betInput) els.betInput.value = String(state.bet);
+    els.betSlider.value = String(state.bet);
+    quickBtns.forEach(function(b){ b.disabled = !setup || state.chips <= 0; });
+
+    // 履歴
+    els.history.innerHTML = "";
+    if(state.history.length === 0){
+      var empty = document.createElement("span");
+      empty.className = "empty";
+      empty.textContent = state.phase === "setup" ? "予想を選んでゲーム開始" : "—";
+      els.history.appendChild(empty);
+    }else{
+      state.history.forEach(function(h, idx){
+        var chip = document.createElement("span");
+        chip.className = "hist-chip " + h.letter.toLowerCase() +
+          (idx >= state.history.length - 3 ? " recent" : "");
+        chip.innerHTML = h.letter + "<small>" + h.value + "</small>";
+        els.history.appendChild(chip);
+      });
+      els.history.scrollLeft = els.history.scrollWidth;
+    }
+
+    // 札
+    var lastValue = state.history.length ? state.history[state.history.length-1].value : null;
+    PATTERNS.forEach(function(pattern){
+      var c = cardEls[pattern];
+      var isYou = state.playerPattern === pattern;
+      var isCpu = state.cpuPattern === pattern;
+      c.btn.classList.toggle("you", isYou);
+      c.btn.classList.toggle("cpu", isCpu);
+      c.btn.classList.toggle("reach-you", isYou && isReach(pattern));
+      c.btn.classList.toggle("reach-cpu", isCpu && isReach(pattern));
+      c.btn.disabled = !setup;
+      c.btn.setAttribute("aria-pressed", isYou ? "true" : "false");
+      c.youBadge.hidden = !isYou;
+      c.cpuBadge.hidden = !isCpu;
+      if(state.phase !== "rolling") renderDie(c.die, lastValue);
+      var prog = (state.phase === "playing" || state.phase === "finished") ? progressOf(pattern) : 0;
+      c.pat.innerHTML = pattern.split("").map(function(ch, i){
+        return '<span class="' + ch.toLowerCase() + (i < prog ? " hit" : "") + '">' + ch + "</span>";
+      }).join("");
+    });
+
+    // アクションボタン
+    var btn = els.actionBtn;
+    if(state.phase === "setup"){
+      btn.textContent = "ゲーム開始";
+      btn.disabled = !state.playerPattern || state.chips <= 0;
+    }else if(state.phase === "playing"){
+      btn.textContent = "サイコロを振る";
+      btn.disabled = false;
+    }else if(state.phase === "rolling"){
+      btn.textContent = "…";
+      btn.disabled = true;
+    }else{
+      btn.textContent = "次のゲーム";
+      btn.disabled = false;
+    }
+    els.resetBtn.hidden = !(state.chips <= 0 && state.phase !== "playing" && state.phase !== "rolling");
+  }
+
+  function setMessage(text, kind){
+    els.message.textContent = text;
+    els.message.className = "message" + (kind ? " " + kind : "");
+  }
+  function setupMessage(){
+    if(state.chips <= 0){
+      setMessage("チップがなくなりました。リセットして続けられます。");
+    }else if(!state.playerPattern){
+      setMessage("予想パターンを選んでください（CPUは " + state.cpuPattern + "）");
+    }else{
+      setMessage("YOU " + state.playerPattern + " 対 CPU " + state.cpuPattern + " ― ゲーム開始！");
+    }
+  }
+
+  /* ---------- 操作 ---------- */
+  function selectPattern(pattern){
+    if(state.phase !== "setup") return;
+    state.playerPattern = pattern;
+    setupMessage();
+    render();
+  }
+  function setBet(v){
+    if(state.phase !== "setup") return;
+    state.bet = clampBet(v);
+    persist();
+    render();
+  }
+  els.betInput.addEventListener("input", function(){ setBet(els.betInput.value); });
+  els.betInput.addEventListener("change", function(){ els.betInput.value = String(state.bet); });
+  els.betSlider.addEventListener("input", function(){ setBet(els.betSlider.value); });
+  quickBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      setBet(b.dataset.bet === "max" ? maxBet() : Number(b.dataset.bet));
+    });
+  });
+
+  els.actionBtn.addEventListener("click", function(){
+    if(state.phase === "setup") startGame();
+    else if(state.phase === "playing") roll();
+    else if(state.phase === "finished") nextGame();
+  });
+  els.resetBtn.addEventListener("click", function(){
+    if(state.phase === "playing" || state.phase === "rolling") return;
+    state.chips = 100;
+    state.bet = clampBet(state.bet);
+    state.phase = "setup";
+    state.history = [];
+    state.cpuPattern = randomPattern();
+    persist();
+    setupMessage();
+    render();
+  });
+
+  function startGame(){
+    if(!state.playerPattern || state.chips <= 0) return;
+    state.bet = clampBet(state.bet);
+    state.chips -= state.bet;
+    state.history = [];
+    state.phase = "playing";
+    persist();
+    setMessage("YOU " + state.playerPattern + " 対 CPU " + state.cpuPattern + " ― サイコロを振ろう！");
+    render();
+  }
+
+  function roll(){
+    if(state.phase !== "playing") return;
+    state.phase = "rolling";
+    render();
+    var dice = PATTERNS.map(function(p){ return cardEls[p].die; });
+    dice.forEach(function(d){ d.classList.remove("rolling"); void d.offsetWidth; d.classList.add("rolling"); });
+    var spins = 0;
+    var timer = setInterval(function(){
+      spins++;
+      var v = 1 + Math.floor(Math.random()*6);
+      dice.forEach(function(d){ renderDie(d, v); });
+      if(spins >= 8){
+        clearInterval(timer);
+        finishRoll();
+      }
+    }, 75);
+  }
+
+  function finishRoll(){
+    var value = 1 + Math.floor(Math.random()*6);
+    var letter = letterOf(value);
+    state.history.push({ value:value, letter:letter });
+    PATTERNS.forEach(function(p){
+      var d = cardEls[p].die;
+      d.classList.remove("rolling");
+      renderDie(d, value);
+    });
+
+    var last3 = lastLetters(3);
+    var youWin = state.history.length >= 3 && last3 === state.playerPattern;
+    var cpuWin = state.history.length >= 3 && last3 === state.cpuPattern;
+
+    if(youWin && cpuWin){
+      state.phase = "finished";
+      state.chips += state.bet;
+      state.stats.draws++;
+      setMessage("引き分け！ " + last3 + " 完成 ― 賭け金 " + state.bet + " 枚を返金", "draw");
+    }else if(youWin){
+      state.phase = "finished";
+      state.chips += state.bet * 2;
+      state.stats.wins++;
+      setMessage("勝利！ " + last3 + " 完成 ― " + (state.bet*2) + " 枚払い戻し", "win");
+    }else if(cpuWin){
+      state.phase = "finished";
+      state.stats.losses++;
+      setMessage("敗北… CPUの " + last3 + " が先に完成", "lose");
+    }else{
+      state.phase = "playing";
+      var reachYou = isReach(state.playerPattern);
+      var reachCpu = isReach(state.cpuPattern);
+      if(reachYou && reachCpu) setMessage(value + " → " + letter + "　両者リーチ！");
+      else if(reachYou) setMessage(value + " → " + letter + "　リーチ！ 次は " + state.playerPattern[2] + " で勝ち");
+      else if(reachCpu) setMessage(value + " → " + letter + "　CPUリーチ！ 次は " + state.cpuPattern[2] + " で負け");
+      else setMessage(value + " → " + letter);
+    }
+    persist();
+    render();
+  }
+
+  function nextGame(){
+    state.phase = "setup";
+    state.history = [];
+    state.cpuPattern = randomPattern();
+    state.bet = clampBet(state.bet);
+    setupMessage();
+    render();
+  }
+
+  setupMessage();
+  render();
+})();
+</script>
+</body>
+</html>

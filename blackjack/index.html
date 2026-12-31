@@ -23,6 +23,15 @@
       linear-gradient(180deg,#17171c 0%,#050506 100%);
   }
   .wrap{max-width:880px;margin:0 auto;padding:14px 12px 28px;}
+  .back-btn{
+    position:fixed;top:12px;left:12px;z-index:50;
+    display:inline-flex;align-items:center;gap:4px;text-decoration:none;
+    border:1px solid rgba(212,175,55,.7);border-radius:999px;
+    background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;
+    padding:7px 16px;font-size:13px;font-weight:700;letter-spacing:.1em;
+    box-shadow:0 4px 14px rgba(0,0,0,.55);
+  }
+  .back-btn:hover{box-shadow:0 0 0 1px var(--gold),0 0 14px rgba(212,175,55,.35);}
 
   /* ---------- header ---------- */
   header{text-align:center;padding:6px 0 2px;}
@@ -354,6 +363,7 @@
 </style>
 </head>
 <body>
+<a class="back-btn" href="../">← トップ</a>
 <div class="wrap">
   <header>
     <h1>BLACKJACK</h1>
