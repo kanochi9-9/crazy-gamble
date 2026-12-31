@@ -187,13 +187,8 @@
     filter:drop-shadow(0 7px 9px rgba(0,0,0,.5));
   }
   .die svg{width:100%;height:100%;display:block;overflow:visible;}
-  .die .face{stroke:var(--edge);stroke-width:3;stroke-linejoin:round;}
-  .die .face-top{fill:var(--f-top);}
-  .die .face-left{fill:var(--f-left);}
-  .die .face-right{fill:var(--f-right);}
   .die .pip{fill:var(--pip);}
   .die .pip-red{fill:var(--pip-red);}
-  .die .pip-side{opacity:.78;}
   .die .die-q{fill:var(--q);font-family:Georgia,serif;font-weight:700;font-size:44px;}
   .die.rolling{animation:roll .62s cubic-bezier(.3,.7,.4,1);}
   @keyframes roll{
@@ -219,7 +214,7 @@
     --pip:#f3d97b;--pip-red:#ff5b6e;--q:#f3d97b;
     filter:drop-shadow(0 7px 10px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(212,175,55,.5));}
   .die.skin-ruby{--f-top:#ff5b74;--f-left:#8f0f2b;--f-right:#c8103c;--edge:#f3d97b;
-    --pip:#ffffff;--pip-red:#ffe9a3;--q:#ffffff;
+    --pip:#ffffff;--pip-red:#7a0a1e;--q:#ffffff;
     filter:drop-shadow(0 7px 10px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(230,30,70,.8));}
 
   /* ---------- controls ---------- */
@@ -364,6 +359,72 @@
     .predict-panel{padding:8px 4px 6px;}
     .slots{gap:5px;}
   }
+
+  /* ===== brush-up: front-only realistic die / luxury SHOP ===== */
+  .die .die-shadow{fill:#000000;opacity:.34;}
+  .die .die-shadow-soft{opacity:.22;}
+  .die .die-body{fill:var(--d-base);stroke:var(--edge);stroke-width:2.6;}
+  .die .die-light{fill:var(--d-light);opacity:calc(var(--gloss)*.78);}
+  .die .die-dark{fill:var(--d-dark);opacity:.38;}
+  .die .die-sheen{fill:#ffffff;opacity:.13;}
+  .die .die-inner{fill:none;stroke:#ffffff;stroke-width:1.6;opacity:.34;}
+  .die .die-edge-light{fill:none;stroke:#ffffff;stroke-width:2.2;opacity:.55;stroke-linecap:round;}
+  .die .pip{fill:var(--pip);stroke:rgba(0,0,0,.22);stroke-width:1;}
+  .die .pip-red{fill:var(--pip-red);}
+  .die .pip-shade{fill:#000000;opacity:.3;}
+  .die .pip-gloss{fill:#ffffff;opacity:.42;}
+  .die .pip-ring{fill:none;stroke:var(--orn);stroke-width:2.2;opacity:.85;}
+  .die .die-q{fill:var(--q);font-family:Georgia,serif;font-weight:700;font-size:56px;}
+  .die .die-q-dot{fill:var(--orn);}
+  .die .sparkle{fill:#ffffff;opacity:.96;}
+  .die .glitter circle{fill:#ffffff;opacity:.9;}
+  .die .facet{fill:none;stroke:#ffffff;stroke-width:1.7;opacity:.4;}
+  .die .die-corner{fill:none;stroke:var(--orn);stroke-width:2.6;stroke-linecap:round;opacity:.95;}
+  .die.skin-default{--d-base:#f7f2e4;--d-light:#ffffff;--d-dark:#cfc6ae;--edge:#a99a76;--pip:#26262e;--pip-red:#d81f36;--q:#8a6d1f;--orn:#c9a227;--gloss:.5;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 13px rgba(255,240,200,.0));}
+  .die.skin-black{--d-base:#23232c;--d-light:#555564;--d-dark:#08080c;--edge:#777786;--pip:#f7f1de;--pip-red:#ff5b6e;--q:#f3d97b;--orn:#b9b9c6;--gloss:.34;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 13px rgba(120,120,150,.35));}
+  .die.skin-silver{--d-base:#c3ccd9;--d-light:#ffffff;--d-dark:#8792a6;--edge:#707c90;--pip:#202632;--pip-red:#c8102e;--q:#46536a;--orn:#ffffff;--gloss:.72;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 13px rgba(220,232,248,.75));}
+  .die.skin-sparklepink{--d-base:#ff9ec4;--d-light:#ffe6f2;--d-dark:#d6336c;--edge:#b30f55;--pip:#7a0c3e;--pip-red:#e0115f;--q:#8e1150;--orn:#ffffff;--gloss:.62;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 13px rgba(247,127,174,.9));}
+  .die.skin-blackgold{--d-base:#17171f;--d-light:#454552;--d-dark:#040406;--edge:#d4af37;--pip:#f6dc7d;--pip-red:#ff5b6e;--q:#f3d97b;--orn:#f3d97b;--gloss:.4;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 13px rgba(212,175,55,.75));}
+  .die.skin-ruby{--d-base:#c8102e;--d-light:#ff7d92;--d-dark:#5c0714;--edge:#f3d97b;--pip:#ffffff;--pip-red:#7a0a1e;--q:#ffffff;--orn:#ffe9a3;--gloss:.58;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 13px rgba(230,30,70,.95));}
+  /* SHOP: bigger jewel-like preview, rank stars, tier luxury */
+  .shop-grid{grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:11px;}
+  .shop-item{position:relative;overflow:hidden;padding:13px 9px 13px;gap:5px;border-radius:18px;
+    background:radial-gradient(ellipse 95% 58% at 50% 0%,rgba(200,16,46,.34),transparent 72%),linear-gradient(180deg,#1d1a22,#0b0a0e);}
+  .shop-item::before{content:"";position:absolute;left:50%;top:26px;width:128px;height:128px;transform:translateX(-50%);
+    border-radius:50%;background:radial-gradient(circle,rgba(255,233,163,.34) 0%,rgba(212,175,55,.13) 45%,transparent 70%);pointer-events:none;}
+  .shop-item.tier-3::before{background:radial-gradient(circle,rgba(255,158,196,.5) 0%,rgba(225,78,135,.18) 48%,transparent 72%);}
+  .shop-item.tier-4{border-color:rgba(212,175,55,.9);box-shadow:inset 0 0 22px rgba(212,175,55,.14);}
+  .shop-item.tier-4::before{background:radial-gradient(circle,rgba(243,217,123,.55) 0%,rgba(212,175,55,.2) 48%,transparent 72%);}
+  .shop-item.tier-5{border:2px solid #f3d97b;box-shadow:0 0 0 1px rgba(200,16,46,.7),0 0 24px rgba(230,30,70,.5),inset 0 0 26px rgba(200,16,46,.3);
+    background:radial-gradient(ellipse 100% 62% at 50% 0%,rgba(200,16,46,.62),transparent 74%),linear-gradient(180deg,#2a0d18,#0d0509);}
+  .shop-item.tier-5::before{width:150px;height:150px;background:radial-gradient(circle,rgba(255,125,146,.62) 0%,rgba(230,30,70,.26) 48%,transparent 72%);}
+  .shop-item.tier-3::after,.shop-item.tier-4::after,.shop-item.tier-5::after{content:"";position:absolute;inset:-40% -70%;pointer-events:none;
+    background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.20) 50%,transparent 58%);animation:shopShine 3.4s ease-in-out infinite;}
+  @keyframes shopShine{0%,55%{transform:translateX(-55%);}85%,100%{transform:translateX(55%);}}
+  .shop-rank{position:relative;z-index:1;font-size:13px;font-weight:900;letter-spacing:.24em;text-indent:.24em;color:#cbb26a;
+    text-shadow:0 1px 4px rgba(0,0,0,.85);min-height:17px;}
+  .tier-3 .shop-rank{color:#ffb7d4;}
+  .tier-4 .shop-rank{color:#f3d97b;font-size:14px;}
+  .tier-5 .shop-rank{color:#ffe97a;font-size:13px;letter-spacing:.13em;text-indent:.13em;white-space:nowrap;text-shadow:0 0 10px rgba(255,190,60,.9),0 1px 4px rgba(0,0,0,.9);}
+  .shop-item .die{width:102px;position:relative;z-index:1;margin:2px 0 1px;}
+  .tier-5 .shop-item .die,.shop-item.tier-5 .die{width:110px;}
+  .shop-name{position:relative;z-index:1;font-size:15px;color:#fff7e0;text-shadow:0 1px 4px rgba(0,0,0,.85);}
+  .tier-5 .shop-name{color:#ffe9a3;}
+  .shop-price{position:relative;z-index:1;font-weight:900;font-size:14.5px;color:#241a02;
+    background:linear-gradient(180deg,#ffe9a3,#d4af37 58%,#a8821f);border:1px solid #ffe9a3;border-radius:999px;padding:2.5px 14px;
+    box-shadow:0 3px 9px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.75);}
+  .shop-state,.shop-btn{position:relative;z-index:1;}
+  @media (max-width:600px){
+    .shop-grid{grid-template-columns:1fr 1fr;gap:9px;}
+    .shop-item{padding:11px 6px 11px;gap:4px;}
+    .shop-item .die{width:88px;}
+    .shop-item.tier-5 .die{width:94px;}
+    .shop-item::before{top:22px;width:112px;height:112px;}
+    .shop-name{font-size:13.5px;}
+    .shop-price{font-size:13px;padding:2px 11px;}
+    .shop-rank{font-size:12px;}
+    .tier-5 .shop-rank{font-size:11.5px;letter-spacing:.1em;text-indent:.1em;}
+  }
 </style>
 </head>
 <body>
@@ -419,78 +480,67 @@
         <div class="dealer-bubble" id="dealerBubble" aria-live="polite">予想してね♪</div>
         <svg viewBox="0 0 120 128" aria-hidden="true" focusable="false">
           <defs>
-            <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#ffc2da"/>
-              <stop offset=".55" stop-color="#f77fb0"/>
-              <stop offset="1" stop-color="#e14e87"/>
+            <linearGradient id="thdHair" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffd3e6"/><stop offset=".45" stop-color="#f77fb0"/><stop offset="1" stop-color="#d6336c"/>
+            </linearGradient>
+            <linearGradient id="thdHairDark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e14e87"/><stop offset="1" stop-color="#8e1150"/>
+            </linearGradient>
+            <radialGradient id="thdSkin" cx=".5" cy=".38" r=".85">
+              <stop offset="0" stop-color="#fff1e4"/><stop offset=".62" stop-color="#ffdec6"/><stop offset="1" stop-color="#f0af87"/>
+            </radialGradient>
+            <linearGradient id="thdDress" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#57102a"/><stop offset=".5" stop-color="#2a0a18"/><stop offset="1" stop-color="#0d0509"/>
+            </linearGradient>
+            <linearGradient id="thdGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#d4af37"/><stop offset="1" stop-color="#9a7b1e"/>
             </linearGradient>
           </defs>
-          <!-- ツインテール -->
-          <path d="M36,32 C15,42 9,76 15,103 C18,117 33,117 34,103 C35,82 33,56 40,42 Z" fill="url(#hairGrad)"/>
-          <path d="M84,32 C105,42 111,76 105,103 C102,117 87,117 86,103 C85,82 87,56 80,42 Z" fill="url(#hairGrad)"/>
-          <circle cx="24" cy="106" r="8" fill="#f77fb0"/>
-          <circle cx="96" cy="106" r="8" fill="#f77fb0"/>
-          <!-- 体（カジノ衣装） -->
-          <rect x="54" y="82" width="12" height="16" rx="5" fill="#ffd9c4"/>
-          <path d="M32,128 C34,107 45,97 60,97 C75,97 86,107 88,128 Z" fill="#191920"/>
-          <path d="M48,99 L60,118 L72,99 C66,96 54,96 48,99 Z" fill="#fffdf5"/>
-          <path d="M60,104 L47,97 L47,111 Z" fill="#c8102e"/>
-          <path d="M60,104 L73,97 L73,111 Z" fill="#c8102e"/>
-          <circle cx="60" cy="104" r="3.6" fill="#d4af37"/>
+          <!-- ツインテール（後ろ髪・毛束と艶） -->
+          <path d="M40,27 C17,29 7,52 10.5,79 C12.5,96 9,109 17.5,117.5 C23.5,123.5 32,117 31,104 C30,87 34,68 36.4,51 C37.6,41 38.6,33 40,27 Z" fill="url(#thdHairDark)"/>
+          <path d="M80,27 C103,29 113,52 109.5,79 C107.5,96 111,109 102.5,117.5 C96.5,123.5 88,117 89,104 C90,87 86,68 83.6,51 C82.4,41 81.4,33 80,27 Z" fill="url(#thdHairDark)"/>
+          <path d="M37,30 C21,35 14,56 16.5,80 C18,94 15.5,106 21,112 C26,117 30.5,111 29.6,100 C28.6,84 32,64 34.6,48 C35.8,40 36.4,34 37,30 Z" fill="url(#thdHair)"/>
+          <path d="M83,30 C99,35 106,56 103.5,80 C102,94 104.5,106 99,112 C94,117 89.5,111 90.4,100 C91.4,84 88,64 85.4,48 C84.2,40 83.6,34 83,30 Z" fill="url(#thdHair)"/>
+          <path d="M24,42 C17.5,60 18,86 23,104" fill="none" stroke="#ffd3e6" stroke-width="3" opacity=".75" stroke-linecap="round"/>
+          <path d="M96,42 C102.5,60 102,86 97,104" fill="none" stroke="#ffd3e6" stroke-width="3" opacity=".75" stroke-linecap="round"/>
+          <path d="M30,44 C25,64 26,88 28.4,101" fill="none" stroke="#a1124a" stroke-width="2.2" opacity=".5" stroke-linecap="round"/>
+          <path d="M90,44 C95,64 94,88 91.6,101" fill="none" stroke="#a1124a" stroke-width="2.2" opacity=".5" stroke-linecap="round"/>
+          <!-- 首・肩・ドレス -->
+          <path d="M53,80 L53,97 Q60,101 67,97 L67,80 Q60,86 53,80 Z" fill="#f6c39c"/>
+          <path d="M53,80 Q60,87 67,80 L67,88 Q60,93 53,88 Z" fill="#df9a72" opacity=".55"/>
+          <path d="M33,128 C35,109 43,99 53,95.5 L67,95.5 C77,99 85,109 87,128 Z" fill="url(#thdSkin)"/>
+          <path d="M29,128 C31,111 39.5,103.5 48,101.5 Q60,111.5 72,101.5 C80.5,103.5 89,111 91,128 Z" fill="url(#thdDress)"/>
+          <path d="M43,97.5 L48.5,102.5 M77,97.5 L71.5,102.5" stroke="#2a0a18" stroke-width="4.4" stroke-linecap="round"/>
+          <path d="M48,101.5 Q60,111.5 72,101.5" fill="none" stroke="url(#thdGold)" stroke-width="2.4"/>
+          <path d="M36,116 Q60,122 84,116 L85,128 L35,128 Z" fill="#c8102e" opacity=".32"/>
+          <g fill="#f3d97b"><circle cx="42" cy="114" r="1.5"/><circle cx="52" cy="119" r="1.3"/><circle cx="68" cy="119" r="1.3"/><circle cx="78" cy="114" r="1.5"/><circle cx="60" cy="123" r="1.4"/></g>
+          <g fill="#ff8fab" opacity=".85"><circle cx="47" cy="110" r="1.2"/><circle cx="73" cy="110" r="1.2"/><circle cx="57" cy="115" r="1.1"/><circle cx="64" cy="114" r="1.1"/></g>
           <!-- 顔 -->
-          <circle cx="31" cy="58" r="6" fill="#ffe3d3"/>
-          <circle cx="89" cy="58" r="6" fill="#ffe3d3"/>
-          <ellipse cx="60" cy="57" rx="29" ry="31" fill="#ffe3d3"/>
-          <!-- 前髪・横髪 -->
-          <path d="M31,56 C28,28 43,17 60,17 C77,17 92,28 89,56 C84,41 79,45 75,34 C71,46 65,39 60,32 C55,39 49,46 45,34 C41,45 36,41 31,56 Z" fill="url(#hairGrad)"/>
-          <path d="M32,48 C29,66 30,80 35,90 C38,78 38,62 37,50 Z" fill="url(#hairGrad)"/>
-          <path d="M88,48 C91,66 90,80 85,90 C82,78 82,62 83,50 Z" fill="url(#hairGrad)"/>
-          <path d="M60,17 C57,7 67,4 72,9" fill="none" stroke="#f06292" stroke-width="3.5" stroke-linecap="round"/>
-          <!-- サイコロ髪飾り -->
-          <g transform="translate(90,27) rotate(18)">
-            <path d="M-13,-4 L-4,0 L-13,5 Z" fill="#d4af37"/>
-            <rect x="-10" y="-10" width="20" height="20" rx="5" fill="#fffdf5" stroke="#d4af37" stroke-width="2.2"/>
-            <circle cx="-4.6" cy="-4.6" r="2.3" fill="#d81f36"/>
-            <circle cx="4.6" cy="-4.6" r="2.3" fill="#2b2b33"/>
-            <circle cx="0" cy="0" r="2.3" fill="#2b2b33"/>
-            <circle cx="-4.6" cy="4.6" r="2.3" fill="#2b2b33"/>
-            <circle cx="4.6" cy="4.6" r="2.3" fill="#d81f36"/>
+          <ellipse cx="32.6" cy="60" rx="4.6" ry="6.4" fill="#f6c39c"/><ellipse cx="87.4" cy="60" rx="4.6" ry="6.4" fill="#f6c39c"/><path d="M60,23 C78,23 88,37 87.2,55 C86.4,74 76,89.5 60,90.5 C44,89.5 33.6,74 32.8,55 C32,37 42,23 60,23 Z" fill="url(#thdSkin)"/>
+          <!-- 前髪（横分け）・横髪 -->
+          <path d="M31,61 C27,30 42,15.5 60,15.5 C78,15.5 93,30 89,61 C87,46 81,37.5 72.5,34.5 C63,31.5 51,33.5 43,40.5 C36.5,46 32.5,53 31,61 Z" fill="url(#thdHair)"/>
+          <path d="M33,47 C29,65 30,84 36.5,97 C39.5,82 38.6,61 37.4,49 Z" fill="url(#thdHair)"/>
+          <path d="M87,47 C91,65 90,84 83.5,97 C80.5,82 81.4,61 82.6,49 Z" fill="url(#thdHair)"/>
+          <path d="M41,25.5 Q60,16.5 79,25.5" fill="none" stroke="#ffe3f0" stroke-width="4" opacity=".7" stroke-linecap="round"/>
+          <path d="M45,31 Q60,24 75,31" fill="none" stroke="#fff5fa" stroke-width="1.8" opacity=".65" stroke-linecap="round"/>
+          <path d="M44,39 C50,34.5 58,33 65,34.6 M39,46 C45,39.5 53,36.5 60,36.8" fill="none" stroke="#c2185b" stroke-width="1.7" opacity=".5" stroke-linecap="round"/>
+          <path d="M34.5,55 C33,68 33.6,81 36,90 M85.5,55 C87,68 86.4,81 84,90" fill="none" stroke="#ffd3e6" stroke-width="2" opacity=".7" stroke-linecap="round"/>
+          <!-- ツインテールのリボン -->
+          <g><path d="M36,31 L24,23 Q21,32 26,38 Z" fill="#141419" stroke="url(#thdGold)" stroke-width="1.3"/><path d="M36,31 L46,22 Q50,31 44,37 Z" fill="#141419" stroke="url(#thdGold)" stroke-width="1.3"/><circle cx="36" cy="31" r="3.6" fill="#c8102e" stroke="url(#thdGold)" stroke-width="1.3"/></g>
+          <g><path d="M84,31 L96,23 Q99,32 94,38 Z" fill="#141419" stroke="url(#thdGold)" stroke-width="1.3"/><path d="M84,31 L74,22 Q70,31 76,37 Z" fill="#141419" stroke="url(#thdGold)" stroke-width="1.3"/><circle cx="84" cy="31" r="3.6" fill="#c8102e" stroke="url(#thdGold)" stroke-width="1.3"/></g>
+          <!-- サイコロ髪飾り（正面の面のみ） -->
+          <g transform="translate(94,20) rotate(16)">
+            <rect x="-9.5" y="-9.5" width="19" height="19" rx="4.5" fill="#fffdf5" stroke="url(#thdGold)" stroke-width="2.2"/>
+            <circle cx="0" cy="0" r="3.4" fill="#d81f36"/><circle cx="-5.2" cy="-5.2" r="1.9" fill="#2b2b33"/><circle cx="5.2" cy="-5.2" r="1.9" fill="#2b2b33"/><circle cx="-5.2" cy="5.2" r="1.9" fill="#2b2b33"/><circle cx="5.2" cy="5.2" r="1.9" fill="#2b2b33"/>
           </g>
-          <!-- 頬染め -->
-          <ellipse class="blush" cx="41" cy="68" rx="6.5" ry="3.6" fill="#ff9eb8"/>
-          <ellipse class="blush" cx="79" cy="68" rx="6.5" ry="3.6" fill="#ff9eb8"/>
-          <!-- 通常顔 -->
-          <g class="face-normal">
-            <path d="M42,50 Q48,47 54,50" fill="none" stroke="#a04a63" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M66,50 Q72,47 78,50" fill="none" stroke="#a04a63" stroke-width="2.2" stroke-linecap="round"/>
-            <ellipse cx="48" cy="59" rx="3.7" ry="5.2" fill="#3a1c28"/>
-            <ellipse cx="72" cy="59" rx="3.7" ry="5.2" fill="#3a1c28"/>
-            <circle cx="49.4" cy="57" r="1.35" fill="#ffffff"/>
-            <circle cx="73.4" cy="57" r="1.35" fill="#ffffff"/>
-            <path d="M43.5,55 Q48,51.5 52.5,55" fill="none" stroke="#3a1c28" stroke-width="2" stroke-linecap="round"/>
-            <path d="M67.5,55 Q72,51.5 76.5,55" fill="none" stroke="#3a1c28" stroke-width="2" stroke-linecap="round"/>
-            <path d="M55,72 Q60,76.5 65,72" fill="none" stroke="#c24a63" stroke-width="2.5" stroke-linecap="round"/>
-          </g>
-          <!-- 喜び顔 -->
-          <g class="face-happy">
-            <path d="M42,48 Q48,44.5 54,48" fill="none" stroke="#a04a63" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M66,48 Q72,44.5 78,48" fill="none" stroke="#a04a63" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M42,61 Q48,52.5 54,61" fill="none" stroke="#3a1c28" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M66,61 Q72,52.5 78,61" fill="none" stroke="#3a1c28" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M51,70 Q60,84 69,70 Q60,75 51,70 Z" fill="#a12c44"/>
-            <ellipse cx="60" cy="76.5" rx="4.6" ry="2.4" fill="#ff8fab"/>
-            <path d="M24,44 l1.8,4.2 4.2,1.8 -4.2,1.8 -1.8,4.2 -1.8,-4.2 -4.2,-1.8 4.2,-1.8 Z" fill="#f3d97b"/>
-            <path d="M97,58 l1.5,3.5 3.5,1.5 -3.5,1.5 -1.5,3.5 -1.5,-3.5 -3.5,-1.5 3.5,-1.5 Z" fill="#f3d97b"/>
-          </g>
-          <!-- 落ち込み顔 -->
-          <g class="face-sad">
-            <path d="M42,53 L54,47.5" fill="none" stroke="#a04a63" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M78,53 L66,47.5" fill="none" stroke="#a04a63" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M42,58 Q48,63.5 54,58" fill="none" stroke="#3a1c28" stroke-width="3" stroke-linecap="round"/>
-            <path d="M66,58 Q72,63.5 78,58" fill="none" stroke="#3a1c28" stroke-width="3" stroke-linecap="round"/>
-            <path d="M53,77 Q60,70.5 67,77" fill="none" stroke="#c24a63" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M84,64 C87,69 87,72.5 84,74.5 C81,72.5 81,69 84,64 Z" fill="#9fd8f5" opacity=".9"/>
-          </g>
+          <path d="M106,6 L107.12,8.879999999999999 L110,10 L107.12,11.120000000000001 L106,14 L104.88,11.120000000000001 L102,10 L104.88,8.879999999999999 Z" fill="#f3d97b"/>
+          <circle cx="33.5" cy="64.5" r="2.1" fill="#d4af37" stroke="#8a6d1f" stroke-width=".7"/><path d="M33.5,66.5 L33.5,73" stroke="#d4af37" stroke-width="1.4"/><path d="M33.5,73 C30.1,77.6 30.9,82 33.5,83.6 C36.1,82 36.9,77.6 33.5,73 Z" fill="#e14e87" stroke="#d4af37" stroke-width="1.2"/><circle cx="32.4" cy="78" r="1" fill="#ffffff" opacity=".85"/><circle cx="86.5" cy="64.5" r="2.1" fill="#d4af37" stroke="#8a6d1f" stroke-width=".7"/><path d="M86.5,66.5 L86.5,73" stroke="#d4af37" stroke-width="1.4"/><path d="M86.5,73 C83.1,77.6 83.9,82 86.5,83.6 C89.1,82 89.9,77.6 86.5,73 Z" fill="#e14e87" stroke="#d4af37" stroke-width="1.2"/><circle cx="85.4" cy="78" r="1" fill="#ffffff" opacity=".85"/>
+          <!-- メイク -->
+          <ellipse cx="60" cy="39" rx="15" ry="8.5" fill="#ffffff" opacity=".20"/><path d="M36,62 C37,76 44,86 53,89 C43,88 35,76 36,62 Z" fill="#e09a72" opacity=".28"/><path d="M84,62 C83,76 76,86 67,89 C77,88 85,76 84,62 Z" fill="#e09a72" opacity=".28"/><path d="M38.6,58.4 Q47,49.6 56.4,57 Q47,53.4 38.6,58.4 Z" fill="#e58bb0" opacity=".62"/><path d="M81.4,58.4 Q73,49.6 63.6,57 Q73,53.4 81.4,57 Z" fill="#e58bb0" opacity=".62"/><path d="M40,55.6 Q47,50.6 54,55" fill="none" stroke="#ffffff" stroke-width="1.4" opacity=".45" stroke-linecap="round"/><path d="M80,55.6 Q73,50.6 66,55" fill="none" stroke="#ffffff" stroke-width="1.4" opacity=".45" stroke-linecap="round"/><ellipse class="blush" cx="40.5" cy="69.5" rx="7.2" ry="3.5" fill="#ff8fab" opacity=".55" transform="rotate(-14 40.5 69.5)"/><ellipse class="blush" cx="79.5" cy="69.5" rx="7.2" ry="3.5" fill="#ff8fab" opacity=".55" transform="rotate(14 79.5 69.5)"/><path d="M60.9,65.5 Q62.2,69.6 60.2,71.6" fill="none" stroke="#d99a7c" stroke-width="1.4" stroke-linecap="round"/><path d="M58.6,66 Q57.8,69 58.4,71" fill="none" stroke="#ffffff" stroke-width="1.1" opacity=".5" stroke-linecap="round"/><ellipse cx="60" cy="87.6" rx="3.4" ry="1.5" fill="#ffffff" opacity=".28"/>
+          <g class="face-normal"><path d="M39,49.6 Q47,44.2 55.6,48.4 Q47,46.8 39,51.2 Z" fill="#8e3a56"/><path d="M81,49.6 Q73,44.2 64.4,48.4 Q73,46.8 81,51.2 Z" fill="#8e3a56"/><path d="M40,60 Q47,53.2 54,60 Q47,65.2 40,60 Z" fill="#fffdf8"/><circle cx="47" cy="59.4" r="4.7" fill="#a1124a"/><circle cx="47" cy="59.4" r="4.7" fill="none" stroke="#2a141c" stroke-width="1" opacity=".55"/><circle cx="47" cy="59.6" r="2.1" fill="#180b10"/><circle cx="45.4" cy="57.4" r="1.35" fill="#ffffff"/><circle cx="48.8" cy="61.2" r=".7" fill="#ffffff" opacity=".9"/><path d="M39.6,60 Q47,52.6 54.4,59.6" fill="none" stroke="#2a141c" stroke-width="2.5" stroke-linecap="round"/><path d="M39.8,59.4 L36.4,56.2" fill="none" stroke="#2a141c" stroke-width="2.1" stroke-linecap="round"/><path d="M41.4,55.6 L39.2,52.8 M44.4,53.8 L43.2,50.8" fill="none" stroke="#2a141c" stroke-width="1.5" stroke-linecap="round"/><path d="M41.6,62.8 Q47,65.8 52.4,62.8" fill="none" stroke="#b5765a" stroke-width="1" opacity=".55" stroke-linecap="round"/><path d="M66,60 Q73,53.2 80,60 Q73,65.2 66,60 Z" fill="#fffdf8"/><circle cx="73" cy="59.4" r="4.7" fill="#a1124a"/><circle cx="73" cy="59.4" r="4.7" fill="none" stroke="#2a141c" stroke-width="1" opacity=".55"/><circle cx="73" cy="59.6" r="2.1" fill="#180b10"/><circle cx="71.4" cy="57.4" r="1.35" fill="#ffffff"/><circle cx="74.8" cy="61.2" r=".7" fill="#ffffff" opacity=".9"/><path d="M65.6,60 Q73,52.6 80.4,59.6" fill="none" stroke="#2a141c" stroke-width="2.5" stroke-linecap="round"/><path d="M80.2,59.4 L83.6,56.2" fill="none" stroke="#2a141c" stroke-width="2.1" stroke-linecap="round"/><path d="M78.6,55.6 L80.8,52.8 M75.6,53.8 L76.8,50.8" fill="none" stroke="#2a141c" stroke-width="1.5" stroke-linecap="round"/><path d="M67.6,62.8 Q73,65.8 78.4,62.8" fill="none" stroke="#b5765a" stroke-width="1" opacity=".55" stroke-linecap="round"/><path d="M51.2,78.8 Q55.8,75.2 60,77.6 Q64.2,75.2 68.8,78.8 Q64.8,84.8 60,85.2 Q55.2,84.8 51.2,78.8 Z" fill="#d6336c"/><path d="M51.2,78.8 Q60,81.4 68.8,78.8" fill="none" stroke="#9c1c46" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="56.6" cy="82.2" rx="3.1" ry="1.1" fill="#ffffff" opacity=".5" transform="rotate(-10 56.6 82.2)"/></g>
+          <g class="face-happy"><path d="M39,48.6 Q47,42.8 55.6,47.2 Q47,45.6 39,50.4 Z" fill="#8e3a56"/><path d="M81,48.6 Q73,42.8 64.4,47.2 Q73,45.6 81,50.4 Z" fill="#8e3a56"/><path d="M39.6,61.4 Q47,52.8 54.4,61.4" fill="none" stroke="#2a141c" stroke-width="3.3" stroke-linecap="round"/><path d="M39.8,60.8 L36.6,57.8 M54.2,60.8 L56.6,58.2" fill="none" stroke="#2a141c" stroke-width="1.9" stroke-linecap="round"/><path d="M65.6,61.4 Q73,52.8 80.4,61.4" fill="none" stroke="#2a141c" stroke-width="3.3" stroke-linecap="round"/><path d="M80.2,60.8 L83.4,57.8 M65.8,60.8 L63.4,58.2" fill="none" stroke="#2a141c" stroke-width="1.9" stroke-linecap="round"/><path d="M50.6,76.8 Q60,89 69.4,76.8 Q60,80.6 50.6,76.8 Z" fill="#7a1f33" stroke="#9c1c46" stroke-width="1.7" stroke-linejoin="round"/><path d="M52.6,77.6 Q60,80.2 67.4,77.6 Q65.8,80.6 60,81 Q54.2,80.6 52.6,77.6 Z" fill="#ffffff"/><ellipse cx="60" cy="84.6" rx="4.4" ry="2.2" fill="#ff8fab"/><path d="M50.6,76.8 Q55,74.6 60,76.4 Q65,74.6 69.4,76.8" fill="none" stroke="#d6336c" stroke-width="2" stroke-linecap="round"/><path d="M20,37 L21.4,40.6 L25,42 L21.4,43.4 L20,47 L18.6,43.4 L15,42 L18.6,40.6 Z" fill="#f3d97b"/><path d="M101,51.8 L102.176,54.824 L105.2,56 L102.176,57.176 L101,60.2 L99.824,57.176 L96.8,56 L99.824,54.824 Z" fill="#f3d97b"/></g>
+          <g class="face-sad"><path d="M39,45.4 Q47,47.6 55.4,51.4 L54.6,53 Q46.6,49.6 39.4,47.2 Z" fill="#8e3a56"/><path d="M81,45.4 Q73,47.6 64.6,51.4 L65.4,53 Q73.4,49.6 80.6,47.2 Z" fill="#8e3a56"/><path d="M40,58.6 Q47,63.6 54,58.6" fill="none" stroke="#2a141c" stroke-width="3.1" stroke-linecap="round"/><path d="M40.2,58.2 L37.6,60.6" fill="none" stroke="#2a141c" stroke-width="1.7" stroke-linecap="round"/><path d="M42,64.4 Q47,66.6 52,64.4" fill="none" stroke="#b5765a" stroke-width="1" opacity=".5" stroke-linecap="round"/><path d="M66,58.6 Q73,63.6 80,58.6" fill="none" stroke="#2a141c" stroke-width="3.1" stroke-linecap="round"/><path d="M79.8,58.2 L82.4,60.6" fill="none" stroke="#2a141c" stroke-width="1.7" stroke-linecap="round"/><path d="M68,64.4 Q73,66.6 78,64.4" fill="none" stroke="#b5765a" stroke-width="1" opacity=".5" stroke-linecap="round"/><path d="M52.8,82.4 Q56.4,79.4 60,80.6 Q63.6,79.4 67.2,82.4 Q63.8,84.6 60,84.4 Q56.2,84.6 52.8,82.4 Z" fill="#d6336c"/><path d="M52.8,82.4 Q60,80.2 67.2,82.4" fill="none" stroke="#9c1c46" stroke-width="1.3" stroke-linecap="round"/><path d="M87,61 C90.4,66.4 90.2,70.4 87,71.6 C83.8,70.4 83.6,66.4 87,61 Z" fill="#9fd8f5" opacity=".92"/><circle cx="85.9" cy="67.4" r="1" fill="#ffffff" opacity=".9"/></g>
+          <path d="M49,93 Q60,102.5 71,93" fill="none" stroke="#e8c65a" stroke-width="1.7" stroke-dasharray="0.1 3.1" stroke-linecap="round"/><circle cx="60" cy="101.6" r="3.4" fill="none" stroke="#e8c65a" stroke-width="1.4"/><path d="M60,102.4 C56.8,106.4 57.6,110.4 60,111.6 C62.4,110.4 63.2,106.4 60,102.4 Z" fill="#c8102e" stroke="#e8c65a" stroke-width="1.1"/><circle cx="58.9" cy="106.8" r=".95" fill="#ffffff" opacity=".9"/>
         </svg>
         <div class="dealer-name">ミミ</div>
       </div>
@@ -532,42 +582,48 @@
     <p class="shop-chips">所持チップ <b id="shopChips">1,000</b> 枚</p>
     <p class="shop-note">豪華なダイスを購入して装備できます。購入したダイスは次回も残ります。</p>
     <div class="shop-grid" id="shopGrid">
-      <div class="shop-item" data-item="default">
+      <div class="shop-item tier-0" data-item="default">
+        <div class="shop-rank">STANDARD</div>
         <span class="die skin-default" data-preview="default"></span>
         <div class="shop-name">クラシックホワイト</div>
         <div class="shop-price">最初から所有</div>
         <div class="shop-state" data-state="default"></div>
         <button type="button" class="shop-btn" data-shop-btn="default">装備する</button>
       </div>
-      <div class="shop-item" data-item="black">
+      <div class="shop-item tier-1" data-item="black">
+        <div class="shop-rank">★</div>
         <span class="die skin-black" data-preview="black"></span>
         <div class="shop-name">ミッドナイトブラック</div>
         <div class="shop-price">500 枚</div>
         <div class="shop-state" data-state="black"></div>
         <button type="button" class="shop-btn" data-shop-btn="black">購入する</button>
       </div>
-      <div class="shop-item" data-item="silver">
+      <div class="shop-item tier-2" data-item="silver">
+        <div class="shop-rank">★★</div>
         <span class="die skin-silver" data-preview="silver"></span>
         <div class="shop-name">プラチナシルバー</div>
         <div class="shop-price">2,000 枚</div>
         <div class="shop-state" data-state="silver"></div>
         <button type="button" class="shop-btn" data-shop-btn="silver">購入する</button>
       </div>
-      <div class="shop-item" data-item="sparklepink">
+      <div class="shop-item tier-3" data-item="sparklepink">
+        <div class="shop-rank">★★★</div>
         <span class="die skin-sparklepink" data-preview="sparklepink"></span>
         <div class="shop-name">キラキラピンク</div>
         <div class="shop-price">5,000 枚</div>
         <div class="shop-state" data-state="sparklepink"></div>
         <button type="button" class="shop-btn" data-shop-btn="sparklepink">購入する</button>
       </div>
-      <div class="shop-item" data-item="blackgold">
+      <div class="shop-item tier-4" data-item="blackgold">
+        <div class="shop-rank">★★★★</div>
         <span class="die skin-blackgold" data-preview="blackgold"></span>
         <div class="shop-name">ブラックゴールド</div>
         <div class="shop-price">10,000 枚</div>
         <div class="shop-state" data-state="blackgold"></div>
         <button type="button" class="shop-btn" data-shop-btn="blackgold">購入する</button>
       </div>
-      <div class="shop-item" data-item="ruby">
+      <div class="shop-item tier-5" data-item="ruby">
+        <div class="shop-rank">★★★★★ LEGEND</div>
         <span class="die skin-ruby" data-preview="ruby"></span>
         <div class="shop-name">ロイヤルルビー</div>
         <div class="shop-price">100,000 枚</div>
@@ -711,51 +767,81 @@
     return 0;
   }
 
-  // 立体イラスト風サイコロ（SVG）。正面が出目で大きく見え、上面・右面は装飾。
+  // 正面の面だけが見えるリアルなサイコロ（SVG）。裏面・側面は描かない。
+  function dieRankOf(skinId){
+    if(skinId === "ruby") return 5;
+    if(skinId === "blackgold") return 4;
+    if(skinId === "sparklepink" || skinId === "glitterpink" || skinId === "pink") return 3;
+    if(skinId === "silver") return 2;
+    if(skinId === "black") return 1;
+    return 0;
+  }
   function frontPip(i, red){
     var r = Math.floor(i/3), c = i%3;
-    var x = 36 + c*18, y = 52 + r*18;
-    return '<circle class="pip' + (red ? " pip-red" : "") + '" cx="' + x + '" cy="' + y +
-      '" r="' + (red ? 11 : 7.6) + '"/>';
-  }
-  function sidePips(){
-    // 上面（装飾: 2つ）
-    var out = '<ellipse class="pip pip-side" cx="46" cy="23" rx="6.4" ry="3.6"/>' +
-      '<ellipse class="pip pip-side" cx="80" cy="23" rx="6.4" ry="3.6"/>';
-    // 右面（装飾: 3つ）
-    [[99,42],[99,66],[99,90]].forEach(function(pt){
-      out += '<ellipse class="pip pip-side" cx="' + pt[0] + '" cy="' + pt[1] + '" rx="3.8" ry="6"/>';
-    });
+    var x = 35 + c*25, y = 35 + r*25;
+    var rad = red ? 16.5 : 10.6;
+    var out = "";
+    if(red) out += '<circle class="pip-ring" cx="' + x + '" cy="' + y + '" r="20.5"/>';
+    out += '<circle class="pip-shade" cx="' + x + '" cy="' + (y + 2.2) + '" r="' + rad + '"/>' +
+      '<circle class="pip' + (red ? " pip-red" : "") + '" cx="' + x + '" cy="' + y + '" r="' + rad + '"/>' +
+      '<ellipse class="pip-gloss" cx="' + (x - rad*0.34) + '" cy="' + (y - rad*0.4) + '" rx="' + (rad*0.34) + '" ry="' + (rad*0.2) +
+      '" transform="rotate(-24 ' + (x - rad*0.34) + ' ' + (y - rad*0.4) + ')"/>';
     return out;
+  }
+  function dieStar(cx, cy, s){
+    return '<path class="sparkle" d="M' + cx + ' ' + (cy-s) + ' L' + (cx+s*0.28) + ' ' + (cy-s*0.28) +
+      ' L' + (cx+s) + ' ' + cy + ' L' + (cx+s*0.28) + ' ' + (cy+s*0.28) +
+      ' L' + cx + ' ' + (cy+s) + ' L' + (cx-s*0.28) + ' ' + (cy+s*0.28) +
+      ' L' + (cx-s) + ' ' + cy + ' L' + (cx-s*0.28) + ' ' + (cy-s*0.28) + ' Z"/>';
+  }
+  function dieCorners(){
+    return '<path class="die-corner" d="M17,31 L17,21 Q17,17 21,17 L31,17 M89,17 L99,17 Q103,17 103,21 L103,31 ' +
+      'M103,89 L103,99 Q103,103 99,103 L89,103 M31,103 L21,103 Q17,103 17,99 L17,89"/>';
+  }
+  function dieExtra(skinId){
+    var rank = dieRankOf(skinId), out = "";
+    if(rank === 2){
+      out = dieStar(24, 24, 5) + dieStar(97, 95, 4);
+    }else if(rank === 3){
+      out = '<g class="glitter"><circle cx="22" cy="30" r="2"/><circle cx="98" cy="26" r="1.7"/><circle cx="26" cy="96" r="1.8"/>' +
+        '<circle cx="94" cy="92" r="2.1"/><circle cx="60" cy="19" r="1.6"/><circle cx="19" cy="62" r="1.6"/><circle cx="101" cy="60" r="1.6"/></g>' +
+        dieStar(25, 22, 5.4) + dieStar(96, 98, 4.6) + dieStar(98, 40, 3.6);
+    }else if(rank === 4){
+      out = dieCorners() + dieStar(60, 20, 4.4);
+    }else if(rank === 5){
+      out = '<path class="facet" d="M12,12 L34,34 M108,12 L86,34 M12,108 L34,86 M108,108 L86,86"/>' +
+        dieCorners() + dieStar(24, 22, 5.6) + dieStar(97, 96, 4.8) + dieStar(98, 34, 3.8);
+    }
+    return out;
+  }
+  function dieFaceSVG(value, skinId){
+    var front = "";
+    if(!value){
+      front = '<text class="die-q" x="60" y="79" text-anchor="middle">?</text>' +
+        '<path class="die-q-dot" d="M60,88 L64,92 L60,96 L56,92 Z"/>';
+    }else{
+      PIP_MAP[value].forEach(function(i){ front += frontPip(i, value === 1); });
+    }
+    return '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
+      '<ellipse class="die-shadow" cx="60" cy="112.5" rx="43" ry="6"/>' +
+      '<ellipse class="die-shadow die-shadow-soft" cx="60" cy="111" rx="36" ry="5"/>' +
+      '<rect class="die-body" x="10" y="10" width="100" height="100" rx="19"/>' +
+      '<path class="die-light" d="M10,30 Q10,10 30,10 L90,10 Q110,10 110,30 L110,50 Q60,66 10,50 Z"/>' +
+      '<path class="die-dark" d="M10,84 Q60,99 110,84 L110,90 Q110,110 90,110 L30,110 Q10,110 10,90 Z"/>' +
+      '<path class="die-sheen" d="M30,12 L56,12 L36,108 L20,108 Q13,108 13.5,98 L23,32 Q25,14 30,12 Z"/>' +
+      '<rect class="die-inner" x="15.5" y="15.5" width="89" height="89" rx="15"/>' +
+      dieExtra(skinId) + front +
+      '<path class="die-edge-light" d="M28,12.5 L92,12.5 M12.5,28 L12.5,88"/>' +
+      "</svg>";
   }
   function renderDie(dieEl, value, skinId){
     var rolling = dieEl.classList && dieEl.classList.contains("rolling");
     dieEl.className = "die skin-" + skinId + (rolling ? " rolling" : "");
-    var front = "";
-    if(!value){
-      front = '<text class="die-q" x="54" y="88" text-anchor="middle">?</text>';
-    }else{
-      PIP_MAP[value].forEach(function(i){ front += frontPip(i, value === 1); });
-    }
-    var sparkles = "";
-    if(skinId === "sparklepink" || skinId === "ruby" || skinId === "silver"){
-      sparkles =
-        '<path class="sparkle" d="M30,44 l2,5 5,2 -5,2 -2,5 -2,-5 -5,-2 5,-2 Z"/>' +
-        '<path class="sparkle" d="M82,88 l1.6,4 4,1.6 -4,1.6 -1.6,4 -1.6,-4 -4,-1.6 4,-1.6 Z"/>' +
-        '<path class="sparkle" d="M98,22 l1.4,3.4 3.4,1.4 -3.4,1.4 -1.4,3.4 -1.4,-3.4 -3.4,-1.4 3.4,-1.4 Z"/>';
-    }
-    dieEl.innerHTML =
-      '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
-      '<polygon class="face face-top" points="20,34 38,13 110,13 92,34"/>' +
-      '<polygon class="face face-right" points="92,34 110,13 110,85 92,106"/>' +
-      '<rect class="face face-left" x="20" y="34" width="72" height="72" rx="13"/>' +
-      sidePips() + front + sparkles +
-      "</svg>";
+    dieEl.innerHTML = dieFaceSVG(value, skinId);
     if(dieEl.setAttribute){
       dieEl.setAttribute("aria-label", value ? "サイコロの出目 " + value : "サイコロ");
     }
   }
-
   /* ---------- 描画 ---------- */
   function render(){
     els.chipsValue.innerHTML = state.chips.toLocaleString("ja-JP") + "<small> 枚</small>";

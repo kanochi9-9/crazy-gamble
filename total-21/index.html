@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>合計21 | CRAZY GAMBLE</title>
+<meta name="description" content="数字カード1〜10を引いて合計21に近づける数字ゲーム。勝ち2倍、ぴったり21で勝てば3倍、同点返金。実際のお金は使いません。">
+<style>
+:root{--gold:#d4af37;--gold-light:#f3d97b;--red:#6d0a16;--red-bright:#c8102e;--panel:rgba(14,13,16,.94);--white:#fffdf5;--green:#2ecc71}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{min-height:100svh;color:var(--white);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;background:radial-gradient(ellipse 95% 50% at 50% -8%,rgba(143,15,29,.5),transparent 62%),radial-gradient(ellipse 75% 45% at 50% 112%,rgba(212,175,55,.14),transparent 60%),linear-gradient(180deg,#141318,#050506)}
+.wrap{max-width:640px;margin:0 auto;padding:8px 10px 10px;display:flex;flex-direction:column;min-height:100svh}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.back-btn,.shop-open-btn{display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;border:1px solid rgba(212,175,55,.7);border-radius:999px;font-family:inherit;background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;padding:6px 15px;font-size:13px;font-weight:700;letter-spacing:.08em;white-space:nowrap}
+.shop-open-btn{color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 60%,#a8821f);border-color:#ffe9a3}
+.record{font-size:12px;color:#cbb26a;letter-spacing:.06em;white-space:nowrap}.record b{color:#fff}
+header{text-align:center;padding:1px 0 0}
+h1{margin:0;font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(27px,7.5vw,42px);letter-spacing:.22em;text-indent:.22em;line-height:1.18;background:linear-gradient(180deg,#fff6c9,var(--gold-light) 35%,var(--gold) 55%,#9a7b24 80%,var(--gold-light));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.85))}
+.subtitle{margin:0;font-size:9px;letter-spacing:.42em;text-indent:.42em;color:#e8d9a0}
+.statusbar{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.stat{background:var(--panel);border:1px solid rgba(212,175,55,.55);border-radius:12px;padding:3px 12px;text-align:center;flex:1 1 0;max-width:190px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 3px 10px rgba(0,0,0,.5)}
+.stat .label{display:block;font-size:9px;letter-spacing:.28em;color:#cbb26a}
+.stat .value{display:block;font-size:19px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.stat .value small{font-size:12px;color:#e8d9a0}
+.board{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:7px;padding:11px 9px;border-radius:24px;position:relative;background:radial-gradient(ellipse 88% 72% at 50% 40%,#8f0f1d 0%,var(--red) 52%,#42050d 100%);border:3px solid var(--gold);box-shadow:inset 0 0 0 2px #3d2c05,inset 0 0 60px rgba(0,0,0,.55),0 14px 34px rgba(0,0,0,.65)}
+.board::before{content:"";position:absolute;inset:8px;border:1px solid rgba(243,217,123,.45);border-radius:17px;pointer-events:none}
+.dealer-row{display:flex;align-items:center;gap:9px;width:100%;max-width:560px;position:relative;z-index:1}
+.dealer{flex:0 0 auto;width:78px;height:91px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.55))}
+.dealer svg{width:100%;height:100%;display:block;overflow:visible}
+.speech{flex:1;min-width:0;position:relative;border-radius:14px;padding:8px 12px;background:linear-gradient(165deg,rgba(26,24,30,.96),rgba(8,8,10,.96));border:1.5px solid rgba(212,175,55,.65);box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.speech::before{content:"";position:absolute;left:-8px;top:50%;width:13px;height:13px;transform:translateY(-50%) rotate(45deg);background:#141319;border-left:1.5px solid rgba(212,175,55,.65);border-bottom:1.5px solid rgba(212,175,55,.65)}
+.dealer-name{font-size:10px;font-weight:800;letter-spacing:.28em;color:#f3d97b}
+.message{margin:2px 0 0;font-size:14.5px;font-weight:700;line-height:1.45;color:#f3ead2;min-height:21px}
+.message.win{color:var(--green)}.message.lose{color:#ff8296}
+.controls{padding-top:9px}
+.bet-row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.bet-label{font-size:12px;letter-spacing:.22em;color:#cbb26a;font-weight:700}
+.quick-btn{appearance:none;cursor:pointer;border:1px solid rgba(212,175,55,.7);border-radius:999px;background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;padding:7px 11px;font-size:13px;font-weight:700;min-height:36px;font-family:inherit}
+.quick-btn:disabled{opacity:.35;cursor:not-allowed}
+.bet-input-wrap{display:inline-flex;align-items:center;gap:4px;background:var(--panel);border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:3px 6px 3px 10px}
+#betInput{width:56px;background:transparent;border:none;outline:none;color:#fff;font-size:18px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;font-family:inherit}
+.bet-input-wrap small{color:#e8d9a0;font-size:12px;padding-right:6px}
+.slider-row{display:flex;justify-content:center;padding:3px 6px 0}
+input[type=range]{width:min(520px,100%);accent-color:var(--gold);height:26px;cursor:pointer}
+input[type=range]:disabled{opacity:.4;cursor:not-allowed}
+.action-row{display:flex;justify-content:center;gap:9px;padding-top:6px;flex-wrap:nowrap;width:100%;max-width:560px;margin:0 auto}
+.big-btn{appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;flex:1 1 auto;min-width:0;max-width:340px;min-height:52px;padding:12px 26px;font-size:17px;font-weight:800;letter-spacing:.12em;color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 55%,#a8821f);border:2px solid #ffe9a3;box-shadow:0 8px 22px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.7)}
+.big-btn:active:not(:disabled){transform:translateY(2px)}
+.big-btn:disabled{opacity:.4;cursor:not-allowed}
+.sub-btn{appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;flex:0 1 auto;min-height:52px;padding:12px 20px;font-size:15px;font-weight:800;letter-spacing:.06em;color:#fff;background:linear-gradient(180deg,#3a3a42,#101014);border:2px solid rgba(212,175,55,.85);box-shadow:0 8px 22px rgba(0,0,0,.6)}
+.sub-btn.cash{background:linear-gradient(180deg,#27ae60,#145c32);border-color:#7be495}
+.sub-btn:disabled{opacity:.4;cursor:not-allowed}
+.reset-btn{appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;min-height:52px;padding:12px 22px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(180deg,#c8102e,#6d0a16);border:2px solid #ff8296;box-shadow:0 8px 22px rgba(0,0,0,.6)}
+.howto{margin:8px auto 0;max-width:620px;text-align:center;font-size:11.5px;line-height:1.6;color:#b9a888}
+.howto b{color:#e8d9a0}
+footer{margin-top:4px;text-align:center;font-size:10.5px;color:#8d7f5e}
+.info-pill{position:relative;z-index:1;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;background:rgba(8,8,10,.72);border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:6px 16px;font-size:13px;font-weight:700;color:#f3ead2;font-variant-numeric:tabular-nums;text-align:center}
+.info-pill b{color:#f3d97b;font-size:16px}
+.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:480px;position:relative;z-index:1}
+.choice-btn{appearance:none;cursor:pointer;font-family:inherit;border-radius:18px;padding:8px 6px;border:2px solid rgba(212,175,55,.45);color:#e8dcc0;background:linear-gradient(165deg,rgba(26,24,30,.96),rgba(8,8,10,.96));box-shadow:0 6px 16px rgba(0,0,0,.55)}
+.choice-btn .big-kanji{display:block;font-family:Georgia,"Hiragino Mincho ProN",serif;font-size:30px;font-weight:700;line-height:1.15}
+.choice-btn .sub{display:block;font-size:11px;color:#cbb26a;margin-top:1px}
+.choice-btn.selected{border-color:#ffe9a3;color:#fff;background:linear-gradient(165deg,#8f0f1d,#42050d);box-shadow:0 0 0 2px var(--gold),0 0 20px rgba(212,175,55,.6)}
+.choice-btn:disabled{opacity:.65;cursor:default}
+.shop-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.8);padding:12px}
+.shop-overlay[hidden]{display:none}
+.shop-modal{width:min(640px,100%);max-height:94svh;overflow-y:auto;border-radius:22px;background:linear-gradient(180deg,#1d1a22,#0a0a0e);border:2px solid var(--gold);box-shadow:0 0 0 2px #3d2c05,0 22px 50px rgba(0,0,0,.8),0 0 34px rgba(212,175,55,.3);padding:16px 14px}
+.shop-head{display:flex;align-items:center;justify-content:space-between}
+.shop-title{margin:0;font-family:Georgia,serif;font-size:24px;letter-spacing:.22em;color:var(--gold-light)}
+.shop-close{appearance:none;cursor:pointer;border:1px solid rgba(212,175,55,.7);border-radius:999px;background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;width:38px;height:38px;font-size:17px;font-weight:800;font-family:inherit}
+.shop-chips{margin:6px 0 2px;font-size:14px;color:#e8d9a0}.shop-chips b{color:#fff;font-size:17px}
+.shop-note{margin:0 0 11px;font-size:12px;color:#b9a888;line-height:1.55}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px}
+.shop-item{position:relative;border:1px solid rgba(212,175,55,.5);border-radius:16px;padding:10px 8px;text-align:center;background:radial-gradient(ellipse 95% 62% at 50% 0%,rgba(200,16,46,.4),transparent 72%),rgba(14,13,16,.94);display:flex;flex-direction:column;align-items:center;gap:3px;overflow:hidden}
+.shop-item.equipped{border-color:var(--gold-light);box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(212,175,55,.55)}
+.rank-badge{position:absolute;top:7px;left:7px;z-index:2;font-size:10px;font-weight:900;letter-spacing:.12em;color:#241a02;background:linear-gradient(180deg,#fff6c9,#d4af37);border:1px solid #ffe9a3;border-radius:999px;padding:2px 8px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.preview{width:96px;height:96px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.preview svg{width:100%;height:100%;display:block;overflow:visible}
+.shop-name{font-weight:800;font-size:14px;letter-spacing:.04em}
+.shop-price{font-size:13px;color:#e8d9a0;font-variant-numeric:tabular-nums}
+.shop-state{font-size:11px;font-weight:800;letter-spacing:.16em;min-height:15px}
+.shop-state.equipped{color:var(--green)}.shop-state.owned{color:#cbb26a}.shop-state.short{color:#ff8296}
+.shop-btn{appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;margin-top:auto;min-height:40px;padding:8px 14px;font-size:13px;font-weight:800;color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 55%,#a8821f);border:2px solid #ffe9a3;box-shadow:0 5px 14px rgba(0,0,0,.55);white-space:nowrap}
+.shop-btn.equip{background:linear-gradient(180deg,#3a3a42,#141419);color:#f3e5b8;border-color:rgba(212,175,55,.8)}
+.shop-btn:disabled{opacity:.38;cursor:not-allowed}
+.shop-msg{margin:11px 0 0;text-align:center;font-size:13px;font-weight:700;min-height:18px;color:#f3ead2}
+.shop-msg.error{color:#ff8296}
+@media(max-width:420px){.record{display:none}.wrap{padding-left:8px;padding-right:8px}.shop-grid{grid-template-columns:1fr 1fr}.preview{width:88px;height:88px}}
+@media(max-height:740px){h1{font-size:25px}.dealer{width:62px;height:73px}.message{font-size:13px}.board{gap:5px;padding:8px}.howto{display:none}.big-btn,.sub-btn,.reset-btn{min-height:47px;padding:9px 20px}}
+
+.hand-row{position:relative;z-index:1;width:100%;max-width:540px;background:rgba(8,8,10,.55);border:1px solid rgba(212,175,55,.45);border-radius:16px;padding:7px 10px}
+.hand-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;letter-spacing:.18em;color:#cbb26a}
+.hand-head .total{font-size:19px;color:#fff;letter-spacing:0;font-variant-numeric:tabular-nums}
+.hand-head .total.bust{color:#ff8296}.hand-head .total.exact{color:#7be495}
+.cards{display:flex;gap:6px;justify-content:center;min-height:72px;align-items:center;padding-top:4px}
+.num-card{width:50px;height:70px;flex:0 1 50px;min-width:34px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+.num-card svg{width:100%;height:100%;display:block}
+.num-card.dealt{animation:deal .32s ease-out}
+@keyframes deal{from{transform:translateY(-16px) rotate(-5deg);opacity:0}to{transform:none;opacity:1}}
+.empty-note{color:#e8d9a0;font-size:13px;font-weight:700}
+@media(max-height:740px){.cards{min-height:60px}.num-card{width:43px;height:60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back-btn" href="../">← トップ</a>
+    <span class="record">戦績 <b id="recordValue">0勝 0敗</b></span>
+    <button type="button" class="shop-open-btn" id="shopBtn">SHOP</button>
+  </div>
+  <header><h1>合計21</h1><p class="subtitle">TOTAL 21</p></header>
+  <div class="statusbar">
+    <div class="stat"><span class="label">YOUR CHIPS</span><span class="value" id="chipsValue">1,000<small> 枚</small></span></div>
+    <div class="stat"><span class="label">YOUR BET</span><span class="value" id="betValue">50<small> 枚</small></span></div>
+  </div>
+  <main class="board" aria-label="ゲーム画面">
+    <div class="dealer-row">
+      <div class="dealer" id="dealer" role="img" aria-label="青髪ロングに眼鏡の女の子ディーラー"></div>
+      <div class="speech"><div class="dealer-name">DEALER</div>
+      <p class="message" id="message" role="status" aria-live="polite"></p></div>
+    </div>
+
+    <div class="hand-row" aria-label="CPUのカード">
+      <div class="hand-head"><span>CPU</span><span class="total" id="cpuTotal">合計 ？</span></div>
+      <div class="cards" id="cpuCards"></div>
+    </div>
+    <div class="hand-row" aria-label="あなたのカード">
+      <div class="hand-head"><span>YOU</span><span class="total" id="playerTotal">合計 0</span></div>
+      <div class="cards" id="playerCards"></div>
+    </div>
+    <div class="info-pill" id="infoPill"></div>
+
+  </main>
+  <section class="controls" aria-label="ベットと操作">
+    <div class="bet-row">
+      <span class="bet-label">ベット</span>
+      <button type="button" class="quick-btn" data-bet="10">10</button>
+      <button type="button" class="quick-btn" data-bet="50">50</button>
+      <button type="button" class="quick-btn" data-bet="100">100</button>
+      <button type="button" class="quick-btn" data-bet="max">MAX</button>
+      <span class="bet-input-wrap"><input id="betInput" type="number" inputmode="numeric" min="1" step="1" value="50" aria-label="ベット額"><small>枚</small></span>
+    </div>
+    <div class="slider-row"><input id="betSlider" type="range" min="1" max="1000" step="1" value="50" aria-label="ベット額スライダー"></div>
+    <div class="action-row">
+      <button type="button" class="big-btn" id="actionBtn"></button>
+      <button type="button" class="sub-btn" id="subBtn" hidden></button>
+      <button type="button" class="reset-btn" id="resetBtn" hidden>1,000枚にリセット</button>
+    </div>
+    <p class="howto"><b>遊び方：</b>1〜10の数字カード（何枚でも同じ数字が出ます）を引いて合計を<b>21</b>に近づけます。21を超えるとバーストで負け。止めるとCPUが<b>18以上</b>まで引き、合計が大きい方が勝ちです。<b>勝ち2倍／ぴったり21で勝てば3倍／同点は返金</b>。</p>
+    <footer>実際のお金は使いません。チップ・戦績・購入アイテムはお使いのブラウザに保存されます。</footer>
+  </section>
+</div>
+<div class="shop-overlay" id="shopModal" hidden role="dialog" aria-modal="true" aria-label="SHOP">
+  <div class="shop-modal">
+    <div class="shop-head"><h2 class="shop-title">SHOP</h2>
+    <button type="button" class="shop-close" id="shopClose" aria-label="閉じる">×</button></div>
+    <p class="shop-chips">所持チップ <b id="shopChips">1,000</b> 枚</p>
+    <p class="shop-note">豪華なアイテムを購入して装備できます。見た目が変わり、購入したものは次回も残ります。</p>
+    <div class="shop-grid" id="shopGrid"></div>
+    <p class="shop-msg" id="shopMsg" role="status" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+
+var SAVE_KEY="crazy-gamble-total-21-save-v1";
+var SKINS=[{id:"default",name:"クラシックカード",price:0,rank:"N",c1:"#fff3b0",c2:"#e9b949",c3:"#9a6b14",gem:"#fff8d6",ink:"#7a5205"},{id:"black",name:"ブラックカード",price:500,rank:"C",c1:"#5a5a66",c2:"#23232b",c3:"#0b0b0f",gem:"#d8d8e2",ink:"#f3d97b"},{id:"silver",name:"シルバーカード",price:2000,rank:"B",c1:"#ffffff",c2:"#c9d2de",c3:"#7e8a9c",gem:"#ffffff",ink:"#3d4654"},{id:"pink",name:"キラキラピンクカード",price:5000,rank:"A",c1:"#ffe3f1",c2:"#ff8fc0",c3:"#d13d7e",gem:"#fff0f7",ink:"#8e1150"},{id:"blackgold",name:"ブラックゴールドカード",price:10000,rank:"S",c1:"#4a4230",c2:"#17130a",c3:"#050403",gem:"#f3d97b",ink:"#f3d97b"},{id:"ruby",name:"ルビーカード",price:100000,rank:"SS",c1:"#ffb3c0",c2:"#d81f3c",c3:"#7d0a20",gem:"#ffe3e9",ink:"#ffffff"}];
+
+var DLR={style:"glasses",hair:"#3d6fb8",hairLight:"#8fc0f5",hairDark:"#1e3f6e",iris:"#2456a8",shadow:"#a8c8f0",dress:"#1e3f6e",dressDark:"#0d1c33",gem:"#7bc0ff"};
+
+var INITIAL_CHIPS=1000;
+var els={};
+["message","chipsValue","betValue","recordValue","dealer","betInput","betSlider","actionBtn","subBtn","resetBtn","shopBtn","shopModal","shopClose","shopChips","shopGrid","shopMsg"].forEach(function(id){els[id]=document.getElementById(id);});
+var quickBtns=Array.prototype.slice.call(document.querySelectorAll(".quick-btn"));
+function fmt(n){return Number(n).toLocaleString("ja-JP");}
+function skinById(id){for(var i=0;i<SKINS.length;i++)if(SKINS[i].id===id)return SKINS[i];return SKINS[0];}
+function loadBase(){
+ var fb={chips:INITIAL_CHIPS,bet:50,stats:{wins:0,losses:0},owned:["default"],equipped:"default"};
+ try{var raw=localStorage.getItem(SAVE_KEY);if(!raw)return{base:fb,extra:{}};
+  var d=JSON.parse(raw);if(typeof d.chips!=="number"||!(d.chips>=0))return{base:fb,extra:{}};
+  var owned=["default"];if(Array.isArray(d.owned))d.owned.forEach(function(id){if(skinById(id).id===id&&owned.indexOf(id)<0)owned.push(id);});
+  var eq=(owned.indexOf(d.equipped)>=0)?d.equipped:"default";
+  var s=d.stats||{};
+  return{base:{chips:Math.floor(d.chips),bet:(typeof d.bet==="number")?Math.floor(d.bet):50,
+   stats:{wins:Math.max(0,Math.floor(s.wins||0)),losses:Math.max(0,Math.floor(s.losses||0))},
+   owned:owned,equipped:eq},extra:d};
+ }catch(e){return{base:fb,extra:{}};}
+}
+function persist(){
+ try{var data={chips:S.chips,bet:S.bet,stats:S.stats,owned:S.owned,equipped:S.equipped};
+  var ex=saveExtra();for(var k in ex)data[k]=ex[k];
+  localStorage.setItem(SAVE_KEY,JSON.stringify(data));}catch(e){}
+}
+function clampBet(v){v=Math.floor(Number(v)||1);return Math.min(Math.max(1,S.chips),Math.max(1,v));}
+function setMessage(t,kind){els.message.textContent=t;els.message.className="message"+(kind?" "+kind:"");}
+function renderCommon(canBet){
+ els.chipsValue.innerHTML=fmt(S.chips)+"<small> 枚</small>";
+ els.betValue.innerHTML=fmt(S.bet)+"<small> 枚</small>";
+ els.recordValue.textContent=S.stats.wins+"勝 "+S.stats.losses+"敗";
+ els.betInput.disabled=!canBet;els.betSlider.disabled=!canBet;
+ els.betSlider.max=String(Math.max(1,S.chips));
+ if(document.activeElement!==els.betInput)els.betInput.value=String(S.bet);
+ els.betSlider.value=String(S.bet);
+ quickBtns.forEach(function(b){b.disabled=!canBet;});
+ renderDealer(S.mood);renderShop();
+}
+function setBet(v){if(!canChangeBet())return;S.bet=clampBet(v);persist();render();}
+els.betInput.addEventListener("input",function(){setBet(els.betInput.value);});
+els.betInput.addEventListener("change",function(){els.betInput.value=String(S.bet);});
+els.betSlider.addEventListener("input",function(){setBet(els.betSlider.value);});
+quickBtns.forEach(function(b){b.addEventListener("click",function(){setBet(b.dataset.bet==="max"?S.chips:Number(b.dataset.bet));});});
+els.resetBtn.addEventListener("click",function(){
+ if(S.phase==="busy")return;
+ S.chips=INITIAL_CHIPS;S.bet=clampBet(S.bet);resetGame();
+ persist();render();
+});
+/* ---- SHOP ---- */
+function buildShop(){
+ els.shopGrid.innerHTML="";
+ SKINS.forEach(function(item){
+  var root=document.createElement("div");root.className="shop-item";root.setAttribute("data-item",item.id);
+  root.innerHTML='<span class="rank-badge">RANK '+item.rank+'</span>'+
+   '<div class="preview" data-preview>'+previewSVG(item)+'</div>'+
+   '<div class="shop-name">'+item.name+'</div>'+
+   '<div class="shop-price">'+(item.price===0?"最初から所有":fmt(item.price)+" 枚")+'</div>'+
+   '<div class="shop-state" data-state></div>'+
+   '<button type="button" class="shop-btn" data-btn>購入する</button>';
+  els.shopGrid.appendChild(root);
+  root.querySelector("[data-btn]").addEventListener("click",function(){buyOrEquip(item.id);});
+ });
+}
+function renderShop(){
+ els.shopChips.textContent=fmt(S.chips);
+ SKINS.forEach(function(item){
+  var root=els.shopGrid.querySelector('[data-item="'+item.id+'"]');if(!root)return;
+  var st=root.querySelector("[data-state]"),btn=root.querySelector("[data-btn]");
+  var owned=S.owned.indexOf(item.id)>=0,eq=S.equipped===item.id;
+  root.classList.toggle("equipped",eq);
+  if(eq){st.textContent="装備中";st.className="shop-state equipped";btn.textContent="装備中";btn.className="shop-btn equip";btn.disabled=true;}
+  else if(owned){st.textContent="購入済み";st.className="shop-state owned";btn.textContent="装備する";btn.className="shop-btn equip";btn.disabled=false;}
+  else if(S.chips<item.price){st.textContent="チップ不足";st.className="shop-state short";btn.textContent=fmt(item.price)+"枚で購入";btn.className="shop-btn";btn.disabled=true;}
+  else{st.textContent="";st.className="shop-state";btn.textContent=fmt(item.price)+"枚で購入";btn.className="shop-btn";btn.disabled=false;}
+ });
+}
+function setShopMsg(t,err){els.shopMsg.textContent=t;els.shopMsg.className="shop-msg"+(err?" error":"");}
+function buyOrEquip(id){
+ var item=skinById(id),owned=S.owned.indexOf(id)>=0;
+ if(!owned){
+  if(S.chips<item.price){setShopMsg("チップが足りません（"+fmt(item.price)+"枚必要）",true);return;}
+  S.chips-=item.price;S.owned.push(id);S.equipped=id;S.bet=clampBet(S.bet);
+  persist();setShopMsg(item.name+"を購入して装備しました！");
+ }else{S.equipped=id;persist();setShopMsg(item.name+"を装備しました。");}
+ render();
+}
+els.shopBtn.addEventListener("click",function(){setShopMsg("");els.shopModal.hidden=false;renderShop();});
+els.shopClose.addEventListener("click",function(){els.shopModal.hidden=true;});
+els.shopModal.addEventListener("click",function(ev){if(ev.target===els.shopModal)els.shopModal.hidden=true;});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape")els.shopModal.hidden=true;});
+function sparklePath(cx,cy,s){return "M"+cx+" "+(cy-s)+" L"+(cx+s*.26)+" "+(cy-s*.26)+" L"+(cx+s)+" "+cy+" L"+(cx+s*.26)+" "+(cy+s*.26)+" L"+cx+" "+(cy+s)+" L"+(cx-s*.26)+" "+(cy+s*.26)+" L"+(cx-s)+" "+cy+" L"+(cx-s*.26)+" "+(cy-s*.26)+" Z";}
+/* ---- ディーラー（大人のカジノ女の子・表情3種） ---- */
+function renderDealer(mood){
+ var d=DLR,eyes,brows,mouth,extra="";
+ var lash='<path d="M37 53 Q45 48 53 53" fill="none" stroke="#2b1a20" stroke-width="2.6" stroke-linecap="round"/><path d="M67 53 Q75 48 83 53" fill="none" stroke="#2b1a20" stroke-width="2.6" stroke-linecap="round"/>';
+ if(mood==="happy"){
+  brows='<path d="M38 46 Q45 41 52 45" fill="none" stroke="'+d.hairDark+'" stroke-width="2.4" stroke-linecap="round"/><path d="M68 45 Q75 41 82 46" fill="none" stroke="'+d.hairDark+'" stroke-width="2.4" stroke-linecap="round"/>';
+  eyes='<path d="M38 57 Q45 49 52 57" fill="none" stroke="#2b1a20" stroke-width="3.4" stroke-linecap="round"/><path d="M68 57 Q75 49 82 57" fill="none" stroke="#2b1a20" stroke-width="3.4" stroke-linecap="round"/>';
+  mouth='<path d="M49 69 Q60 83 71 69 Q60 75 49 69 Z" fill="#c23a55" stroke="#8e2440" stroke-width="1.6"/><path d="M54 74 Q60 78 66 74 Q60 76 54 74Z" fill="#ff9db0"/>';
+  extra='<path d="'+sparklePath(16,36,6)+'" fill="#f3d97b"/><path d="'+sparklePath(104,50,5)+'" fill="#f3d97b"/><path d="'+sparklePath(100,96,4)+'" fill="#ffe9a3"/>';
+ }else if(mood==="sad"){
+  brows='<path d="M38 44 Q45 50 52 47" fill="none" stroke="'+d.hairDark+'" stroke-width="2.4" stroke-linecap="round"/><path d="M68 47 Q75 50 82 44" fill="none" stroke="'+d.hairDark+'" stroke-width="2.4" stroke-linecap="round"/>';
+  eyes=lash+'<path d="M39 58 Q45 62 51 58" fill="none" stroke="#2b1a20" stroke-width="3" stroke-linecap="round"/><path d="M69 58 Q75 62 81 58" fill="none" stroke="#2b1a20" stroke-width="3" stroke-linecap="round"/>';
+  mouth='<path d="M52 76 Q56 72 60 76 Q64 80 68 76" fill="none" stroke="#a34a5e" stroke-width="2.6" stroke-linecap="round"/>';
+  extra='<path d="M31 63 q-4.5 8 0 11 q4.5 -3 0 -11Z" fill="#9fd4f5" opacity=".95"/>';
+ }else{
+  brows='<path d="M38 47 Q45 44 52 47" fill="none" stroke="'+d.hairDark+'" stroke-width="2.4" stroke-linecap="round"/><path d="M68 47 Q75 44 82 47" fill="none" stroke="'+d.hairDark+'" stroke-width="2.4" stroke-linecap="round"/>';
+  eyes='<ellipse cx="45" cy="51" rx="8" ry="4.5" fill="'+d.shadow+'" opacity=".45"/><ellipse cx="75" cy="51" rx="8" ry="4.5" fill="'+d.shadow+'" opacity=".45"/>'+
+   '<ellipse cx="45" cy="57" rx="4.6" ry="5.6" fill="#fff"/><ellipse cx="75" cy="57" rx="4.6" ry="5.6" fill="#fff"/>'+
+   '<circle cx="45" cy="57.5" r="3.4" fill="'+d.iris+'"/><circle cx="75" cy="57.5" r="3.4" fill="'+d.iris+'"/>'+
+   '<circle cx="45" cy="57.5" r="1.6" fill="#1a1014"/><circle cx="75" cy="57.5" r="1.6" fill="#1a1014"/>'+
+   '<circle cx="46.3" cy="55.6" r="1.15" fill="#fff"/><circle cx="76.3" cy="55.6" r="1.15" fill="#fff"/>'+lash+
+   '<path d="M37 53 l-3 -2 M83 53 l3 -2" stroke="#2b1a20" stroke-width="2" stroke-linecap="round"/>';
+  mouth='<path d="M52 70 Q56 67 60 70 Q64 67 68 70 Q64 77 60 77 Q56 77 52 70Z" fill="#c23a55"/><path d="M55 72.5 Q60 74.5 65 72.5" fill="none" stroke="#ff9db0" stroke-width="1.4" stroke-linecap="round"/>';
+ }
+ var backHair,frontHair,accessory="";
+ if(d.style==="pony"){
+  backHair='<path d="M82 18 C104 26 108 58 100 96 C96 116 102 128 96 138 C86 124 84 104 86 82 C88 56 84 34 74 24Z" fill="'+d.hair+'"/>'+
+   '<path d="M88 30 C98 46 98 74 92 104" fill="none" stroke="'+d.hairLight+'" stroke-width="4" stroke-linecap="round" opacity=".7"/>';
+ }else{
+  backHair='<path d="M60 5 C29 5 19 30 21 60 C22 86 17 110 13 130 C25 123 29 127 33 134 C37 121 39 104 39 92 L81 92 C81 104 83 121 87 134 C91 127 95 123 107 130 C103 110 98 86 99 60 C101 30 91 5 60 5Z" fill="'+d.hair+'"/>'+
+   '<path d="M28 40 C26 70 28 100 24 120 M92 40 C94 70 92 100 96 120" fill="none" stroke="'+d.hairLight+'" stroke-width="3.5" stroke-linecap="round" opacity=".55"/>';
+ }
+ frontHair='<path d="M31 56 C29 27 42 14 60 14 C78 14 91 27 89 56 C83 41 77 34 71 45 C67 34 53 34 49 45 C43 34 37 41 31 56Z" fill="'+d.hair+'"/>'+
+  '<path d="M38 26 C46 19 56 17 66 19" fill="none" stroke="'+d.hairLight+'" stroke-width="4" stroke-linecap="round" opacity=".8"/>'+
+  '<path d="M32 50 C30 72 32 92 29 107 C37 101 39 84 38 61Z" fill="'+d.hair+'"/>'+
+  '<path d="M88 50 C90 72 88 92 91 107 C83 101 81 84 82 61Z" fill="'+d.hair+'"/>';
+ if(d.style==="pony"){
+  accessory='<circle cx="80" cy="20" r="7" fill="#c8102e" stroke="#f3d97b" stroke-width="2"/><path d="'+sparklePath(80,20,4)+'" fill="#ffe9a3"/>';
+ }else if(d.style==="pirate"){
+  accessory='<path d="M24 34 C34 12 50 6 60 6 C70 6 86 12 96 34 C82 26 38 26 24 34Z" fill="#17171c" stroke="#d4af37" stroke-width="2.5"/>'+
+   '<path d="M18 38 C36 27 84 27 102 38 C90 45 30 45 18 38Z" fill="#23232b" stroke="#d4af37" stroke-width="2.5"/>'+
+   '<circle cx="60" cy="24" r="6.5" fill="#f3d97b"/><circle cx="57.8" cy="23" r="1.4" fill="#17171c"/><circle cx="62.2" cy="23" r="1.4" fill="#17171c"/><path d="M56 28 h8" stroke="#17171c" stroke-width="1.6"/>'+
+   '<path d="M92 30 C102 18 108 10 106 2 C98 8 92 18 90 28Z" fill="#c8102e"/><path d="M93 28 C99 19 103 12 104 6" fill="none" stroke="#ff8296" stroke-width="2"/>';
+ }else if(d.style==="glasses"){
+  accessory='<g fill="rgba(190,225,255,.14)" stroke="#d4af37" stroke-width="2.6"><rect x="33" y="48" width="24" height="19" rx="7"/><rect x="63" y="48" width="24" height="19" rx="7"/></g>'+
+   '<path d="M57 54 Q60 51 63 54 M33 53 L28 50 M87 53 L92 50" fill="none" stroke="#d4af37" stroke-width="2.6" stroke-linecap="round"/>';
+ }
+ els.dealer.innerHTML='<svg viewBox="0 0 120 140" aria-hidden="true" focusable="false">'+backHair+
+  '<path d="M30 140 C33 117 44 104 60 104 C76 104 87 117 90 140Z" fill="'+d.dressDark+'"/>'+
+  '<path d="M38 140 C41 121 49 111 60 111 C71 111 79 121 82 140Z" fill="'+d.dress+'"/>'+
+  '<path d="M44 113 Q60 124 76 113 L73 108 Q60 117 47 108Z" fill="#f3d97b"/>'+
+  '<path d="M48 106 Q60 118 72 106" fill="none" stroke="#f3d97b" stroke-width="2.2"/>'+
+  '<path d="M60 113 l5 7 -5 7 -5 -7Z" fill="'+d.gem+'" stroke="#ffe9a3" stroke-width="1.4"/>'+
+  '<rect x="52" y="83" width="16" height="20" rx="7" fill="#f7c9a8"/>'+
+  '<ellipse cx="60" cy="56" rx="27.5" ry="31" fill="#ffe3d0"/>'+
+  '<circle cx="32.5" cy="66" r="3" fill="#f3d97b"/><path d="M32.5 69 l3.5 6 -3.5 6 -3.5 -6Z" fill="'+d.gem+'"/>'+
+  '<circle cx="87.5" cy="66" r="3" fill="#f3d97b"/><path d="M87.5 69 l3.5 6 -3.5 6 -3.5 -6Z" fill="'+d.gem+'"/>'+
+  frontHair+accessory+brows+eyes+
+  '<ellipse cx="38" cy="67" rx="6.5" ry="3.8" fill="#ffb7c9" opacity="'+(mood==="happy"?".9":".55")+'"/>'+
+  '<ellipse cx="82" cy="67" rx="6.5" ry="3.8" fill="#ffb7c9" opacity="'+(mood==="happy"?".9":".55")+'"/>'+
+  '<path d="M60 60 q2 4 -1 6" fill="none" stroke="#e0a184" stroke-width="1.6" stroke-linecap="round"/>'+
+  mouth+extra+'</svg>';
+ els.dealer.setAttribute("data-mood",mood);
+}
+
+var loaded=loadBase();
+var S={phase:"setup",chips:loaded.base.chips,bet:loaded.base.bet,stats:loaded.base.stats,
+ owned:loaded.base.owned,equipped:loaded.base.equipped,mood:"normal",
+ player:[],cpu:[],roundBet:0,lastPayout:null};
+S.bet=clampBet(S.bet);
+var cpuCardsEl=document.getElementById("cpuCards"),playerCardsEl=document.getElementById("playerCards"),
+ cpuTotalEl=document.getElementById("cpuTotal"),playerTotalEl=document.getElementById("playerTotal"),
+ infoPill=document.getElementById("infoPill");
+function saveExtra(){return{};}
+function canChangeBet(){return S.phase==="setup"||S.phase==="finished";}
+function sum(a){return a.reduce(function(x,y){return x+y;},0);}
+function drawCard(){return 1+Math.floor(Math.random()*10);}
+function cpuShouldDraw(total){return total<18;}
+function judge(p,c){
+ if(p>21)return{result:"lose",mult:0};
+ if(c>21||p>c)return{result:"win",mult:p===21?3:2};
+ if(p===c)return{result:"draw",mult:1};
+ return{result:"lose",mult:0};
+}
+function cardBackSVG(skin,uid){
+ return '<svg viewBox="0 0 60 84" aria-hidden="true"><defs>'+
+  '<linearGradient id="kb'+uid+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+skin.c1+'"/><stop offset="45%" stop-color="'+skin.c2+'"/><stop offset="100%" stop-color="'+skin.c3+'"/></linearGradient></defs>'+
+  '<rect x="2" y="2" width="56" height="80" rx="9" fill="url(#kb'+uid+')" stroke="'+skin.c3+'" stroke-width="2.5"/>'+
+  '<rect x="8" y="8" width="44" height="68" rx="6" fill="none" stroke="'+skin.gem+'" stroke-width="1.8" opacity=".9"/>'+
+  '<path d="M30 22 L44 42 L30 62 L16 42Z" fill="none" stroke="'+skin.ink+'" stroke-width="2.4"/>'+
+  '<path d="M30 32 l7 10 -7 10 -7 -10Z" fill="'+skin.gem+'" stroke="#fff" stroke-width="1.2"/>'+
+  '<path d="'+sparklePath(47,16,6)+'" fill="#fff"/><path d="'+sparklePath(14,68,5)+'" fill="#fff" opacity=".9"/>'+
+  '<ellipse cx="20" cy="14" rx="16" ry="6" fill="#fff" opacity=".35" transform="rotate(-18 20 14)"/></svg>';
+}
+function cardFrontSVG(skin,value){
+ var red=value%2===0;
+ var ink=red?"#c8102e":"#1c1c22";
+ return '<svg viewBox="0 0 60 84" aria-hidden="true">'+
+  '<rect x="2" y="2" width="56" height="80" rx="9" fill="#fffdf5" stroke="'+skin.c2+'" stroke-width="3"/>'+
+  '<rect x="7" y="7" width="46" height="70" rx="6" fill="none" stroke="'+skin.c1+'" stroke-width="1.6"/>'+
+  '<text x="13" y="22" font-size="15" font-weight="800" fill="'+ink+'" font-family="Georgia,serif">'+value+'</text>'+
+  '<text x="48" y="74" font-size="14" font-weight="800" fill="'+ink+'" text-anchor="end" font-family="Georgia,serif">'+value+'</text>'+
+  '<text x="30" y="56" font-size="34" font-weight="800" fill="'+ink+'" text-anchor="middle" font-family="Georgia,serif">'+value+'</text>'+
+  '<path d="M30 62 l5 6 -5 6 -5 -6Z" fill="'+(red?"#c8102e":"#d4af37")+'"/></svg>';
+}
+function previewSVG(item){return cardBackSVG(item,"shop"+item.id);}
+function resetGame(){S.phase="setup";S.player=[];S.cpu=[];S.roundBet=0;S.lastPayout=null;S.mood="normal";setupMsg();}
+function setupMsg(){
+ if(S.chips<=0)setMessage("チップがなくなりました…リセットして続けられます。","lose");
+ else setMessage("数字カードを引いて合計21に近づけてください。ぴったり21で勝てば3倍です♪");
+}
+function renderCards(el,cards,faceDown){
+ var skin=skinById(S.equipped);
+ if(!cards.length&&!faceDown){el.innerHTML='<span class="empty-note">まだカードがありません</span>';return;}
+ var html="";
+ cards.forEach(function(v,i){
+  html+='<span class="num-card'+(i===cards.length-1?" dealt":"")+'" role="img" aria-label="数字カード '+v+'">'+cardFrontSVG(skin,v)+'</span>';
+ });
+ if(faceDown)html+='<span class="num-card" role="img" aria-label="伏せられたカード">'+cardBackSVG(skin,"cpu")+'</span>';
+ el.innerHTML=html;
+}
+function totalLabel(el,total,hidden){
+ el.textContent=hidden?"合計 ？":"合計 "+total+(total>21?" バースト！":total===21?" ぴったり！":"");
+ el.className="total"+(total>21?" bust":total===21?" exact":"");
+}
+function render(){
+ var p=sum(S.player),c=sum(S.cpu);
+ renderCards(playerCardsEl,S.player,false);
+ renderCards(cpuCardsEl,S.cpu,S.phase==="playing");
+ totalLabel(playerTotalEl,p,false);
+ totalLabel(cpuTotalEl,c,S.phase==="playing"||S.phase==="setup");
+ if(S.phase==="finished"&&S.lastPayout!==null){
+  infoPill.innerHTML="<span>払い戻し <b>"+fmt(S.lastPayout)+"</b> 枚</span><span>勝ち2倍・21で3倍・同点返金</span>";
+ }else if(S.phase==="playing"){
+  infoPill.innerHTML="<span>あと <b>"+(21-p)+"</b> で21</span><span>CPUは18以上まで引きます</span>";
+ }else{
+  infoPill.innerHTML="<span>勝ち <b>2倍</b></span><span>ぴったり21 <b>3倍</b></span><span>同点 <b>返金</b></span>";
+ }
+ var btn=els.actionBtn,sub=els.subBtn;
+ if(S.phase==="busy"){btn.textContent="CPUの番です…";btn.disabled=true;sub.hidden=true;}
+ else if(S.phase==="playing"){btn.textContent="カードを引く";btn.disabled=false;
+  sub.hidden=false;sub.textContent="止める（勝負）";sub.className="sub-btn";sub.disabled=false;}
+ else{btn.textContent=S.phase==="finished"?"もう一度ベットして開始":"ベットして開始";btn.disabled=S.chips<=0;sub.hidden=true;}
+ els.resetBtn.hidden=!(S.chips<=0&&S.phase!=="playing"&&S.phase!=="busy");
+ renderCommon(canChangeBet()&&S.chips>0);
+}
+els.actionBtn.addEventListener("click",function(){
+ if(S.phase==="playing")hit();else start();
+});
+els.subBtn.addEventListener("click",function(){stand();});
+function start(){
+ if(!canChangeBet()||S.chips<=0)return;
+ S.bet=clampBet(S.bet);S.roundBet=S.bet;S.chips-=S.bet;
+ S.player=[drawCard(),drawCard()];S.cpu=[];S.lastPayout=null;S.mood="normal";
+ S.phase="playing";persist();
+ var p=sum(S.player);
+ if(p===21){setMessage("最初からぴったり21！CPUの番に移ります♪","win");render();setTimeout(cpuTurn,700);return;}
+ setMessage("合計"+p+"です。引くか、止めて勝負するか選んでください。");
+ render();
+}
+function hit(){
+ if(S.phase!=="playing")return;
+ S.player.push(drawCard());
+ var p=sum(S.player);
+ if(p>21){
+  S.phase="finished";S.mood="sad";S.stats.losses++;S.lastPayout=0;
+  S.bet=clampBet(S.bet);
+  setMessage("合計"+p+"でバースト…負けです。"+fmt(S.roundBet)+" 枚没収です。","lose");
+  if(S.chips<=0)setMessage("バーストでチップがなくなりました…リセットできます。","lose");
+  persist();render();return;
+ }
+ if(p===21){setMessage("ぴったり21！CPUの番に移ります♪","win");render();setTimeout(cpuTurn,700);return;}
+ setMessage("合計"+p+"です。あと"+(21-p)+"で21。どうしますか？");
+ persist();render();
+}
+function stand(){
+ if(S.phase!=="playing")return;
+ setMessage("合計"+sum(S.player)+"で勝負！CPUが引きます…");
+ render();setTimeout(cpuTurn,450);
+}
+function cpuTurn(){
+ if(S.phase!=="playing")return;
+ S.phase="busy";render();
+ var timer=setInterval(function(){
+  if(cpuShouldDraw(sum(S.cpu))){
+   S.cpu.push(drawCard());render();
+  }else{
+   clearInterval(timer);settle();
+  }
+ },560);
+}
+function settle(){
+ var p=sum(S.player),c=sum(S.cpu),j=judge(p,c);
+ var pay=Math.floor(S.roundBet*j.mult);
+ S.chips+=pay;S.lastPayout=pay;S.phase="finished";S.bet=clampBet(S.bet);
+ if(j.result==="win"){
+  S.stats.wins++;S.mood="happy";
+  setMessage(c>21?("CPUは合計"+c+"でバースト！あなたの勝ち、"+fmt(pay)+" 枚獲得です♪")
+   :("合計"+p+" 対 "+c+"、あなたの勝ち！"+j.mult+"倍で "+fmt(pay)+" 枚獲得です♪"),"win");
+ }else if(j.result==="draw"){
+  S.mood="normal";
+  setMessage("合計"+p+"で同点です。ベット "+fmt(pay)+" 枚を返金します。");
+ }else{
+  S.stats.losses++;S.mood="sad";
+  setMessage("合計"+p+" 対 "+c+"、CPUの勝ちです…"+fmt(S.roundBet)+" 枚没収です。次こそ！","lose");
+ }
+ if(S.chips<=0&&j.result==="lose")setMessage("負けてチップがなくなりました…リセットできます。","lose");
+ persist();render();
+}
+buildShop();setupMsg();render();
+window.__game={judge:judge,cpuShouldDraw:cpuShouldDraw,getState:function(){return{phase:S.phase,chips:S.chips,bet:S.bet,player:S.player.slice(),cpu:S.cpu.slice(),playerTotal:sum(S.player),cpuTotal:sum(S.cpu),lastPayout:S.lastPayout,stats:{wins:S.stats.wins,losses:S.stats.losses},owned:S.owned.slice(),equipped:S.equipped};}};
+
+})();
+</script>
+</body>
+</html>

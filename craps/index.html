@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>クラップス | CRAZY GAMBLE</title>
+<meta name="description" content="サイコロ2個のパスライン勝負。カムアウトで7・11なら勝ち、2・3・12なら負け、それ以外はポイント成立。勝てば2倍。実際のお金は使いません。">
+<style>
+  :root{--gold:#d4af37;--gold-light:#f3d97b;--red:#6d0a16;--red-bright:#c8102e;
+    --panel:rgba(14,13,16,.94);--white:#fffdf5;--green:#2ecc71;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{min-height:100svh;color:var(--white);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+    background:radial-gradient(ellipse 95% 50% at 50% -8%,rgba(143,15,29,.5),transparent 62%),
+      radial-gradient(ellipse 75% 45% at 50% 112%,rgba(212,175,55,.14),transparent 60%),
+      linear-gradient(180deg,#141318 0%,#050506 100%);}
+  .wrap{max-width:880px;margin:0 auto;padding:10px 12px 14px;display:flex;flex-direction:column;min-height:100svh;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .back-btn,.shop-open-btn{display:inline-flex;align-items:center;gap:4px;text-decoration:none;cursor:pointer;
+    border:1px solid rgba(212,175,55,.7);border-radius:999px;font-family:inherit;
+    background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;
+    padding:7px 16px;font-size:13px;font-weight:700;letter-spacing:.1em;white-space:nowrap;}
+  .shop-open-btn{color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 60%,#a8821f);border-color:#ffe9a3;}
+  .record{font-size:12px;color:#cbb26a;letter-spacing:.08em;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .record b{color:#fff;font-size:13px;}
+  header{text-align:center;padding:2px 0 0;}
+  h1{margin:0;font-family:Georgia,"Times New Roman","Hiragino Mincho ProN","Yu Mincho",serif;
+    font-size:clamp(30px,8vw,48px);letter-spacing:.3em;text-indent:.3em;font-weight:700;line-height:1.15;
+    background:linear-gradient(180deg,#fff6c9 0%,var(--gold-light) 35%,var(--gold) 55%,#9a7b24 80%,var(--gold-light) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px rgba(0,0,0,.85));}
+  .subtitle{margin:0;font-size:10px;letter-spacing:.42em;text-indent:.42em;color:#e8d9a0;}
+  .statusbar{display:flex;gap:8px;justify-content:center;margin:7px 0;}
+  .stat{background:var(--panel);border:1px solid rgba(212,175,55,.55);border-radius:12px;
+    padding:4px 14px;text-align:center;flex:1 1 0;min-width:0;max-width:190px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 3px 10px rgba(0,0,0,.5);}
+  .stat .label{display:block;font-size:9px;letter-spacing:.3em;color:#cbb26a;}
+  .stat .value{display:block;font-size:20px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;}
+  .stat .value small{font-size:12px;color:#e8d9a0;font-weight:600;}
+  .board{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:8px;
+    padding:12px 10px;border-radius:24px;position:relative;
+    background:radial-gradient(ellipse 88% 72% at 50% 40%,#8f0f1d 0%,var(--red) 52%,#42050d 100%);
+    border:3px solid var(--gold);
+    box-shadow:inset 0 0 0 2px #3d2c05,inset 0 0 60px rgba(0,0,0,.55),0 14px 34px rgba(0,0,0,.65);}
+  .board::before{content:"";position:absolute;inset:8px;border:1px solid rgba(243,217,123,.45);border-radius:17px;pointer-events:none;}
+  .dealer-row{display:flex;align-items:center;gap:10px;width:100%;max-width:560px;position:relative;z-index:1;}
+  .dealer{flex:0 0 auto;width:88px;height:101px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.55));}
+  .dealer svg{width:100%;height:100%;display:block;overflow:visible;}
+  .speech{flex:1;min-width:0;position:relative;border-radius:14px;padding:9px 12px;
+    background:linear-gradient(165deg,rgba(26,24,30,.96),rgba(8,8,10,.96));
+    border:1.5px solid rgba(212,175,55,.65);box-shadow:inset 0 0 0 1px rgba(0,0,0,.8),0 6px 16px rgba(0,0,0,.5);}
+  .speech::before{content:"";position:absolute;left:-8px;top:50%;width:13px;height:13px;
+    transform:translateY(-50%) rotate(45deg);background:#141319;
+    border-left:1.5px solid rgba(212,175,55,.65);border-bottom:1.5px solid rgba(212,175,55,.65);}
+  .speech .dealer-name{font-size:10px;font-weight:800;letter-spacing:.28em;color:var(--name-color,#f3d97b);}
+  .message{margin:2px 0 0;font-size:15px;font-weight:700;line-height:1.45;color:#f3ead2;min-height:22px;}
+  .message.win{color:var(--green);} .message.lose{color:#ff8296;}
+  .plate-wrap{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;z-index:1;width:100%;}
+  .plate{width:min(430px,94vw);min-height:128px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 26px;
+    background:radial-gradient(ellipse at 50% 38%,#4c4c56 0%,#232329 55%,#0c0c0f 100%);
+    border:3px solid rgba(212,175,55,.85);
+    box-shadow:inset 0 12px 28px rgba(0,0,0,.85),inset 0 -6px 16px rgba(255,255,255,.08),0 10px 26px rgba(0,0,0,.65),0 0 0 2px rgba(61,44,5,.9);}
+  .result-line{min-height:30px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+    font-size:16px;font-weight:800;letter-spacing:.08em;color:#f3ead2;text-shadow:0 1px 3px rgba(0,0,0,.8);
+    font-variant-numeric:tabular-nums;text-align:center;}
+  .result-line .total-num{font-size:26px;color:#fff;}
+  .result-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 16px;font-size:16px;
+    border:2px solid var(--gold-light);color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37);
+    box-shadow:0 0 14px rgba(212,175,55,.55);}
+  .result-badge.dark{background:linear-gradient(180deg,#3a3a42,#101014);color:#f3e5b8;}
+  .result-badge.red{background:linear-gradient(180deg,#d21f3c,#6d0a16);color:#fff;border-color:#ff8296;}
+  .result-badge.purple{background:linear-gradient(180deg,#7b4bb7,#3d1d66);color:#fff;border-color:#c9a7eb;}
+  /* ---- skins (shared vars) ---- */
+  .skin-default{--f1:#ffffff;--f2:#e9e4d8;--edge:#9aa0a6;--pip:#2b2b33;--pip-red:#d81f36;--q:#8a6d1f;--glow:transparent;}
+  .skin-black{--f1:#3d3d48;--f2:#101014;--edge:#8b8b99;--pip:#ffffff;--pip-red:#ff5b6e;--q:#f3d97b;--glow:rgba(160,160,180,.35);}
+  .skin-silver{--f1:#ffffff;--f2:#aeb9c8;--edge:#7e8a9c;--pip:#23262e;--pip-red:#d81f36;--q:#5b6575;--glow:rgba(220,230,245,.65);}
+  .skin-pink{--f1:#fff0f8;--f2:#ff8fc0;--edge:#e14e87;--pip:#8e1150;--pip-red:#d81f5e;--q:#a1124a;--glow:rgba(247,127,174,.85);}
+  .skin-blackgold{--f1:#3a3a46;--f2:#08080b;--edge:#d4af37;--pip:#f3d97b;--pip-red:#ff5b6e;--q:#f3d97b;--glow:rgba(212,175,55,.6);}
+  .skin-ruby{--f1:#ff8fa3;--f2:#8f0f28;--edge:#f3d97b;--pip:#ffffff;--pip-red:#ffe97a;--q:#ffffff;--glow:rgba(255,60,90,.8);}
+  /* ---- die: front face only ---- */
+  .die{width:clamp(84px,25vw,104px);aspect-ratio:1;position:relative;flex:0 0 auto;display:block;
+    filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)) drop-shadow(0 0 12px var(--glow,transparent));}
+  .die svg{width:100%;height:100%;display:block;overflow:visible;}
+  .die .stop1{stop-color:var(--f1);} .die .stop2{stop-color:var(--f2);}
+  .die .face{stroke:var(--edge);stroke-width:3;}
+  .die .pip{fill:var(--pip);} .die .pip-red{fill:var(--pip-red);}
+  .die .pip-hi{fill:#ffffff;opacity:.35;}
+  .die .gloss{fill:#ffffff;opacity:.28;}
+  .die .sparkle{fill:#fff;opacity:.95;}
+  .die .die-q{fill:var(--q);font-family:Georgia,serif;font-weight:700;font-size:52px;}
+  .die.rolling{animation:roll .62s cubic-bezier(.3,.7,.4,1);}
+  .die.rolling.d2{animation-delay:.07s;} .die.rolling.d3{animation-delay:.14s;}
+  @keyframes roll{0%{transform:rotate(0) translate(0,0) scale(1);}
+    25%{transform:rotate(140deg) translate(6px,-9px) scale(1.08);}
+    55%{transform:rotate(260deg) translate(-6px,5px) scale(.96);}
+    80%{transform:rotate(335deg) translate(3px,-3px) scale(1.03);}
+    100%{transform:rotate(360deg) translate(0,0) scale(1);}}
+  /* ---- choice buttons ---- */
+  .choice-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:520px;position:relative;z-index:1;}
+  .choice-row.cols3{grid-template-columns:1fr 1fr 1fr;}
+  .choice-btn{appearance:none;cursor:pointer;font-family:inherit;border-radius:18px;padding:9px 6px 8px;
+    border:2px solid rgba(212,175,55,.45);color:#e8dcc0;
+    background:linear-gradient(165deg,rgba(26,24,30,.96),rgba(8,8,10,.96));
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.8),0 6px 16px rgba(0,0,0,.55);
+    transition:transform .08s,box-shadow .15s,border-color .15s,opacity .15s;}
+  .choice-btn .choice-kanji{display:block;font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;
+    font-size:34px;font-weight:700;line-height:1.1;}
+  .cols3 .choice-kanji{font-size:27px;}
+  .choice-btn .choice-range{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;color:#cbb26a;margin-top:2px;}
+  .choice-btn .choice-pay{display:block;font-size:11px;color:#9d8f68;margin-top:1px;}
+  .choice-btn:hover:not(:disabled){box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(212,175,55,.5);}
+  .choice-btn:active:not(:disabled){transform:translateY(2px) scale(.98);}
+  .choice-btn:disabled{cursor:default;opacity:.75;}
+  .choice-btn.selected{border-color:var(--gold-light);color:#fff;
+    background:linear-gradient(165deg,#3a3a42,#101014);
+    box-shadow:0 0 0 2px var(--gold),0 0 20px rgba(212,175,55,.6),inset 0 0 22px rgba(212,175,55,.14);}
+  .choice-btn.selected.red{border-color:#ff8296;background:linear-gradient(165deg,#d21f3c,#6d0a16);
+    box-shadow:0 0 0 2px rgba(255,130,150,.9),0 0 20px rgba(200,16,46,.65),inset 0 0 22px rgba(255,255,255,.1);}
+  .choice-btn.selected.purple{border-color:#c9a7eb;background:linear-gradient(165deg,#7b4bb7,#3d1d66);
+    box-shadow:0 0 0 2px rgba(201,167,235,.9),0 0 20px rgba(123,75,183,.7);}
+  .choice-btn.selected .choice-range{color:#ffeec0;}
+  .choice-btn.selected .choice-pay{color:#f3e5b8;}
+  .note-line{margin:0;font-size:11px;color:#e8d9a0;letter-spacing:.06em;text-align:center;position:relative;z-index:1;}
+  /* ---- slot machine ---- */
+  .slot-machine{position:relative;z-index:1;width:min(430px,94vw);border-radius:26px;padding:14px 14px 12px;
+    background:linear-gradient(165deg,var(--f1),var(--f2) 70%);
+    border:3px solid var(--edge);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -14px 28px rgba(0,0,0,.45),
+      0 14px 30px rgba(0,0,0,.65),0 0 22px var(--glow,transparent);}
+  .slot-machine.skin-default{--f1:#d21f3c;--f2:#6d0a16;--edge:#d4af37;--glow:rgba(200,16,46,.35);}
+  .slot-lamps{display:flex;justify-content:space-between;padding:0 4px 8px;}
+  .slot-lamps i{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe8,#f3d97b 55%,#a8821f);
+    box-shadow:0 0 9px rgba(243,217,123,.9);}
+  .reels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;}
+  .reel{aspect-ratio:.82;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#fffdf5,#efe9da 55%,#ddd3bc);
+    border:2px solid rgba(61,44,5,.75);
+    box-shadow:inset 0 10px 16px rgba(0,0,0,.28),inset 0 -10px 16px rgba(0,0,0,.22);}
+  .reel svg{width:82%;height:82%;display:block;}
+  .reel.spinning svg{filter:blur(2.5px);transform:translateY(3px);}
+  .reel.win-glow{box-shadow:inset 0 0 0 2px var(--gold),0 0 18px rgba(243,217,123,.95),inset 0 10px 16px rgba(0,0,0,.2);}
+  .paytable{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;width:100%;max-width:540px;position:relative;z-index:1;}
+  .pay-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(212,175,55,.55);border-radius:999px;
+    background:rgba(8,8,10,.82);padding:3px 10px;font-size:11.5px;font-weight:700;color:#f3ead2;}
+  .pay-chip b{color:var(--gold-light);}
+  .pay-chip .mini-sym{width:17px;height:17px;display:inline-block;}
+  .pay-chip .mini-sym svg{width:100%;height:100%;display:block;}
+  /* ---- craps point ---- */
+  .point-row{display:flex;gap:7px;justify-content:center;align-items:center;position:relative;z-index:1;flex-wrap:wrap;}
+  .point-label{font-size:11px;letter-spacing:.22em;color:#e8d9a0;font-weight:800;}
+  .point-num{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    border:2px solid rgba(212,175,55,.5);background:rgba(8,8,10,.85);color:#cbb26a;
+    font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;}
+  .point-num.on{border-color:#ffe9a3;color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37);
+    box-shadow:0 0 16px rgba(243,217,123,.85);transform:scale(1.14);}
+  .pass-banner{width:100%;max-width:520px;position:relative;z-index:1;text-align:center;border-radius:18px;
+    padding:10px 8px;border:2px solid var(--gold-light);color:#fff;
+    background:linear-gradient(165deg,#d21f3c,#6d0a16);
+    box-shadow:0 0 0 2px rgba(255,130,150,.7),0 0 20px rgba(200,16,46,.55),inset 0 0 22px rgba(255,255,255,.08);}
+  .pass-banner .pass-title{display:block;font-family:Georgia,"Hiragino Mincho ProN",serif;font-size:24px;font-weight:700;letter-spacing:.14em;}
+  .pass-banner .pass-sub{display:block;font-size:12px;font-weight:700;color:#ffeec0;margin-top:2px;}
+  /* ---- controls ---- */
+  .controls{padding-top:10px;}
+  .bet-row{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;}
+  .bet-label{font-size:12px;letter-spacing:.25em;color:#cbb26a;font-weight:700;}
+  .quick-btn{appearance:none;cursor:pointer;border:1px solid rgba(212,175,55,.7);border-radius:999px;
+    background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;
+    padding:8px 12px;font-size:13px;font-weight:700;min-height:38px;font-family:inherit;}
+  .quick-btn:disabled{opacity:.35;cursor:not-allowed;}
+  .bet-input-wrap{display:inline-flex;align-items:center;gap:4px;background:var(--panel);
+    border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:4px 6px 4px 10px;}
+  #betInput{width:56px;background:transparent;border:none;outline:none;color:#fff;
+    font-size:18px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;font-family:inherit;}
+  .bet-input-wrap small{color:#e8d9a0;font-size:12px;padding-right:6px;}
+  .slider-row{display:flex;justify-content:center;padding:5px 6px 0;}
+  input[type=range]{width:min(520px,100%);accent-color:var(--gold);height:28px;cursor:pointer;}
+  input[type=range]:disabled{cursor:not-allowed;opacity:.4;}
+  .action-row{display:flex;justify-content:center;gap:10px;padding-top:7px;flex-wrap:wrap;}
+  .big-btn{appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;
+    min-width:min(320px,86vw);min-height:54px;padding:13px 34px;
+    font-size:18px;font-weight:800;letter-spacing:.18em;text-indent:.18em;
+    color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 55%,#a8821f);
+    border:2px solid #ffe9a3;box-shadow:0 8px 22px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.7);
+    transition:transform .08s,box-shadow .15s,opacity .15s;}
+  .big-btn:active:not(:disabled){transform:translateY(2px);}
+  .big-btn:disabled{opacity:.4;cursor:not-allowed;}
+  .reset-btn{appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;
+    min-height:54px;padding:13px 26px;font-size:15px;font-weight:800;letter-spacing:.08em;
+    color:#fff;background:linear-gradient(180deg,#c8102e,#6d0a16);
+    border:2px solid #ff8296;box-shadow:0 8px 22px rgba(0,0,0,.6);}
+  .howto{margin:9px auto 0;max-width:640px;text-align:center;font-size:12px;line-height:1.65;color:#b9a888;}
+  .howto b{color:#e8d9a0;}
+  footer{margin-top:5px;text-align:center;font-size:11px;color:#8d7f5e;}
+  /* ---- SHOP ---- */
+  .shop-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.78);padding:14px;}
+  .shop-overlay[hidden]{display:none;}
+  .shop-modal{width:min(640px,100%);max-height:92svh;overflow-y:auto;border-radius:22px;
+    background:linear-gradient(180deg,#1a1920,#0a0a0e);border:2px solid var(--gold);
+    box-shadow:0 0 0 2px #3d2c05,0 22px 50px rgba(0,0,0,.8),0 0 34px rgba(212,175,55,.3);padding:18px 16px 16px;}
+  .shop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .shop-title{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:24px;letter-spacing:.22em;color:var(--gold-light);}
+  .shop-close{appearance:none;cursor:pointer;border:1px solid rgba(212,175,55,.7);border-radius:999px;
+    background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;width:38px;height:38px;
+    font-size:17px;font-weight:800;font-family:inherit;}
+  .shop-chips{margin:8px 0 4px;font-size:14px;color:#e8d9a0;}
+  .shop-chips b{color:#fff;font-size:17px;font-variant-numeric:tabular-nums;}
+  .shop-note{margin:0 0 12px;font-size:12px;color:#b9a888;line-height:1.6;}
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+  .shop-item{position:relative;border:1px solid rgba(212,175,55,.5);border-radius:16px;padding:12px 8px 10px;text-align:center;
+    background:radial-gradient(ellipse 95% 55% at 50% 0%,rgba(243,217,123,.16),transparent 65%),
+      radial-gradient(ellipse 90% 60% at 50% 0%,rgba(143,15,29,.45),transparent 70%),rgba(14,13,16,.94);
+    display:flex;flex-direction:column;align-items:center;gap:4px;overflow:hidden;}
+  .shop-item.equipped{border-color:var(--gold-light);box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(212,175,55,.5);}
+  .rank-badge{position:absolute;top:8px;left:8px;z-index:2;font-size:9px;font-weight:900;letter-spacing:.14em;
+    padding:3px 8px;border-radius:999px;color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37);
+    border:1px solid #fff3c4;box-shadow:0 2px 8px rgba(0,0,0,.5);}
+  .rank-badge.r5{background:linear-gradient(180deg,#ffe9f5,#ff8fc0);color:#5e0a33;}
+  .rank-badge.r4{background:linear-gradient(180deg,#fff3c4,#d4af37);}
+  .preview-stage{position:relative;width:104px;height:104px;display:flex;align-items:center;justify-content:center;margin-top:8px;}
+  .preview-stage::before{content:"";position:absolute;inset:6px;border-radius:50%;
+    background:radial-gradient(circle,rgba(243,217,123,.34),rgba(243,217,123,.05) 62%,transparent 72%);}
+  .preview-stage::after{content:"";position:absolute;left:14%;right:14%;bottom:2px;height:14px;border-radius:50%;
+    background:radial-gradient(ellipse,rgba(0,0,0,.65),transparent 70%);}
+  .preview-stage .die{width:88px;z-index:1;}
+  .shop-sparkle{position:absolute;color:#ffe9a3;font-size:15px;text-shadow:0 0 8px rgba(243,217,123,.95);z-index:2;pointer-events:none;}
+  .mini-slot{position:relative;z-index:1;width:96px;border-radius:14px;padding:9px 8px 8px;
+    background:linear-gradient(165deg,var(--f1),var(--f2) 72%);border:2.5px solid var(--edge);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -10px 18px rgba(0,0,0,.45),0 8px 18px rgba(0,0,0,.6),0 0 16px var(--glow,transparent);}
+  .mini-slot.skin-default{--f1:#d21f3c;--f2:#6d0a16;--edge:#d4af37;--glow:rgba(200,16,46,.35);}
+  .mini-slot .mini-reels{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;}
+  .mini-slot .mini-reel{aspect-ratio:.82;border-radius:7px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#fffdf5,#efe9da 55%,#ddd3bc);border:1.5px solid rgba(61,44,5,.75);
+    box-shadow:inset 0 5px 8px rgba(0,0,0,.28);}
+  .mini-slot .mini-reel svg{width:84%;height:84%;display:block;}
+  .mini-slot .mini-lamps{display:flex;justify-content:space-between;padding:0 2px 5px;}
+  .mini-slot .mini-lamps i{width:7px;height:7px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fffbe8,#f3d97b 55%,#a8821f);box-shadow:0 0 6px rgba(243,217,123,.9);}
+  .shop-name{font-weight:800;font-size:14px;letter-spacing:.06em;}
+  .shop-rank{font-size:11px;color:#f3d97b;letter-spacing:.2em;}
+  .shop-price{font-size:13px;color:#e8d9a0;font-variant-numeric:tabular-nums;}
+  .shop-state{font-size:11px;font-weight:800;letter-spacing:.18em;min-height:15px;}
+  .shop-state.equipped{color:var(--green);} .shop-state.owned{color:#cbb26a;} .shop-state.short{color:#ff8296;}
+  .shop-btn{appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;margin-top:auto;
+    min-height:40px;padding:8px 14px;font-size:13px;font-weight:800;letter-spacing:.04em;white-space:nowrap;
+    color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 55%,#a8821f);
+    border:2px solid #ffe9a3;box-shadow:0 5px 14px rgba(0,0,0,.55);}
+  .shop-btn.equip{background:linear-gradient(180deg,#3a3a42,#141419);color:#f3e5b8;border-color:rgba(212,175,55,.8);}
+  .shop-btn:disabled{opacity:.38;cursor:not-allowed;}
+  .shop-msg{margin:12px 0 0;text-align:center;font-size:13px;font-weight:700;min-height:18px;color:#f3ead2;}
+  .shop-msg.error{color:#ff8296;}
+  @media (max-width:600px) and (max-height:920px){
+    .wrap{padding-top:6px;padding-bottom:8px;} h1{font-size:32px;} .subtitle{font-size:9px;}
+    .statusbar{margin:5px 0;} .stat .value{font-size:18px;}
+    .board{gap:6px;padding:10px 8px;} .dealer{width:78px;height:90px;} .message{font-size:14px;}
+    .plate{min-height:112px;padding:12px 22px;gap:8px;} .die{width:clamp(78px,23.5vw,94px);}
+    .result-line{min-height:27px;font-size:15px;} .result-line .total-num{font-size:23px;}
+    .choice-btn{padding:7px 6px 6px;} .choice-btn .choice-kanji{font-size:29px;} .cols3 .choice-kanji{font-size:24px;}
+    .controls{padding-top:8px;} .slider-row{padding:2px 6px 0;} input[type=range]{height:24px;}
+    .action-row{padding-top:5px;} .big-btn{min-height:50px;padding:11px 28px;}
+    .howto{margin-top:7px;font-size:11px;line-height:1.55;} footer{margin-top:4px;font-size:10px;}
+    .slot-machine{padding:10px 12px 9px;} .pass-banner .pass-title{font-size:21px;}
+  }
+  @media (max-height:700px){
+    h1{font-size:26px;} .stat{padding:2px 14px;} .stat .value{font-size:16px;}
+    .board{gap:4px;padding:8px;} .dealer{width:58px;height:67px;}
+    .speech{padding:6px 10px;} .message{font-size:13px;min-height:18px;}
+    .plate{min-height:92px;padding:8px 20px;} .die{width:clamp(66px,20vw,80px);}
+    .choice-btn .choice-kanji{font-size:24px;} .choice-btn .choice-pay{display:none;}
+    .note-line{display:none;} .big-btn{min-height:46px;padding:9px 28px;font-size:16px;} .howto{display:none;}
+  }
+  @media (max-width:420px){
+    .stat{padding:4px 8px;} .record{display:none;}
+    .wrap{padding-left:8px;padding-right:8px;} .board{padding-left:7px;padding-right:7px;}
+    .dealer-row{gap:7px;} .quick-btn{padding:8px 11px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back-btn" href="../">← トップ</a>
+    <span class="record">戦績 <b id="recordValue">0勝 0敗</b></span>
+    <button type="button" class="shop-open-btn" id="shopBtn">SHOP</button>
+  </div>
+  <header>
+    <h1>クラップス</h1>
+    <p class="subtitle">CRAPS</p>
+  </header>
+  <div class="statusbar">
+    <div class="stat"><span class="label">YOUR CHIPS</span><span class="value" id="chipsValue">1,000<small> 枚</small></span></div>
+    <div class="stat"><span class="label">YOUR BET</span><span class="value" id="betValue">50<small> 枚</small></span></div>
+  </div>
+  <main class="board" aria-label="ゲーム画面">
+    <div class="dealer-row">
+      <div class="dealer" id="dealer" role="img" aria-label="茶髪ウェーブにカウボーイハットの女の子ディーラー"></div>
+      <div class="speech" style="--name-color:#f0c08a">
+        <div class="dealer-name">DEALER ・ ジェシー</div>
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="plate-wrap">
+      <div class="plate" aria-label="皿の上のサイコロ2個">
+        <span class="die skin-default d1" id="die1"></span>
+        <span class="die skin-default d2" id="die2"></span>
+      </div>
+      <div class="result-line" id="resultLine"></div>
+    </div>
+    <div class="point-row" aria-label="ポイント表示">
+      <span class="point-label">POINT</span>
+      <span class="point-num" data-point="4">4</span>
+      <span class="point-num" data-point="5">5</span>
+      <span class="point-num" data-point="6">6</span>
+      <span class="point-num" data-point="8">8</span>
+      <span class="point-num" data-point="9">9</span>
+      <span class="point-num" data-point="10">10</span>
+    </div>
+    <div class="pass-banner">
+      <span class="pass-title">パスライン</span>
+      <span class="pass-sub">勝てば2倍払い戻し ・ 最初の出目で勝敗かポイント成立</span>
+    </div>
+
+  </main>
+  <section class="controls" aria-label="ベットと操作">
+    <div id="betControls">
+      <div class="bet-row">
+        <span class="bet-label">ベット</span>
+        <button type="button" class="quick-btn" data-bet="10">10</button>
+        <button type="button" class="quick-btn" data-bet="50">50</button>
+        <button type="button" class="quick-btn" data-bet="100">100</button>
+        <button type="button" class="quick-btn" data-bet="max">MAX</button>
+        <span class="bet-input-wrap">
+          <input id="betInput" type="number" inputmode="numeric" min="1" step="1" value="50" aria-label="ベット額">
+          <small>枚</small>
+        </span>
+      </div>
+      <div class="slider-row">
+        <input id="betSlider" type="range" min="1" max="1000" step="1" value="50" aria-label="ベット額スライダー">
+      </div>
+    </div>
+    <div class="action-row">
+      <button type="button" class="big-btn" id="actionBtn">カムアウトロール</button>
+      <button type="button" class="reset-btn" id="resetBtn" hidden>1,000枚にリセット</button>
+    </div>
+    <p class="howto"><b>遊び方（パスライン）：</b>最初の出目（カムアウト）で<b>7・11なら勝ち（2倍）</b>、<b>2・3・12なら負け</b>。それ以外はその数字が<b>ポイント</b>になり、7より先にポイントを出せば勝ち、7が先なら負けです。</p>
+    <footer>実際のお金は使いません。チップ・戦績・購入アイテムはお使いのブラウザに保存されます。</footer>
+  </section>
+</div>
+<div class="shop-overlay" id="shopModal" hidden role="dialog" aria-modal="true" aria-label="SHOP">
+  <div class="shop-modal">
+    <div class="shop-head">
+      <h2 class="shop-title">SHOP</h2>
+      <button type="button" class="shop-close" id="shopClose" aria-label="閉じる">×</button>
+    </div>
+    <p class="shop-chips">所持チップ <b id="shopChips">1,000</b> 枚</p>
+    <p class="shop-note">豪華なダイスを購入して装備できます。サイコロ2個の見た目が変わり、購入したダイスは次回も残ります。</p>
+    <div class="shop-grid" id="shopGrid"></div>
+    <p class="shop-msg" id="shopMsg" role="status" aria-live="polite"></p>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+
+  var SAVE_KEY = "crazy-gamble-craps-save-v1";
+  var INITIAL_CHIPS = 1000;
+  var ITEMS = [{"id": "default", "name": "クラシックホワイト", "price": 0, "rank": 0, "rankLabel": "STANDARD", "stars": "★"}, {"id": "black", "name": "ブラックダイス", "price": 500, "rank": 1, "rankLabel": "RARE", "stars": "★★"}, {"id": "silver", "name": "シルバーダイス", "price": 2000, "rank": 2, "rankLabel": "SUPER RARE", "stars": "★★★"}, {"id": "pink", "name": "キラキラピンクダイス", "price": 5000, "rank": 3, "rankLabel": "EPIC", "stars": "★★★★"}, {"id": "blackgold", "name": "ブラックゴールドダイス", "price": 10000, "rank": 4, "rankLabel": "LEGENDARY", "stars": "★★★★★"}, {"id": "ruby", "name": "ルビーダイス", "price": 100000, "rank": 5, "rankLabel": "MYTHIC", "stars": "★★★★★ ✦"}];
+  var ITEM_BY_ID = {};
+  ITEMS.forEach(function(it){ ITEM_BY_ID[it.id] = it; });
+  var DEALER_CFG = {"brow": "#5a3a24", "iris": "#6b4423", "shadow": "#d9a878", "lip": "#b84a3a", "dress": "#5e1220", "dressDark": "#380a13", "gem": "#e08a2e", "backHair": "<path d=\"M70 8 C42 8 30 30 32 58 C26 74 34 86 28 100 C36 108 30 122 26 134 C38 128 44 132 47 142 C50 122 48 108 48 96 L92 96 C92 108 90 122 93 142 C96 132 102 128 114 134 C110 122 104 108 112 100 C106 86 114 74 108 58 C110 30 98 8 70 8 Z\" fill=\"#7a4a28\"/><path d=\"M44 26 C38 52 40 84 36 116\" fill=\"none\" stroke=\"#a9743f\" stroke-width=\"3.4\" stroke-linecap=\"round\" opacity=\".9\"/><path d=\"M96 26 C102 52 100 84 104 116\" fill=\"none\" stroke=\"#a9743f\" stroke-width=\"3.4\" stroke-linecap=\"round\" opacity=\".9\"/>", "frontHair": "<path d=\"M40 54 C42 34 54 24 70 24 C86 24 98 34 100 54 C93 40 84 36 77 42 C73 34 63 34 58 43 C51 37 44 42 40 54 Z\" fill=\"#8a5a30\"/><path d=\"M46 30 C48 12 58 4 70 4 C82 4 92 12 94 30 Q70 22 46 30 Z\" fill=\"#6e4525\" stroke=\"#4a2d16\" stroke-width=\"1.6\"/><path d=\"M46 30 Q70 22 94 30 L94 36 Q70 28 46 36 Z\" fill=\"#c8102e\"/><ellipse cx=\"70\" cy=\"36\" rx=\"52\" ry=\"10\" fill=\"#7d5128\" stroke=\"#4a2d16\" stroke-width=\"1.8\"/><ellipse cx=\"70\" cy=\"34\" rx=\"52\" ry=\"9\" fill=\"#8a5a30\"/><path d=\"M70 26 l2 4.2 4.6.6 -3.3 3.2 .8 4.6 -4.1 -2.2 -4.1 2.2 .8 -4.6 -3.3 -3.2 4.6 -.6 Z\" fill=\"#f3d97b\" stroke=\"#a8821f\" stroke-width=\".8\"/>"};
+  var els = {};
+  ["message","chipsValue","betValue","recordValue","dealer","resultLine","betInput","betSlider",
+   "actionBtn","resetBtn","shopBtn","shopModal","shopClose","shopChips","shopGrid","shopMsg"].forEach(function(id){
+    els[id] = document.getElementById(id);
+  });
+  var quickBtns = Array.prototype.slice.call(document.querySelectorAll(".quick-btn"));
+  var save = loadSave();
+  var state = {
+    phase:"setup", chips:save.chips, bet:save.bet, choice:save.choice,
+    mood:"normal", stats:save.stats, owned:save.owned, equipped:save.equipped,
+    betLocked:false
+  };
+  state.bet = clampBet(state.bet);
+  function loadSave(){
+    var fb = {chips:INITIAL_CHIPS, bet:50, choice:"pass",
+      stats:{wins:0,losses:0}, owned:["default"], equipped:"default"};
+    try{
+      var raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return fb;
+      var d = JSON.parse(raw);
+      if(typeof d.chips !== "number" || !(d.chips >= 0)) return fb;
+      var s = d.stats || {}, owned = ["default"];
+      if(Array.isArray(d.owned)) d.owned.forEach(function(id){
+        if(ITEM_BY_ID[id] && owned.indexOf(id) < 0) owned.push(id); });
+      return { chips:Math.floor(d.chips),
+        bet:(typeof d.bet === "number") ? Math.floor(d.bet) : 50,
+        choice:(typeof d.choice === "string" && d.choice) ? d.choice : fb.choice,
+        stats:{wins:Math.max(0,Math.floor(s.wins||0)), losses:Math.max(0,Math.floor(s.losses||0))},
+        owned:owned,
+        equipped:(ITEM_BY_ID[d.equipped] && owned.indexOf(d.equipped) >= 0) ? d.equipped : "default" };
+    }catch(e){ return fb; }
+  }
+  function persist(){
+    try{ localStorage.setItem(SAVE_KEY, JSON.stringify({
+      chips:state.chips, bet:state.bet, choice:state.choice, stats:state.stats,
+      owned:state.owned, equipped:state.equipped })); }catch(e){}
+  }
+  function clampBet(v){
+    v = Math.floor(Number(v) || 1);
+    return Math.min(Math.max(1, state.chips), Math.max(1, v));
+  }
+  function fmt(n){ return Number(n).toLocaleString("ja-JP"); }
+  function setMessage(text, kind){
+    els.message.textContent = text;
+    els.message.className = "message" + (kind ? " " + kind : "");
+  }
+
+  /* ---------- サイコロ（四角い正面の面だけ） ---------- */
+  var PIP_MAP = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  function sparklePath(cx, cy, s){
+    return '<path class="sparkle" d="M'+cx+" "+(cy-s)+" L"+(cx+s*0.28)+" "+(cy-s*0.28)+
+      " L"+(cx+s)+" "+cy+" L"+(cx+s*0.28)+" "+(cy+s*0.28)+" L"+cx+" "+(cy+s)+
+      " L"+(cx-s*0.28)+" "+(cy+s*0.28)+" L"+(cx-s)+" "+cy+" L"+(cx-s*0.28)+" "+(cy-s*0.28)+' Z"/>';
+  }
+  var dieUid = 0;
+  function renderDie(el, value, skinId, extraClass){
+    var rolling = el.classList && el.classList.contains("rolling");
+    el.className = "die skin-" + skinId + (extraClass ? " " + extraClass : "") + (rolling ? " rolling" : "");
+    var gid = "dg" + (++dieUid);
+    var pips = "";
+    if(!value){
+      pips = '<text class="die-q" x="60" y="79" text-anchor="middle">?</text>';
+    }else{
+      PIP_MAP[value].forEach(function(i){
+        var r = Math.floor(i/3), c = i%3, x = 34 + c*26, y = 34 + r*26;
+        if(value === 1){
+          pips += '<circle class="pip-red" cx="60" cy="60" r="17"/>' +
+                  '<circle class="pip-hi" cx="53" cy="52" r="5.5"/>';
+        }else{
+          pips += '<circle class="pip" cx="'+x+'" cy="'+y+'" r="10.5"/>' +
+                  '<circle class="pip-hi" cx="'+(x-3.4)+'" cy="'+(y-3.4)+'" r="3.2"/>';
+        }
+      });
+    }
+    var sp = (skinId==="pink"||skinId==="ruby"||skinId==="silver"||skinId==="blackgold")
+      ? sparklePath(24,26,7)+sparklePath(98,94,6)+sparklePath(100,22,5) : "";
+    el.innerHTML =
+      '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
+      '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0.7" y2="1">' +
+      '<stop class="stop1" offset="0"/><stop class="stop2" offset="1"/></linearGradient></defs>' +
+      '<rect class="face" x="9" y="9" width="102" height="102" rx="21" fill="url(#'+gid+')"/>' +
+      '<ellipse class="gloss" cx="44" cy="27" rx="34" ry="13" transform="rotate(-14 44 27)"/>' +
+      pips + sp + "</svg>";
+    if(el.setAttribute) el.setAttribute("aria-label", value ? "サイコロの出目 " + value : "サイコロ");
+  }
+
+  /* ---------- ディーラー（大人のカジノディーラー、表情3種） ---------- */
+  function renderDealer(mood){
+    var c = DEALER_CFG;
+    var brows, eyes, mouth, extra = "";
+    if(mood === "happy"){
+      brows = '<path d="M45 50 Q53 44 61 49" fill="none" stroke="'+c.brow+'" stroke-width="2.6" stroke-linecap="round"/>' +
+              '<path d="M79 49 Q87 44 95 50" fill="none" stroke="'+c.brow+'" stroke-width="2.6" stroke-linecap="round"/>';
+      eyes = '<path d="M46 63 Q53 54 60 63" fill="none" stroke="#2b1a24" stroke-width="3.4" stroke-linecap="round"/>' +
+             '<path d="M80 63 Q87 54 94 63" fill="none" stroke="#2b1a24" stroke-width="3.4" stroke-linecap="round"/>' +
+             '<path d="M46 63 l-4 -2 M94 63 l4 -2" stroke="#2b1a24" stroke-width="2.4" stroke-linecap="round"/>';
+      mouth = '<path d="M59 82 Q70 95 81 82 Q70 88 59 82 Z" fill="#a52b47" stroke="#7e1d35" stroke-width="1.6"/>' +
+              '<path d="M64 87 Q70 90 76 87 Q70 92 64 87Z" fill="#e77a93"/>';
+      extra = '<path d="M16 40 l2.4 5.6 5.6 2.4 -5.6 2.4 -2.4 5.6 -2.4 -5.6 -5.6 -2.4 5.6 -2.4 Z" fill="#f3d97b"/>' +
+              '<path d="M124 62 l2 4.6 4.6 2 -4.6 2 -2 4.6 -2 -4.6 -4.6 -2 4.6 -2 Z" fill="#f3d97b"/>';
+    }else if(mood === "sad"){
+      brows = '<path d="M45 48 Q53 54 61 50" fill="none" stroke="'+c.brow+'" stroke-width="2.6" stroke-linecap="round"/>' +
+              '<path d="M79 50 Q87 54 95 48" fill="none" stroke="'+c.brow+'" stroke-width="2.6" stroke-linecap="round"/>';
+      eyes = '<path d="M47 62 Q53 67 59 62" fill="none" stroke="#2b1a24" stroke-width="3" stroke-linecap="round"/>' +
+             '<path d="M81 62 Q87 67 93 62" fill="none" stroke="#2b1a24" stroke-width="3" stroke-linecap="round"/>';
+      mouth = '<path d="M61 89 Q70 82 79 89" fill="none" stroke="'+c.lip+'" stroke-width="3" stroke-linecap="round"/>';
+      extra = '<path d="M40 68 q-4.5 8 0 11.5 q4.5 -3.5 0 -11.5 Z" fill="#9fd4f5" opacity=".92"/>';
+    }else{
+      brows = '<path d="M45 51 Q53 47 61 51" fill="none" stroke="'+c.brow+'" stroke-width="2.6" stroke-linecap="round"/>' +
+              '<path d="M79 51 Q87 47 95 51" fill="none" stroke="'+c.brow+'" stroke-width="2.6" stroke-linecap="round"/>';
+      function eye(cx){
+        return '<path d="M'+(cx-8)+' 62 Q'+cx+' 53 '+(cx+8)+' 62 Q'+cx+' 68 '+(cx-8)+' 62 Z" fill="#ffffff"/>' +
+          '<circle cx="'+cx+'" cy="61" r="4.6" fill="'+c.iris+'"/>' +
+          '<circle cx="'+cx+'" cy="61" r="2.2" fill="#1c1016"/>' +
+          '<circle cx="'+(cx+1.6)+'" cy="59.2" r="1.4" fill="#fff"/>' +
+          '<path d="M'+(cx-8.5)+' 62 Q'+cx+' 52.5 '+(cx+8.5)+' 62" fill="none" stroke="#2b1a24" stroke-width="2.8" stroke-linecap="round"/>' +
+          '<path d="M'+(cx+(cx<70?-8.5:8.5))+' 62 l'+(cx<70?-4:4)+' -2.4" stroke="#2b1a24" stroke-width="2.4" stroke-linecap="round"/>';
+      }
+      eyes = '<ellipse cx="53" cy="56" rx="9" ry="4.6" fill="'+c.shadow+'" opacity=".5"/>' +
+             '<ellipse cx="87" cy="56" rx="9" ry="4.6" fill="'+c.shadow+'" opacity=".5"/>' +
+             eye(53) + eye(87);
+      mouth = '<path d="M60 83 Q65 79.5 70 82.5 Q75 79.5 80 83 Q76 90 70 90 Q64 90 60 83 Z" fill="'+c.lip+'"/>' +
+              '<ellipse cx="66" cy="85.5" rx="3.4" ry="1.5" fill="#ffffff" opacity=".45"/>';
+    }
+    var blush = mood === "happy" ? ".8" : ".5";
+    els.dealer.innerHTML =
+      '<svg viewBox="0 0 140 160" aria-hidden="true" focusable="false">' +
+      c.backHair +
+      // ドレス（上品なスクエアネック＋金の縁取り）
+      '<path d="M28 160 C32 130 44 116 56 111 L84 111 C96 116 108 130 112 160 Z" fill="'+c.dress+'"/>' +
+      '<path d="M44 160 C47 136 54 124 70 124 C86 124 93 136 96 160 Z" fill="'+c.dressDark+'"/>' +
+      '<path d="M52 112 Q70 128 88 112 L84 106 Q70 118 56 106 Z" fill="#f3d97b"/>' +
+      // ネックレス
+      '<path d="M56 104 Q70 118 84 104" fill="none" stroke="#f3d97b" stroke-width="2.2"/>' +
+      '<circle cx="70" cy="114" r="4.2" fill="'+c.gem+'" stroke="#f3d97b" stroke-width="1.6"/>' +
+      // 首・耳・ピアス
+      '<rect x="62" y="90" width="16" height="22" rx="7" fill="#f6c9a8"/>' +
+      '<ellipse cx="39" cy="66" rx="5" ry="8" fill="#ffe0c9"/><ellipse cx="101" cy="66" rx="5" ry="8" fill="#ffe0c9"/>' +
+      '<circle cx="38" cy="78" r="3.2" fill="'+c.gem+'" stroke="#f3d97b" stroke-width="1.3"/>' +
+      '<circle cx="102" cy="78" r="3.2" fill="'+c.gem+'" stroke="#f3d97b" stroke-width="1.3"/>' +
+      // 顔
+      '<ellipse cx="70" cy="62" rx="31" ry="35" fill="#ffe6d2"/>' +
+      '<ellipse cx="52" cy="44" rx="16" ry="10" fill="#ffffff" opacity=".28"/>' +
+      brows + eyes +
+      '<path d="M70 68 q2.4 4.5 -.6 7" fill="none" stroke="#d99a76" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<ellipse cx="47" cy="77" rx="7" ry="4" fill="#ffb0bd" opacity="'+blush+'"/>' +
+      '<ellipse cx="93" cy="77" rx="7" ry="4" fill="#ffb0bd" opacity="'+blush+'"/>' +
+      mouth + extra + c.frontHair +
+      "</svg>";
+    els.dealer.setAttribute("data-mood", mood);
+  }
+
+  /* ---------- SHOP ---------- */
+  function buildShop(){
+    els.shopGrid.innerHTML = "";
+    ITEMS.forEach(function(item){
+      var root = document.createElement("div");
+      root.className = "shop-item";
+      root.setAttribute("data-item", item.id);
+      root.innerHTML =
+        '<span class="rank-badge r'+item.rank+'">'+item.rankLabel+'</span>' +
+        '<div class="preview-stage"><span class="shop-sparkle" style="top:2px;right:10px">✦</span>' +
+        '<span class="shop-sparkle" style="bottom:14px;left:4px;font-size:11px">✦</span>' +
+        '<span data-preview="'+item.id+'"></span></div>' +
+        '<div class="shop-name">'+item.name+'</div>' +
+        '<div class="shop-rank">'+item.stars+'</div>' +
+        '<div class="shop-price">'+(item.price===0 ? "最初から所有" : fmt(item.price)+" 枚")+'</div>' +
+        '<div class="shop-state" data-state="'+item.id+'"></div>' +
+        '<button type="button" class="shop-btn" data-shop-btn="'+item.id+'">購入する</button>';
+      els.shopGrid.appendChild(root);
+      root.querySelector("[data-shop-btn]").addEventListener("click", function(){ buyOrEquip(item.id); });
+    });
+  }
+  function renderShop(){
+    els.shopChips.textContent = fmt(state.chips);
+    ITEMS.forEach(function(item){
+      var root = els.shopGrid.querySelector('[data-item="'+item.id+'"]');
+      if(!root) return;
+      renderPreview(root.querySelector("[data-preview]"), item.id);
+      var stateEl = root.querySelector("[data-state]");
+      var btn = root.querySelector("[data-shop-btn]");
+      var owned = state.owned.indexOf(item.id) >= 0;
+      var equipped = state.equipped === item.id;
+      root.classList.toggle("equipped", equipped);
+      if(equipped){
+        stateEl.textContent = "装備中"; stateEl.className = "shop-state equipped";
+        btn.textContent = "装備中"; btn.className = "shop-btn equip"; btn.disabled = true;
+      }else if(owned){
+        stateEl.textContent = "購入済み"; stateEl.className = "shop-state owned";
+        btn.textContent = "装備する"; btn.className = "shop-btn equip"; btn.disabled = false;
+      }else if(state.chips < item.price){
+        stateEl.textContent = "チップ不足"; stateEl.className = "shop-state short";
+        btn.textContent = fmt(item.price)+"枚で購入"; btn.className = "shop-btn"; btn.disabled = true;
+      }else{
+        stateEl.textContent = ""; stateEl.className = "shop-state";
+        btn.textContent = fmt(item.price)+"枚で購入"; btn.className = "shop-btn"; btn.disabled = false;
+      }
+    });
+  }
+  function setShopMsg(text, isError){
+    els.shopMsg.textContent = text;
+    els.shopMsg.className = "shop-msg" + (isError ? " error" : "");
+  }
+  function buyOrEquip(id){
+    var item = ITEM_BY_ID[id];
+    if(state.owned.indexOf(id) < 0){
+      if(state.chips < item.price){
+        setShopMsg("チップが足りません（"+fmt(item.price)+"枚必要）", true); return;
+      }
+      state.chips -= item.price;
+      state.owned.push(id);
+      state.equipped = id;
+      state.bet = clampBet(state.bet);
+      persist();
+      setShopMsg(item.name+"を購入して装備しました！");
+    }else{
+      state.equipped = id;
+      persist();
+      setShopMsg(item.name+"を装備しました。");
+    }
+    render();
+  }
+
+  /* ---------- 共通描画・操作 ---------- */
+  function render(){
+    els.chipsValue.innerHTML = fmt(state.chips) + "<small> 枚</small>";
+    els.betValue.innerHTML = fmt(state.bet) + "<small> 枚</small>";
+    els.recordValue.textContent = state.stats.wins + "勝 " + state.stats.losses + "敗";
+    var canBet = state.phase !== "rolling" && !state.betLocked && state.chips > 0;
+    els.betInput.disabled = !canBet;
+    els.betSlider.disabled = !canBet;
+    els.betSlider.max = String(Math.max(1, state.chips));
+    if(document.activeElement !== els.betInput) els.betInput.value = String(state.bet);
+    els.betSlider.value = String(state.bet);
+    quickBtns.forEach(function(b){ b.disabled = !canBet; });
+    renderDealer(state.mood);
+    els.resetBtn.hidden = !(state.chips <= 0 && state.phase !== "rolling" && !state.betLocked);
+    if(typeof renderGame === "function") renderGame();
+    renderShop();
+  }
+  function setBet(v){
+    if(state.phase === "rolling" || state.betLocked) return;
+    state.bet = clampBet(v);
+    persist();
+    render();
+  }
+  els.betInput.addEventListener("input", function(){ setBet(els.betInput.value); });
+  els.betInput.addEventListener("change", function(){ els.betInput.value = String(state.bet); });
+  els.betSlider.addEventListener("input", function(){ setBet(els.betSlider.value); });
+  quickBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      setBet(b.dataset.bet === "max" ? state.chips : Number(b.dataset.bet));
+    });
+  });
+  els.actionBtn.addEventListener("click", function(){
+    if(state.phase !== "rolling" && typeof onAction === "function") onAction();
+  });
+  els.resetBtn.addEventListener("click", function(){
+    if(state.phase === "rolling" || state.betLocked) return;
+    state.chips = INITIAL_CHIPS;
+    state.bet = clampBet(state.bet);
+    state.phase = "setup";
+    state.mood = "normal";
+    if(typeof onReset === "function") onReset();
+    persist();
+    setupMessage();
+    render();
+  });
+  els.shopBtn.addEventListener("click", function(){
+    setShopMsg(""); els.shopModal.hidden = false; renderShop();
+  });
+  els.shopClose.addEventListener("click", function(){ els.shopModal.hidden = true; });
+  els.shopModal.addEventListener("click", function(ev){
+    if(ev.target === els.shopModal) els.shopModal.hidden = true;
+  });
+  document.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape") els.shopModal.hidden = true;
+  });
+  function diceRollAnimation(diceEls, done){
+    diceEls.forEach(function(el){
+      el.classList.remove("rolling"); void el.offsetWidth; el.classList.add("rolling");
+    });
+    var spins = 0;
+    var timer = setInterval(function(){
+      spins++;
+      diceEls.forEach(function(el, i){
+        renderDie(el, 1 + Math.floor(Math.random()*6), state.equipped, "d"+(i+1));
+      });
+      if(spins >= 9){
+        clearInterval(timer);
+        diceEls.forEach(function(el){ el.classList.remove("rolling"); });
+        done();
+      }
+    }, 80);
+  }
+  function getState(){
+    return { phase:state.phase, chips:state.chips, bet:state.bet, choice:state.choice,
+      mood:state.mood, stats:{wins:state.stats.wins, losses:state.stats.losses},
+      owned:state.owned.slice(), equipped:state.equipped, betLocked:state.betLocked };
+  }
+
+
+
+  var diceEls = [document.getElementById("die1"), document.getElementById("die2")];
+  var pointEls = Array.prototype.slice.call(document.querySelectorAll(".point-num"));
+  var dice = [null, null];
+  var point = null;        // null=カムアウト前 / 4,5,6,8,9,10=ポイント成立中
+  var roundBet = 0;
+  var lastResult = "";
+  function renderPreview(el, skinId){ renderDie(el, 5, skinId); }
+  /*JUDGE_START*/
+  function comeOutResult(total){
+    if(total === 7 || total === 11) return "win";
+    if(total === 2 || total === 3 || total === 12) return "lose";
+    return "point";
+  }
+  function pointResult(point, total){
+    if(total === point) return "win";
+    if(total === 7) return "lose";
+    return "continue";
+  }
+  /*JUDGE_END*/
+  function setupMessage(){
+    if(state.chips <= 0) setMessage("チップがなくなりました…リセットして続けられます。");
+    else setMessage("パスラインにベットして、カムアウトロール！");
+  }
+  function onReset(){ dice = [null, null]; point = null; roundBet = 0; lastResult = ""; state.betLocked = false; }
+  function renderGame(){
+    if(state.phase !== "rolling"){
+      diceEls.forEach(function(el, i){ renderDie(el, dice[i], state.equipped, "d"+(i+1)); });
+    }
+    pointEls.forEach(function(el){
+      el.classList.toggle("on", point !== null && Number(el.dataset.point) === point);
+    });
+    if(state.phase === "rolling"){
+      els.resultLine.textContent = "サイコロが転がっています…";
+    }else if(dice[0]){
+      var total = dice[0] + dice[1];
+      els.resultLine.innerHTML = "<span>"+dice.join(" ＋ ")+" ＝ 合計</span>" +
+        '<span class="total-num">'+total+"</span>" +
+        (lastResult ? '<span class="result-badge '+(point !== null ? "" : "dark")+'">'+lastResult+"</span>" : "");
+    }else{
+      els.resultLine.textContent = "パスラインに "+fmt(state.bet)+" 枚ベット中";
+    }
+    var btn = els.actionBtn;
+    if(state.phase === "rolling"){ btn.textContent = "…"; btn.disabled = true; }
+    else if(point !== null){ btn.textContent = "ポイント "+point+" を狙って振る"; btn.disabled = false; }
+    else if(state.chips <= 0){ btn.textContent = "カムアウトロール"; btn.disabled = true; }
+    else{ btn.textContent = state.phase === "finished" ? "次のカムアウトロール" : "カムアウトロール"; btn.disabled = false; }
+  }
+  function settle(win, total){
+    state.phase = "finished";
+    state.betLocked = false;
+    point = null;
+    if(win){
+      state.chips += roundBet * 2;
+      state.stats.wins++; state.mood = "happy";
+      lastResult = "勝ち";
+      setMessage("合計"+total+"！ パスライン的中、"+fmt(roundBet*2)+" 枚払い戻しです♪", "win");
+    }else{
+      state.stats.losses++; state.mood = "sad";
+      lastResult = "負け";
+      setMessage("合計"+total+"…パスラインは負けです。次こそ！", "lose");
+    }
+    roundBet = 0;
+    state.bet = clampBet(state.bet);
+    persist(); render();
+    if(state.chips <= 0) setMessage("チップがなくなりました…リセットして続けられます。", "lose");
+  }
+  function onAction(){
+    if(point === null){
+      if(state.chips <= 0) return;
+      state.bet = clampBet(state.bet);
+      roundBet = state.bet;
+      state.chips -= roundBet;
+      state.betLocked = true;
+      lastResult = "";
+      persist();
+      setMessage("パスラインに "+fmt(roundBet)+" 枚！ カムアウトロールです♪");
+    }else{
+      setMessage("ポイントは "+point+"。7より先に出してくださいね♪");
+    }
+    state.phase = "rolling"; state.mood = "normal";
+    render();
+    diceRollAnimation(diceEls, function(){
+      dice = [1+Math.floor(Math.random()*6), 1+Math.floor(Math.random()*6)];
+      var total = dice[0] + dice[1];
+      if(point === null){
+        var r = comeOutResult(total);
+        if(r === "win"){ settle(true, total); return; }
+        if(r === "lose"){ settle(false, total); return; }
+        point = total;
+        state.phase = "finished";
+        lastResult = "ポイント "+point;
+        persist(); render();
+        setMessage("ポイントは "+point+" に成立！ 7が出る前に "+point+" を出せば勝ちです♪");
+      }else{
+        var pr = pointResult(point, total);
+        if(pr === "win"){ settle(true, total); return; }
+        if(pr === "lose"){ settle(false, total); return; }
+        state.phase = "finished";
+        lastResult = "ポイント "+point;
+        persist(); render();
+        setMessage("合計"+total+"、まだ決着しません。ポイント "+point+" を狙いましょう♪");
+      }
+    });
+  }
+  window.__game = { comeOutResult:comeOutResult, pointResult:pointResult, getState:getState,
+                    getPoint:function(){ return point; } };
+
+  buildShop();
+  setupMessage();
+  render();
+})();
+</script>
+</body>
+</html>

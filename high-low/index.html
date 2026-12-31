@@ -352,6 +352,70 @@
     .quick-btn{padding:8px 12px;}
     .streak-bar{font-size:11px;padding:5px 10px;}
   }
+
+  /* ===== card-back brush-up: gloss frame / jewel facets ===== */
+  .playing-card.is-back::before{content:"";position:absolute;inset:5px;border-radius:inherit;pointer-events:none;
+    border:1.5px solid rgba(255,240,200,.75);
+    background:
+      radial-gradient(circle at 50% 50%,rgba(255,255,255,.20) 0 16%,transparent 34%),
+      linear-gradient(125deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,.05) 34%,transparent 52%,rgba(0,0,0,.22) 100%);}
+  .playing-card.is-back::after{text-shadow:0 0 10px rgba(255,233,122,.65),0 2px 4px rgba(0,0,0,.75);}
+  .playing-card.is-back.back-silver::before{border-color:rgba(255,255,255,.95);
+    background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.55) 0 15%,transparent 36%),
+      linear-gradient(125deg,rgba(255,255,255,.75),rgba(180,200,235,.12) 40%,transparent 58%,rgba(70,85,115,.30));}
+  .playing-card.is-back.back-pink::before,.playing-card.is-back.back-sparkpink::before{border-color:rgba(255,240,248,.95);
+    background:radial-gradient(circle at 26% 20%,rgba(255,255,255,.95) 0 2px,transparent 3.4px),
+      radial-gradient(circle at 76% 30%,rgba(255,255,255,.95) 0 2.4px,transparent 3.8px),
+      radial-gradient(circle at 58% 68%,rgba(255,255,255,.95) 0 2px,transparent 3.4px),
+      radial-gradient(circle at 30% 84%,rgba(255,255,255,.9) 0 1.8px,transparent 3px),
+      radial-gradient(circle at 50% 50%,rgba(255,255,255,.34) 0 16%,transparent 38%),
+      linear-gradient(125deg,rgba(255,255,255,.55),transparent 46%,rgba(150,20,90,.28));}
+  .playing-card.is-back.back-blackgold{box-shadow:inset 0 0 0 3px #000,inset 0 0 24px rgba(212,175,55,.35),0 8px 20px rgba(0,0,0,.8),0 0 20px rgba(212,175,55,.55);}
+  .playing-card.is-back.back-blackgold::before{border-color:rgba(243,217,123,.95);
+    background:radial-gradient(circle at 50% 50%,rgba(255,233,122,.34) 0 15%,transparent 38%),
+      repeating-conic-gradient(from 0deg at 50% 50%,rgba(212,175,55,.20) 0deg 6deg,transparent 6deg 18deg),
+      linear-gradient(125deg,rgba(255,243,176,.4),transparent 48%,rgba(0,0,0,.4));}
+  .playing-card.is-back.back-ruby{box-shadow:inset 0 0 0 3px rgba(93,8,19,.9),inset 0 0 30px rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.75),0 0 26px rgba(224,17,60,.75);}
+  .playing-card.is-back.back-ruby::before{border-color:rgba(255,215,222,.95);
+    background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.5) 0 10%,transparent 30%),
+      repeating-conic-gradient(from 22deg at 50% 50%,rgba(255,150,170,.30) 0deg 10deg,transparent 10deg 30deg),
+      linear-gradient(125deg,rgba(255,255,255,.5),transparent 44%,rgba(60,2,12,.45));}
+
+  .shop-grid{grid-template-columns:repeat(auto-fit,minmax(148px,1fr));}
+  .shop-item .playing-card{width:84px;border-radius:11px;}
+  .shop-item .playing-card.is-back::after{font-size:38px;}
+  .shop-item[data-item="pink"] .playing-card,.shop-item[data-item="blackgold"] .playing-card{width:90px;}
+  .shop-item[data-item="ruby"] .playing-card{width:96px;}
+  @media (max-height:900px){
+    .shop-item .playing-card{width:72px;}
+    .shop-item .playing-card.is-back::after{font-size:32px;}
+    .shop-item[data-item="ruby"] .playing-card{width:82px;}
+  }
+
+  /* ===== SHOP brush-up: rank / tier glow / sparkle ===== */
+  .shop-item{position:relative;overflow:hidden;}
+  .shop-item::before{content:"✦";position:absolute;top:8px;right:12px;font-size:15px;color:#ffe97a;opacity:0;pointer-events:none;text-shadow:0 0 8px rgba(255,233,122,.95);}
+  .shop-item::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.16) 47%,rgba(255,255,255,.02) 58%,transparent 70%);
+    transform:translateX(-130%);animation:shopShine 3.6s ease-in-out infinite;}
+  @keyframes shopShine{0%,55%{transform:translateX(-130%);}85%,100%{transform:translateX(130%);}}
+  @media (prefers-reduced-motion:reduce){.shop-item::after{animation:none;}}
+  .shop-rank{font-size:10.5px;font-weight:900;letter-spacing:.22em;text-indent:.22em;color:#cbb26a;
+    border:1px solid rgba(212,175,55,.55);border-radius:999px;padding:2.5px 10px;background:rgba(0,0,0,.55);white-space:nowrap;}
+  .shop-item[data-item="silver"] .shop-rank,.shop-item[data-item="pink"] .shop-rank{color:#ffe9f4;border-color:rgba(255,183,213,.8);}
+  .shop-item[data-item="blackgold"] .shop-rank{color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37);border-color:#ffe9a3;}
+  .shop-item[data-item="ruby"] .shop-rank{color:#fff;background:linear-gradient(180deg,#ff5d73,#a30d24);border-color:#ffb3c0;box-shadow:0 0 14px rgba(224,17,60,.75);}
+  .shop-item[data-item="black"]{background:radial-gradient(ellipse 90% 60% at 50% 0%,rgba(120,130,160,.35),transparent 70%),rgba(10,10,14,.96);}
+  .shop-item[data-item="silver"]{background:radial-gradient(ellipse 90% 62% at 50% 0%,rgba(210,222,245,.42),transparent 72%),rgba(14,15,20,.96);border-color:rgba(220,228,245,.75);}
+  .shop-item[data-item="silver"]::before{opacity:.85;}
+  .shop-item[data-item="pink"],.shop-item[data-item="sparkpink"]{background:radial-gradient(ellipse 95% 65% at 50% 0%,rgba(255,93,162,.5),transparent 72%),rgba(20,10,16,.96);border-color:rgba(255,158,199,.85);box-shadow:0 0 16px rgba(255,93,162,.35);}
+  .shop-item[data-item="pink"]::before,.shop-item[data-item="sparkpink"]::before{opacity:1;color:#ffd3e8;}
+  .shop-item[data-item="blackgold"]{background:radial-gradient(ellipse 95% 65% at 50% 0%,rgba(212,175,55,.5),transparent 72%),rgba(12,10,4,.97);border-color:var(--gold);box-shadow:0 0 20px rgba(212,175,55,.45);}
+  .shop-item[data-item="blackgold"]::before{opacity:1;font-size:18px;}
+  .shop-item[data-item="ruby"]{background:radial-gradient(ellipse 100% 70% at 50% 0%,rgba(224,17,60,.62),transparent 74%),rgba(22,4,10,.97);border:2px solid #ff8296;box-shadow:0 0 26px rgba(224,17,60,.6),inset 0 0 22px rgba(224,17,60,.25);}
+  .shop-item[data-item="ruby"]::before{opacity:1;font-size:21px;color:#ffd7de;}
+  .shop-name{font-size:15px;}
+  .shop-price{font-weight:800;color:#ffe97a;}
 </style>
 </head>
 <body>
@@ -382,100 +446,131 @@
         <!-- カジノの女の子ディーラー（青髪ショート＋矢印の髪飾り） -->
         <svg class="girl" id="girl" data-mood="normal" viewBox="0 0 170 190" role="img" aria-label="ディーラーのルナ">
           <defs>
-            <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#5ec8f8"/><stop offset=".55" stop-color="#2470d8"/><stop offset="1" stop-color="#173a7d"/>
+            <radialGradient id="hSkin" cx="50%" cy="38%" r="72%">
+              <stop offset="0%" stop-color="#fff0e2"/><stop offset="55%" stop-color="#ffe0c8"/><stop offset="100%" stop-color="#f2bd97"/>
+            </radialGradient>
+            <linearGradient id="hHair" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#9fe3ff"/><stop offset="36%" stop-color="#3d9be9"/><stop offset="72%" stop-color="#1d5fc4"/><stop offset="100%" stop-color="#123a7d"/>
             </linearGradient>
-            <linearGradient id="dressGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#3a3a44"/><stop offset="1" stop-color="#0c0c10"/>
+            <linearGradient id="hHairD" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2f7fd6"/><stop offset="100%" stop-color="#10294f"/>
             </linearGradient>
+            <linearGradient id="hDress" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#2b3a5e"/><stop offset="45%" stop-color="#131c33"/><stop offset="80%" stop-color="#070a14"/><stop offset="100%" stop-color="#1a2440"/>
+            </linearGradient>
+            <radialGradient id="hIris" cx="42%" cy="34%" r="75%">
+              <stop offset="0%" stop-color="#c9f2ff"/><stop offset="38%" stop-color="#3db6f2"/><stop offset="78%" stop-color="#1663c7"/><stop offset="100%" stop-color="#0a2c63"/>
+            </radialGradient>
+            <radialGradient id="hHalo" cx="50%" cy="46%" r="55%">
+              <stop offset="62%" stop-color="#7cc4f5" stop-opacity="0"/><stop offset="86%" stop-color="#7cc4f5" stop-opacity=".18"/><stop offset="100%" stop-color="#7cc4f5" stop-opacity="0"/>
+            </radialGradient>
           </defs>
-          <!-- 体（ベスト＋シャツ＋蝶ネクタイ） -->
-          <path d="M40 190 C42 158 56 142 85 142 C114 142 128 158 130 190 Z" fill="url(#dressGrad)" stroke="#d4af37" stroke-width="2"/>
-          <path d="M68 144 L85 172 L102 144 C96 141 74 141 68 144 Z" fill="#fffdf5"/>
-          <path d="M68 144 L85 172 L76 190 L58 190 C60 168 63 152 68 144 Z" fill="#8f0f1d"/>
-          <path d="M102 144 L85 172 L94 190 L112 190 C110 168 107 152 102 144 Z" fill="#8f0f1d"/>
-          <path d="M85 150 L70 141 L70 159 Z M85 150 L100 141 L100 159 Z" fill="#c8102e" stroke="#7a0a1a" stroke-width="1.5"/>
-          <circle cx="85" cy="150" r="4.5" fill="#8f0f1d" stroke="#f3d97b" stroke-width="1.5"/>
-          <!-- 首 -->
-          <rect x="77" y="122" width="16" height="22" rx="6" fill="#f7c9a8"/>
-          <!-- 後ろ髪（ショートボブ） -->
-          <path d="M85 8 C48 8 34 34 36 66 L40 116 C41 128 54 130 57 118 L58 92 L112 92 L113 118 C116 130 129 128 130 116 L134 66 C136 34 122 8 85 8 Z" fill="url(#hairGrad)"/>
+          <circle cx="85" cy="86" r="80" fill="url(#hHalo)"/>
+          <circle cx="85" cy="82" r="74" fill="none" stroke="#d4af37" stroke-width="1.2" stroke-dasharray="2 6" opacity=".5"/>
+          <!-- 後ろ髪：青髪ショート（レイヤードボブ） -->
+          <path d="M85 6 C52 6 36 30 37 64 L41 112 C42 124 54 127 58 116 L60 100 L110 100 L112 116 C116 127 128 124 129 112 L133 64 C134 30 118 6 85 6 Z"
+                fill="url(#hHair)" stroke="#10294f" stroke-width="2"/>
+          <path d="M46 40 C43 66 44 90 49 108 M124 40 C127 66 126 90 121 108" fill="none" stroke="#0f2c5c" stroke-width="2.6" stroke-linecap="round" opacity=".65"/>
+          <path d="M52 28 C46 52 46 82 51 104 M118 28 C124 52 124 82 119 104" fill="none" stroke="#bdeaff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+          <!-- 首・ドレス（紺サテン＋金トリム） -->
+          <path d="M74 112 L74 136 C74 144 96 144 96 136 L96 112 C91 120 79 120 74 112 Z" fill="#f6c39c"/>
+          <path d="M74 112 C79 121 91 121 96 112 L96 124 C90 129 80 129 74 124 Z" fill="#e2a078" opacity=".75"/>
+          <path d="M49 144 C40 154 36 170 36 190 L55 190 C54 172 55 156 60 145 Z" fill="#f2bd97"/><path d="M121 144 C130 154 134 170 134 190 L115 190 C116 172 115 156 110 145 Z" fill="#f2bd97"/><path d="M48 190 C50 166 56 150 66 140 C74 152 96 152 104 140 C114 150 120 166 122 190 Z" fill="url(#hDress)" stroke="#d4af37" stroke-width="2"/>
+          <path d="M66 140 C74 152 96 152 104 140 C99 158 71 158 66 140 Z" fill="#ffe0c8"/>
+          <path d="M66 140 C74 153 96 153 104 140" fill="none" stroke="#f3d97b" stroke-width="3" stroke-linecap="round"/>
+          <path d="M58 162 C66 155 76 154 82 158 M112 162 C104 155 94 154 88 158" fill="none" stroke="#7cc4f5" stroke-width="2.6" opacity=".5" stroke-linecap="round"/>
+          <path d="M52 178 C70 170 100 170 118 178 L118 190 L52 190 Z" fill="#04060d" opacity=".6"/><path d="M51 177 C70 169 100 169 119 177" fill="none" stroke="#f3d97b" stroke-width="2.6"/>
+          <path d="M85 158 L96 150 L96 166 Z M85 158 L74 150 L74 166 Z" fill="#c8102e" stroke="#7a0a1a" stroke-width="1.6" stroke-linejoin="round"/>
+          <circle cx="85" cy="158" r="5" fill="#f3d97b" stroke="#8a6d1f" stroke-width="1.6"/>
+          <path d="M85 163 L89 170 L85 178 L81 170 Z" fill="#3db6f2" stroke="#f3d97b" stroke-width="1.3"/>
+          <!-- 耳・サファイアイヤリング -->
+          <ellipse cx="50" cy="82" rx="6" ry="9.5" fill="#f8cfae"/>
+          <ellipse cx="120" cy="82" rx="6" ry="9.5" fill="#f8cfae"/>
+          <circle cx="49" cy="93" r="3" fill="#f3d97b"/><path d="M49 96 L53.5 105 L49 113 L44.5 105 Z" fill="#2f8fe8" stroke="#f3d97b"/>
+          <circle cx="121" cy="93" r="3" fill="#f3d97b"/><path d="M121 96 L125.5 105 L121 113 L116.5 105 Z" fill="#2f8fe8" stroke="#f3d97b"/>
           <!-- 顔 -->
-          <ellipse cx="85" cy="76" rx="34" ry="38" fill="#ffe3d0"/>
-          <ellipse cx="51" cy="80" rx="5" ry="8" fill="#ffe3d0"/>
-          <ellipse cx="119" cy="80" rx="5" ry="8" fill="#ffe3d0"/>
-          <!-- 横髪 -->
-          <path d="M50 52 C46 78 47 102 54 118 C58 108 57 78 58 58 Z" fill="url(#hairGrad)"/>
-          <path d="M120 52 C124 78 123 102 116 118 C112 108 113 78 112 58 Z" fill="url(#hairGrad)"/>
-          <!-- 前髪 -->
-          <path d="M50 66 C48 34 64 20 85 20 C106 20 122 34 120 66 L112 50 L104 64 L94 48 L85 62 L76 48 L66 64 L58 50 Z" fill="url(#hairGrad)"/>
-          <!-- アホ毛 -->
-          <path d="M85 18 C84 6 94 2 100 8" fill="none" stroke="#2470d8" stroke-width="3.5" stroke-linecap="round"/>
-          <!-- 矢印モチーフの髪飾り -->
-          <g transform="rotate(28 124 44)">
-            <rect x="121" y="24" width="6" height="42" rx="3" fill="#d4af37"/>
-            <path d="M124 8 L136 28 L112 28 Z" fill="#c8102e" stroke="#f3d97b" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M121 62 L112 76 L124 70 L136 76 L127 62 Z" fill="#f3d97b" stroke="#8a6d1f" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M85 26 C106 26 118 44 117.5 70 C117 96 103 118 85 121.5 C67 118 53 96 52.5 70 C52 44 64 26 85 26 Z" fill="url(#hSkin)"/>
+          <path d="M56 86 C58 102 68 116 80 120 C66 117 56 103 56 86 Z" fill="#eeb088" opacity=".38"/>
+          <path d="M114 86 C112 102 102 116 90 120 C104 117 114 103 114 86 Z" fill="#eeb088" opacity=".38"/>
+          <!-- 横髪の毛束（顔まわり） -->
+          <path d="M52 46 C46 74 47 102 54 124 C58 127 62 122 61 112 C58 88 58 64 62 48 Z" fill="url(#hHairD)" stroke="#10294f" stroke-width="1.4"/>
+          <path d="M118 46 C124 74 123 102 116 124 C112 127 108 122 109 112 C112 88 112 64 108 48 Z" fill="url(#hHairD)" stroke="#10294f" stroke-width="1.4"/>
+          <path d="M54 58 C51 82 52 104 56 118 M116 58 C119 82 118 104 114 118" fill="none" stroke="#9fe3ff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+          <!-- 前髪：斜めスイープ＋レイヤー -->
+          <path d="M49 74 C45 36 62 17 86 17 C112 17 125 37 122 68 C118 52 107 43 93 42 C75 41 58 54 52 72 C51 75 49.5 76 49 74 Z" fill="url(#hHair)" stroke="#10294f" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M58 32 C72 22 94 21 108 31" fill="none" stroke="#d9f4ff" stroke-width="4.4" stroke-linecap="round" opacity=".85"/>
+          <path d="M56 56 C68 43 87 37 103 41 M63 64 C76 52 93 47 107 50" fill="none" stroke="#0f3a7d" stroke-width="2.2" stroke-linecap="round" opacity=".65"/>
+          <path d="M93 42 C85 54 70 62 57 64 C70 67 88 58 96 46 Z" fill="#7cc4f5" opacity=".55"/>
+          <!-- 矢印の髪飾り（宝石付き） -->
+          <g transform="rotate(26 126 46)">
+            <rect x="122.5" y="28" width="7" height="46" rx="3.5" fill="#d4af37" stroke="#8a6d1f"/>
+            <path d="M126 9 L140 31 L112 31 Z" fill="#c8102e" stroke="#f3d97b" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M126 16 L133 28 L119 28 Z" fill="#ff8296"/>
+            <path d="M122.5 70 L112 86 L126 79 L140 86 L129.5 70 Z" fill="#f3d97b" stroke="#8a6d1f" stroke-width="1.8" stroke-linejoin="round"/>
           </g>
-          <circle cx="118" cy="52" r="5" fill="#f3d97b" stroke="#8a6d1f" stroke-width="1.5"/>
-          <!-- ほっぺ -->
-          <ellipse class="expr mood-normal" cx="63" cy="94" rx="7" ry="4" fill="#ffb7c5" opacity=".65"/>
-          <ellipse class="expr mood-normal" cx="107" cy="94" rx="7" ry="4" fill="#ffb7c5" opacity=".65"/>
-          <ellipse class="expr mood-pleased mood-happy" cx="63" cy="94" rx="8" ry="4.6" fill="#ff9eb5" opacity=".9"/>
-          <ellipse class="expr mood-pleased mood-happy" cx="107" cy="94" rx="8" ry="4.6" fill="#ff9eb5" opacity=".9"/>
-          <ellipse class="expr mood-sad" cx="63" cy="96" rx="6" ry="3.4" fill="#c9d4e8" opacity=".7"/>
-          <ellipse class="expr mood-sad" cx="107" cy="96" rx="6" ry="3.4" fill="#c9d4e8" opacity=".7"/>
+          <circle cx="119" cy="58" r="6" fill="#f3d97b" stroke="#8a6d1f" stroke-width="1.8"/>
+          <circle cx="119" cy="58" r="3" fill="#2f8fe8"/>
+          <!-- チーク（表情別） -->
+          <ellipse class="expr mood-normal" cx="64" cy="95" rx="8.6" ry="4.6" fill="#ff9eb5" opacity=".6" transform="rotate(-8 64 95)"/>
+          <ellipse class="expr mood-normal" cx="106" cy="95" rx="8.6" ry="4.6" fill="#ff9eb5" opacity=".6" transform="rotate(8 106 95)"/>
+          <ellipse class="expr mood-pleased mood-happy" cx="64" cy="95" rx="9.6" ry="5.2" fill="#ff8fab" opacity=".9" transform="rotate(-8 64 95)"/>
+          <ellipse class="expr mood-pleased mood-happy" cx="106" cy="95" rx="9.6" ry="5.2" fill="#ff8fab" opacity=".9" transform="rotate(8 106 95)"/>
+          <ellipse class="expr mood-sad" cx="64" cy="97" rx="7.6" ry="4" fill="#c9d4e8" opacity=".65"/>
+          <ellipse class="expr mood-sad" cx="106" cy="97" rx="7.6" ry="4" fill="#c9d4e8" opacity=".65"/>
           <!-- 眉 -->
-          <g class="expr mood-normal mood-pleased" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" fill="none">
-            <path d="M60 66 Q69 62 78 66"/><path d="M92 66 Q101 62 110 66"/>
+          <g class="expr mood-normal mood-pleased" fill="none" stroke="#173a7d" stroke-width="3.2" stroke-linecap="round">
+            <path d="M59 71 Q69 65.5 79 69.5"/><path d="M91 69.5 Q101 65.5 111 71"/>
           </g>
-          <g class="expr mood-happy" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" fill="none">
-            <path d="M60 63 Q69 58 78 63"/><path d="M92 63 Q101 58 110 63"/>
+          <g class="expr mood-happy" fill="none" stroke="#173a7d" stroke-width="3.2" stroke-linecap="round">
+            <path d="M59 67 Q69 61.5 79 66"/><path d="M91 66 Q101 61.5 111 67"/>
           </g>
-          <g class="expr mood-sad" stroke="#173a7d" stroke-width="2.6" stroke-linecap="round" fill="none">
-            <path d="M60 64 Q70 68 78 61"/><path d="M110 64 Q100 68 92 61"/>
+          <g class="expr mood-sad" fill="none" stroke="#173a7d" stroke-width="3.2" stroke-linecap="round">
+            <path d="M59 68 Q70 73 79 65.5"/><path d="M111 68 Q100 73 91 65.5"/>
           </g>
-          <!-- 目：通常／連勝中 -->
+          <!-- 目：通常／連勝中（アイシャドウ＋跳ね上げライン） -->
           <g class="expr mood-normal mood-pleased">
-            <ellipse cx="69" cy="80" rx="6.4" ry="9" fill="#fff"/>
-            <ellipse cx="101" cy="80" rx="6.4" ry="9" fill="#fff"/>
-            <ellipse cx="69" cy="81" rx="4.6" ry="7.4" fill="#2470d8"/>
-            <ellipse cx="101" cy="81" rx="4.6" ry="7.4" fill="#2470d8"/>
-            <ellipse cx="69" cy="83" rx="2.2" ry="3.6" fill="#10294f"/>
-            <ellipse cx="101" cy="83" rx="2.2" ry="3.6" fill="#10294f"/>
-            <circle cx="67.4" cy="77.4" r="1.7" fill="#fff"/><circle cx="99.4" cy="77.4" r="1.7" fill="#fff"/>
-            <path d="M62 74 Q69 68 76 74" fill="none" stroke="#10294f" stroke-width="3" stroke-linecap="round"/>
-            <path d="M94 74 Q101 68 108 74" fill="none" stroke="#10294f" stroke-width="3" stroke-linecap="round"/>
+            <path d="M58 79 Q69 71 80 79 Q69 75.5 58 79 Z" fill="#a8d8f8" opacity=".8"/>
+            <path d="M90 79 Q101 71 112 79 Q101 75.5 90 79 Z" fill="#a8d8f8" opacity=".8"/>
+            <path d="M59 81.5 Q69 73.5 79 81.5 Q69 87.5 59 81.5 Z" fill="#ffffff"/>
+            <path d="M91 81.5 Q101 73.5 111 81.5 Q101 87.5 91 81.5 Z" fill="#ffffff"/>
+            <circle cx="69" cy="81" r="5.1" fill="url(#hIris)"/><circle cx="101" cy="81" r="5.1" fill="url(#hIris)"/>
+            <circle cx="69" cy="81.3" r="2.3" fill="#081f47"/><circle cx="101" cy="81.3" r="2.3" fill="#081f47"/>
+            <circle cx="67.2" cy="78.4" r="1.7" fill="#fff"/><circle cx="99.2" cy="78.4" r="1.7" fill="#fff"/>
+            <circle cx="71.2" cy="83.8" r="0.95" fill="#d9f4ff"/><circle cx="103.2" cy="83.8" r="0.95" fill="#d9f4ff"/>
+            <path d="M54 79.6 L58 81.6 Q69 72.8 80.5 80.8" fill="none" stroke="#10294f" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M116 79.6 L112 81.6 Q101 72.8 89.5 80.8" fill="none" stroke="#10294f" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M61.5 86.5 Q69 89.4 76.5 86.5 M93.5 86.5 Q101 89.4 108.5 86.5" fill="none" stroke="#8a5a44" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
           </g>
-          <!-- 目：喜び（にっこり） -->
-          <g class="expr mood-happy" fill="none" stroke="#10294f" stroke-width="3.4" stroke-linecap="round">
-            <path d="M61 82 Q69 72 77 82"/><path d="M93 82 Q101 72 109 82"/>
+          <!-- 目：喜び -->
+          <g class="expr mood-happy" fill="none" stroke="#10294f" stroke-width="4.2" stroke-linecap="round">
+            <path d="M59 83 Q69 73 79 83"/><path d="M91 83 Q101 73 111 83"/>
+            <path d="M61 87 L57.5 90" stroke-width="2.6"/><path d="M109 87 L112.5 90" stroke-width="2.6"/>
           </g>
           <!-- 目：落ち込み -->
           <g class="expr mood-sad">
-            <ellipse cx="69" cy="83" rx="5.6" ry="6.4" fill="#fff"/>
-            <ellipse cx="101" cy="83" rx="5.6" ry="6.4" fill="#fff"/>
-            <ellipse cx="69" cy="85.4" rx="3.8" ry="4.8" fill="#5b7fae"/>
-            <ellipse cx="101" cy="85.4" rx="3.8" ry="4.8" fill="#5b7fae"/>
-            <path d="M62 77 Q69 73 76 78" fill="none" stroke="#10294f" stroke-width="2.8" stroke-linecap="round"/>
-            <path d="M94 78 Q101 73 108 77" fill="none" stroke="#10294f" stroke-width="2.8" stroke-linecap="round"/>
-            <path d="M58 92 C55 99 55 104 58.5 106 C62 104 62 99 58 92 Z" fill="#7cc4f5"/>
+            <path d="M59 83 Q69 76.5 79 83 Q69 88.5 59 83 Z" fill="#fff"/>
+            <path d="M91 83 Q101 76.5 111 83 Q101 88.5 91 83 Z" fill="#fff"/>
+            <circle cx="69" cy="83.8" r="4.5" fill="url(#hIris)"/><circle cx="101" cy="83.8" r="4.5" fill="url(#hIris)"/>
+            <circle cx="69" cy="84" r="2" fill="#081f47"/><circle cx="101" cy="84" r="2" fill="#081f47"/>
+            <path d="M58.5 82.5 Q69 75 79.5 82 M111.5 82.5 Q101 75 90.5 82" fill="none" stroke="#10294f" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M57 92 C53 100 53 105.5 57.5 107.5 C62 105.5 62 100 57 92 Z" fill="#7cc4f5"/>
+            <circle cx="55.6" cy="103" r="1.3" fill="#e6f6ff"/>
           </g>
           <!-- 鼻 -->
-          <path d="M85 90 Q87 94 84.6 96" fill="none" stroke="#e0a37e" stroke-width="1.8" stroke-linecap="round"/>
-          <!-- 口 -->
-          <path class="expr mood-normal" d="M78 103 Q85 108 92 103" fill="none" stroke="#b04a5a" stroke-width="2.6" stroke-linecap="round"/>
-          <path class="expr mood-pleased" d="M77 101 Q85 112 93 101 Q85 105 77 101 Z" fill="#a63a4a"/>
+          <path d="M85 88 Q87.2 94 84.6 96.6" fill="none" stroke="#dd9a72" stroke-width="2" stroke-linecap="round"/>
+          <!-- 口：艶リップ -->
+          <path class="expr mood-normal" d="M75 104.5 Q80 101.4 85 103.6 Q90 101.4 95 104.5 Q91.5 110.5 85 110.8 Q78.5 110.5 75 104.5 Z" fill="#c22a44"/>
+          <ellipse class="expr mood-normal" cx="81" cy="105.8" rx="3.4" ry="1.3" fill="#ffb3c0" opacity=".85" transform="rotate(-8 81 105.8)"/>
+          <path class="expr mood-pleased" d="M74 102.5 Q85 114.5 96 102.5 Q85 107.5 74 102.5 Z" fill="#a63a4a" stroke="#c22a44" stroke-width="1.6" stroke-linejoin="round"/>
+          <path class="expr mood-pleased" d="M78 104 Q85 106.6 92 104 L90.8 107 Q85 108.6 79.2 107 Z" fill="#ffffff"/>
           <g class="expr mood-happy">
-            <path d="M75 100 Q85 116 95 100 Q85 106 75 100 Z" fill="#a63a4a"/>
-            <path d="M80 108 Q85 112 90 108 Q85 106 80 108 Z" fill="#ff8fa3"/>
+            <path d="M72.5 101 Q85 118 97.5 101 Q85 108 72.5 101 Z" fill="#8f1f33" stroke="#c22a44" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M76.5 102.8 Q85 106 93.5 102.8 L92 106.6 Q85 108.8 78 106.6 Z" fill="#ffffff"/>
+            <path d="M79 111.5 Q85 115.5 91 111.5 Q85 117.5 79 111.5 Z" fill="#ff8fab"/>
           </g>
-          <path class="expr mood-sad" d="M78 107 Q85 101 92 107" fill="none" stroke="#8a5a64" stroke-width="2.6" stroke-linecap="round"/>
-          <!-- 喜びのキラキラ -->
-          <g class="expr mood-happy" fill="#ffe97a">
-            <path d="M30 60 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4 Z"/>
-            <path d="M140 92 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z"/>
-            <path d="M136 34 l1.7 4.2 4.2 1.7 -4.2 1.7 -1.7 4.2 -1.7 -4.2 -4.2 -1.7 4.2 -1.7 Z"/>
+          <path class="expr mood-sad" d="M76 109 Q80.5 104.8 85 109 Q89.5 113.2 94 109" fill="none" stroke="#8a5a64" stroke-width="3.2" stroke-linecap="round"/>
+          <g class="expr mood-happy">
+            <path d="M26 55 L27.54 60.46 L33 62 L27.54 63.54 L26 69 L24.46 63.54 L19 62 L24.46 60.46 Z" fill="#ffe97a" opacity="1"/><path d="M146 90 L147.32 94.68 L152 96 L147.32 97.32 L146 102 L144.68 97.32 L140 96 L144.68 94.68 Z" fill="#ffe97a" opacity="1"/><path d="M142 31 L143.1 34.9 L147 36 L143.1 37.1 L142 41 L140.9 37.1 L137 36 L140.9 34.9 Z" fill="#ffe97a" opacity="1"/>
           </g>
         </svg>
         <div class="girl-name">DEALER ルナ</div>
@@ -993,16 +1088,23 @@
     els.shopMsg.textContent = text;
     els.shopMsg.className = "shop-msg" + (isError ? " error" : "");
   }
+  var SHOP_RANKS = ["☆ STANDARD","★ RARE","★★ SUPER RARE","★★★ SPARKLE","★★★★ ROYAL","♛ LEGEND"];
   function renderShop(){
     els.shopChips.textContent = fmt(save.chips);
     els.shopGrid.innerHTML = "";
-    DESIGNS.forEach(function(design){
+    DESIGNS.forEach(function(design, idx){
       var owned = save.owned.indexOf(design.id) >= 0;
       var equipped = save.equipped === design.id;
       var afford = save.chips >= design.price;
 
       var item = document.createElement("div");
       item.className = "shop-item" + (equipped ? " equipped" : "");
+      item.setAttribute("data-item", design.id);
+
+      var rank = document.createElement("div");
+      rank.className = "shop-rank";
+      rank.textContent = SHOP_RANKS[idx] || "";
+      item.appendChild(rank);
 
       var preview = cardElement(null, true, false, "");
       preview.className = "playing-card is-back back-" + design.id;

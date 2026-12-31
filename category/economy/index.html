@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>交渉・経済 | CRAZY GAMBLE</title>
+<meta name="description" content="入札と駆け引きの経済ゲーム">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 22%,#5c1016 0%,#22060a 52%,#000 100%);color:#fff;
+ font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;padding:26px 16px 34px}
+.wrap{width:min(640px,100%)}
+.topbar{display:flex;align-items:center;min-height:40px}
+.back{display:inline-block;text-decoration:none;color:#f5d67b;border:1.5px solid #c9a227;border-radius:999px;
+ padding:7px 16px;font-size:14px;font-weight:700;background:rgba(0,0,0,.45)}
+.back:hover{background:rgba(201,162,39,.2)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,9vw,58px);letter-spacing:.1em;color:#f5d67b;
+ text-shadow:0 2px 0 #8a6d1f,0 6px 24px rgba(0,0,0,.85);text-align:center;line-height:1.15}
+.sub{margin-top:8px;color:#e8dcc0;letter-spacing:.34em;text-indent:.34em;font-size:12px;text-align:center}
+.lead{margin:16px auto 0;max-width:520px;text-align:center;color:#f3ead2;font-size:14px;line-height:1.8}
+.cat-head{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:2px}
+.cat-head .icon{width:118px;height:92px}
+.cat-head h1{font-size:clamp(28px,8vw,42px);margin-top:4px}
+.grid{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+a.card{display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#fff;
+ background:linear-gradient(165deg,#7a121c,#2c0409);border:2px solid #c9a227;border-radius:18px;padding:18px 10px 16px;
+ box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 0 1px rgba(245,214,123,.3);transition:transform .15s,box-shadow .15s}
+a.card:hover,a.card:focus{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 18px rgba(201,162,39,.5)}
+.card .icon{width:104px;height:80px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.card .name{margin-top:10px;font-size:19px;font-weight:800;letter-spacing:.06em;color:#f5d67b}
+.card .count{margin-top:5px;font-size:12.5px;color:#e8dcc0;letter-spacing:.12em}
+.card .names{margin-top:7px;font-size:11.5px;line-height:1.65;color:#d8c9a3}
+.all{margin-top:30px}
+.all h2{text-align:center;font-size:14px;letter-spacing:.3em;text-indent:.3em;color:#f5d67b;font-weight:800}
+.all .chips{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.all a{color:#f3ead2;text-decoration:none;font-size:13px;font-weight:700;border:1.5px solid rgba(201,162,39,.75);
+ border-radius:999px;padding:8px 15px;background:rgba(0,0,0,.45)}
+.all a:hover{background:rgba(201,162,39,.22)}
+.games{margin-top:24px;display:grid;gap:14px}
+a.game{display:flex;align-items:center;gap:15px;text-decoration:none;color:#fff;
+ background:linear-gradient(160deg,#7a121c,#33050b);border:2px solid #c9a227;border-radius:18px;padding:15px 16px;
+ box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 0 1px rgba(245,214,123,.3);transition:transform .15s,box-shadow .15s}
+a.game:hover,a.game:focus{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 18px rgba(201,162,39,.5)}
+.game .icon{flex:0 0 auto;width:92px;height:72px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.game .body{flex:1 1 auto;min-width:0}
+.game .name{font-family:Georgia,serif;font-size:clamp(17px,5vw,23px);white-space:nowrap;letter-spacing:.05em;color:#f5d67b;font-weight:700}
+.game .desc{margin-top:5px;font-size:13px;line-height:1.65;color:#f3ead2}
+.game .play{flex:0 0 auto;background:linear-gradient(180deg,#ffe9a3,#c9a227);color:#241a02;font-weight:800;
+ padding:9px 17px;border-radius:999px;font-size:14px;box-shadow:0 5px 14px rgba(0,0,0,.5)}
+@media(max-width:400px){.game{gap:11px;padding:13px 12px}.game .icon{width:76px;height:60px}.game .play{padding:8px 13px}}
+footer{margin-top:36px;font-size:12px;color:#b9a888;text-align:center;line-height:1.8}
+
+.card .en{margin-top:3px;font-size:10.5px;letter-spacing:.22em;text-indent:.22em;color:#cbbd93;font-weight:700}
+.card .name{line-height:1.35}
+@media(max-width:400px){.card{padding:15px 7px 13px}.card .icon{width:92px;height:70px}.card .name{font-size:16.5px}
+.game .icon{width:68px;height:54px}.game .name{white-space:normal;line-height:1.3;font-size:16px;letter-spacing:.02em}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar"><a class="back" href="../../">← トップ</a></div>
+<header class="cat-head"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><defs><linearGradient id="ncateconomy_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#e9c44c"/><stop offset=".75" stop-color="#a8821f"/><stop offset="1" stop-color="#f3d97b"/></linearGradient><linearGradient id="ncateconomy_card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f6f1e2"/><stop offset="1" stop-color="#ddd3b8"/></linearGradient><linearGradient id="ncateconomy_red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0344e"/><stop offset=".55" stop-color="#a30d24"/><stop offset="1" stop-color="#4d0510"/></linearGradient><linearGradient id="ncateconomy_blk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c3c47"/><stop offset=".55" stop-color="#141419"/><stop offset="1" stop-color="#000000"/></linearGradient><linearGradient id="ncateconomy_ivory" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f2ecdc"/><stop offset="1" stop-color="#cfc4a6"/></linearGradient><radialGradient id="ncateconomy_pip" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#5a5a66"/><stop offset=".5" stop-color="#1c1c22"/><stop offset="1" stop-color="#000000"/></radialGradient><radialGradient id="ncateconomy_pipR" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#ff8296"/><stop offset=".5" stop-color="#d81f3c"/><stop offset="1" stop-color="#6d0a16"/></radialGradient><radialGradient id="ncateconomy_coin" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#fff8cf"/><stop offset=".45" stop-color="#f3d97b"/><stop offset=".8" stop-color="#c9a227"/><stop offset="1" stop-color="#8a6d1f"/></radialGradient></defs><g transform="rotate(-30 50 38) scale(0.95) translate(2.6 2.0)"><rect x="20" y="25" width="34" height="26" rx="7" fill="url(#ncateconomy_red)" stroke="url(#ncateconomy_gold)" stroke-width="3"/><rect x="20" y="25" width="8" height="26" rx="4" fill="url(#ncateconomy_gold)"/><rect x="46" y="25" width="8" height="26" rx="4" fill="url(#ncateconomy_gold)"/><rect x="48" y="33.5" width="42" height="9" rx="4.5" fill="url(#ncateconomy_gold)" stroke="#8a6d1f" stroke-width="1.6"/><circle cx="92" cy="38" r="7" fill="url(#ncateconomy_coin)" stroke="#8a6d1f" stroke-width="1.8"/></g><circle cx="88" cy="65" r="17" fill="#000" opacity=".4"/><circle cx="88" cy="62" r="17" fill="url(#ncateconomy_coin)" stroke="#8a6d1f" stroke-width="2"/><circle cx="88" cy="62" r="13.3" fill="none" stroke="#a8821f" stroke-width="1.8" stroke-dasharray="3 2.4"/><ellipse cx="81.9" cy="54.9" rx="5.8" ry="3.1" fill="#fff" opacity=".55" transform="rotate(-24 81.9 54.9)"/><text x="88" y="68.1" text-anchor="middle" font-size="16.1" font-weight="800" fill="#7a5c10">¥</text><circle cx="66" cy="79" r="12" fill="#000" opacity=".4"/><circle cx="66" cy="76" r="12" fill="url(#ncateconomy_coin)" stroke="#8a6d1f" stroke-width="2"/><circle cx="66" cy="76" r="9.4" fill="none" stroke="#a8821f" stroke-width="1.8" stroke-dasharray="3 2.4"/><ellipse cx="61.7" cy="71.0" rx="4.1" ry="2.2" fill="#fff" opacity=".55" transform="rotate(-24 61.7 71.0)"/><circle cx="102" cy="83" r="10" fill="#000" opacity=".4"/><circle cx="102" cy="80" r="10" fill="url(#ncateconomy_coin)" stroke="#8a6d1f" stroke-width="2"/><circle cx="102" cy="80" r="7.8" fill="none" stroke="#a8821f" stroke-width="1.8" stroke-dasharray="3 2.4"/><ellipse cx="98.4" cy="75.8" rx="3.4" ry="1.8" fill="#fff" opacity=".55" transform="rotate(-24 98.4 75.8)"/><ellipse cx="38" cy="80" rx="27" ry="5" fill="#000" opacity=".45"/><rect x="14" y="69" width="48" height="10" rx="5" fill="url(#ncateconomy_blk)" stroke="url(#ncateconomy_gold)" stroke-width="2.4"/><path d="M106 7 L107.2 10.8 L111 12 L107.2 13.2 L106 17 L104.8 13.2 L101 12 L104.8 10.8 Z" fill="#ffe97a"/></svg><h1>交渉・経済</h1><p class="lead">入札と駆け引きの経済ゲーム（全1ゲーム）</p></header>
+<main class="games">
+<a class="game" href="../../auction/"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><defs><linearGradient id="nauction_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#e9c44c"/><stop offset=".75" stop-color="#a8821f"/><stop offset="1" stop-color="#f3d97b"/></linearGradient><linearGradient id="nauction_card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f6f1e2"/><stop offset="1" stop-color="#ddd3b8"/></linearGradient><linearGradient id="nauction_red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0344e"/><stop offset=".55" stop-color="#a30d24"/><stop offset="1" stop-color="#4d0510"/></linearGradient><linearGradient id="nauction_blk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c3c47"/><stop offset=".55" stop-color="#141419"/><stop offset="1" stop-color="#000000"/></linearGradient><linearGradient id="nauction_ivory" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f2ecdc"/><stop offset="1" stop-color="#cfc4a6"/></linearGradient><radialGradient id="nauction_pip" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#5a5a66"/><stop offset=".5" stop-color="#1c1c22"/><stop offset="1" stop-color="#000000"/></radialGradient><radialGradient id="nauction_pipR" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#ff8296"/><stop offset=".5" stop-color="#d81f3c"/><stop offset="1" stop-color="#6d0a16"/></radialGradient><radialGradient id="nauction_coin" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#fff8cf"/><stop offset=".45" stop-color="#f3d97b"/><stop offset=".8" stop-color="#c9a227"/><stop offset="1" stop-color="#8a6d1f"/></radialGradient></defs><g transform="rotate(-32 52 40) scale(1.0) translate(0.0 0.0)"><rect x="22" y="27" width="34" height="26" rx="7" fill="url(#nauction_red)" stroke="url(#nauction_gold)" stroke-width="3"/><rect x="22" y="27" width="8" height="26" rx="4" fill="url(#nauction_gold)"/><rect x="48" y="27" width="8" height="26" rx="4" fill="url(#nauction_gold)"/><rect x="50" y="35.5" width="42" height="9" rx="4.5" fill="url(#nauction_gold)" stroke="#8a6d1f" stroke-width="1.6"/><circle cx="94" cy="40" r="7" fill="url(#nauction_coin)" stroke="#8a6d1f" stroke-width="1.8"/></g><circle cx="92" cy="71" r="16" fill="#000" opacity=".4"/><circle cx="92" cy="68" r="16" fill="url(#nauction_coin)" stroke="#8a6d1f" stroke-width="2"/><circle cx="92" cy="68" r="12.5" fill="none" stroke="#a8821f" stroke-width="1.8" stroke-dasharray="3 2.4"/><ellipse cx="86.2" cy="61.3" rx="5.4" ry="2.9" fill="#fff" opacity=".55" transform="rotate(-24 86.2 61.3)"/><text x="92" y="73.8" text-anchor="middle" font-size="15.2" font-weight="800" fill="#7a5c10">¥</text><circle cx="72" cy="79" r="12" fill="#000" opacity=".4"/><circle cx="72" cy="76" r="12" fill="url(#nauction_coin)" stroke="#8a6d1f" stroke-width="2"/><circle cx="72" cy="76" r="9.4" fill="none" stroke="#a8821f" stroke-width="1.8" stroke-dasharray="3 2.4"/><ellipse cx="67.7" cy="71.0" rx="4.1" ry="2.2" fill="#fff" opacity=".55" transform="rotate(-24 67.7 71.0)"/><ellipse cx="42" cy="82" rx="30" ry="5.5" fill="#000" opacity=".45"/><rect x="16" y="70" width="52" height="10" rx="5" fill="url(#nauction_blk)" stroke="url(#nauction_gold)" stroke-width="2.4"/><path d="M104 8 L105.4 12.6 L110 14 L105.4 15.4 L104 20 L102.6 15.4 L98 14 L102.6 12.6 Z" fill="#ffe97a"/></svg><span class="body"><span class="name">オークション</span><span class="desc" style="display:block">品物の価値を見極めてCPU2人と入札競争。</span></span><span class="play">遊ぶ</span></a>
+</main>
+<footer>実際のお金は使いません。チップや購入アイテムはお使いのブラウザに保存されます。</footer>
+</div>
+</body>
+</html>

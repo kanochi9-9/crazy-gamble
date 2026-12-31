@@ -71,7 +71,7 @@
 
   /* CPU girl + speech */
   .cpu-row{display:flex;align-items:center;gap:10px;position:relative;z-index:1;max-width:560px;width:100%;margin:0 auto;}
-  .girl{flex:0 0 auto;width:84px;height:84px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.55));}
+  .girl{flex:0 0 auto;width:92px;height:92px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.55));}
   .girl svg{width:100%;height:100%;display:block;}
   .speech{
     flex:1 1 auto;min-width:0;position:relative;
@@ -297,7 +297,7 @@
     .stat .value{font-size:18px;}
     .stat.record .value{font-size:14px;}
     .board{gap:6px;padding:10px 8px;}
-    .girl{width:72px;height:72px;}
+    .girl{width:84px;height:84px;}
     .speech{min-height:56px;padding:8px 12px;}
     .message{font-size:14px;}
     .playing-card,.empty-slot{width:min(140px,37vw);}
@@ -325,6 +325,65 @@
     .quick-btn{padding:8px 11px;}
     #betInput{width:62px;}
   }
+
+  /* ===== card-back brush-up: gloss frame / jewel facets ===== */
+  .playing-card.is-back::before{content:"";position:absolute;inset:5px;border-radius:inherit;pointer-events:none;
+    border:1.5px solid rgba(255,240,200,.75);
+    background:
+      radial-gradient(circle at 50% 50%,rgba(255,255,255,.20) 0 16%,transparent 34%),
+      linear-gradient(125deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,.05) 34%,transparent 52%,rgba(0,0,0,.22) 100%);}
+  .playing-card.is-back::after{text-shadow:0 0 10px rgba(255,233,122,.65),0 2px 4px rgba(0,0,0,.75);}
+  .playing-card.is-back.back-silver::before{border-color:rgba(255,255,255,.95);
+    background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.55) 0 15%,transparent 36%),
+      linear-gradient(125deg,rgba(255,255,255,.75),rgba(180,200,235,.12) 40%,transparent 58%,rgba(70,85,115,.30));}
+  .playing-card.is-back.back-pink::before,.playing-card.is-back.back-sparkpink::before{border-color:rgba(255,240,248,.95);
+    background:radial-gradient(circle at 26% 20%,rgba(255,255,255,.95) 0 2px,transparent 3.4px),
+      radial-gradient(circle at 76% 30%,rgba(255,255,255,.95) 0 2.4px,transparent 3.8px),
+      radial-gradient(circle at 58% 68%,rgba(255,255,255,.95) 0 2px,transparent 3.4px),
+      radial-gradient(circle at 30% 84%,rgba(255,255,255,.9) 0 1.8px,transparent 3px),
+      radial-gradient(circle at 50% 50%,rgba(255,255,255,.34) 0 16%,transparent 38%),
+      linear-gradient(125deg,rgba(255,255,255,.55),transparent 46%,rgba(150,20,90,.28));}
+  .playing-card.is-back.back-blackgold{box-shadow:inset 0 0 0 3px #000,inset 0 0 24px rgba(212,175,55,.35),0 8px 20px rgba(0,0,0,.8),0 0 20px rgba(212,175,55,.55);}
+  .playing-card.is-back.back-blackgold::before{border-color:rgba(243,217,123,.95);
+    background:radial-gradient(circle at 50% 50%,rgba(255,233,122,.34) 0 15%,transparent 38%),
+      repeating-conic-gradient(from 0deg at 50% 50%,rgba(212,175,55,.20) 0deg 6deg,transparent 6deg 18deg),
+      linear-gradient(125deg,rgba(255,243,176,.4),transparent 48%,rgba(0,0,0,.4));}
+  .playing-card.is-back.back-ruby{box-shadow:inset 0 0 0 3px rgba(93,8,19,.9),inset 0 0 30px rgba(0,0,0,.5),0 8px 22px rgba(0,0,0,.75),0 0 26px rgba(224,17,60,.75);}
+  .playing-card.is-back.back-ruby::before{border-color:rgba(255,215,222,.95);
+    background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.5) 0 10%,transparent 30%),
+      repeating-conic-gradient(from 22deg at 50% 50%,rgba(255,150,170,.30) 0deg 10deg,transparent 10deg 30deg),
+      linear-gradient(125deg,rgba(255,255,255,.5),transparent 44%,rgba(60,2,12,.45));}
+
+  .shop-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
+  .shop-item .playing-card{width:88px;border-radius:12px;}
+  .shop-item .playing-card.is-back::after{font-size:42px;}
+  .shop-item[data-item="sparkpink"] .playing-card,.shop-item[data-item="blackgold"] .playing-card{width:94px;}
+  .shop-item[data-item="ruby"] .playing-card{width:100px;}
+
+  /* ===== SHOP brush-up: rank / tier glow / sparkle ===== */
+  .shop-item{position:relative;overflow:hidden;}
+  .shop-item::before{content:"✦";position:absolute;top:8px;right:12px;font-size:15px;color:#ffe97a;opacity:0;pointer-events:none;text-shadow:0 0 8px rgba(255,233,122,.95);}
+  .shop-item::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.16) 47%,rgba(255,255,255,.02) 58%,transparent 70%);
+    transform:translateX(-130%);animation:shopShine 3.6s ease-in-out infinite;}
+  @keyframes shopShine{0%,55%{transform:translateX(-130%);}85%,100%{transform:translateX(130%);}}
+  @media (prefers-reduced-motion:reduce){.shop-item::after{animation:none;}}
+  .shop-rank{font-size:10.5px;font-weight:900;letter-spacing:.22em;text-indent:.22em;color:#cbb26a;
+    border:1px solid rgba(212,175,55,.55);border-radius:999px;padding:2.5px 10px;background:rgba(0,0,0,.55);white-space:nowrap;}
+  .shop-item[data-item="silver"] .shop-rank,.shop-item[data-item="pink"] .shop-rank{color:#ffe9f4;border-color:rgba(255,183,213,.8);}
+  .shop-item[data-item="blackgold"] .shop-rank{color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37);border-color:#ffe9a3;}
+  .shop-item[data-item="ruby"] .shop-rank{color:#fff;background:linear-gradient(180deg,#ff5d73,#a30d24);border-color:#ffb3c0;box-shadow:0 0 14px rgba(224,17,60,.75);}
+  .shop-item[data-item="black"]{background:radial-gradient(ellipse 90% 60% at 50% 0%,rgba(120,130,160,.35),transparent 70%),rgba(10,10,14,.96);}
+  .shop-item[data-item="silver"]{background:radial-gradient(ellipse 90% 62% at 50% 0%,rgba(210,222,245,.42),transparent 72%),rgba(14,15,20,.96);border-color:rgba(220,228,245,.75);}
+  .shop-item[data-item="silver"]::before{opacity:.85;}
+  .shop-item[data-item="pink"],.shop-item[data-item="sparkpink"]{background:radial-gradient(ellipse 95% 65% at 50% 0%,rgba(255,93,162,.5),transparent 72%),rgba(20,10,16,.96);border-color:rgba(255,158,199,.85);box-shadow:0 0 16px rgba(255,93,162,.35);}
+  .shop-item[data-item="pink"]::before,.shop-item[data-item="sparkpink"]::before{opacity:1;color:#ffd3e8;}
+  .shop-item[data-item="blackgold"]{background:radial-gradient(ellipse 95% 65% at 50% 0%,rgba(212,175,55,.5),transparent 72%),rgba(12,10,4,.97);border-color:var(--gold);box-shadow:0 0 20px rgba(212,175,55,.45);}
+  .shop-item[data-item="blackgold"]::before{opacity:1;font-size:18px;}
+  .shop-item[data-item="ruby"]{background:radial-gradient(ellipse 100% 70% at 50% 0%,rgba(224,17,60,.62),transparent 74%),rgba(22,4,10,.97);border:2px solid #ff8296;box-shadow:0 0 26px rgba(224,17,60,.6),inset 0 0 22px rgba(224,17,60,.25);}
+  .shop-item[data-item="ruby"]::before{opacity:1;font-size:21px;color:#ffd7de;}
+  .shop-name{font-size:15px;}
+  .shop-price{font-weight:800;color:#ffe97a;}
 </style>
 </head>
 <body>
@@ -541,68 +600,112 @@
     var eyes, brows, mouth, extra = "";
     if(m === "happy"){
       eyes =
-        '<path d="M38 62 Q45 54 52 62" fill="none" stroke="#2b1a12" stroke-width="3.4" stroke-linecap="round"/>' +
-        '<path d="M68 62 Q75 54 82 62" fill="none" stroke="#2b1a12" stroke-width="3.4" stroke-linecap="round"/>';
+        '<path d="M37 61 Q45 53 53 61" fill="none" stroke="#241016" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<path d="M67 61 Q75 53 83 61" fill="none" stroke="#241016" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<path d="M39 64.5 L36.5 66.8 M81 64.5 L83.5 66.8" stroke="#241016" stroke-width="2" stroke-linecap="round"/>';
       brows =
-        '<path d="M38 50 Q45 46 52 50" fill="none" stroke="#2b1a12" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<path d="M68 50 Q75 46 82 50" fill="none" stroke="#2b1a12" stroke-width="2.4" stroke-linecap="round"/>';
-      mouth = '<path d="M52 76 Q60 86 68 76 Q60 80 52 76 Z" fill="#a63a4a" stroke="#7a2432" stroke-width="1.6"/>';
+        '<path d="M37 49.5 Q45 45.5 53 49" fill="none" stroke="#241016" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<path d="M67 49 Q75 45.5 83 49.5" fill="none" stroke="#241016" stroke-width="2.5" stroke-linecap="round"/>';
+      mouth =
+        '<path d="M50.5 74.5 Q60 86 69.5 74.5 Q60 79 50.5 74.5 Z" fill="#8f1f33" stroke="#c22a44" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="M54 75.8 Q60 77.8 66 75.8 L64.9 78.4 Q60 79.7 55.1 78.4 Z" fill="#ffffff"/>' +
+        '<path d="M55.5 80.8 Q60 83.4 64.5 80.8 Q60 85 55.5 80.8 Z" fill="#ff8fab"/>';
       extra =
-        '<ellipse cx="36" cy="72" rx="7" ry="4" fill="#ff9eb5" opacity=".75"/>' +
-        '<ellipse cx="84" cy="72" rx="7" ry="4" fill="#ff9eb5" opacity=".75"/>' +
-        '<path d="M14 34 l2.4 5 5 2.4 -5 2.4 -2.4 5 -2.4 -5 -5 -2.4 5 -2.4 Z" fill="#f3d97b"/>' +
-        '<path d="M104 22 l1.8 3.8 3.8 1.8 -3.8 1.8 -1.8 3.8 -1.8 -3.8 -3.8 -1.8 3.8 -1.8 Z" fill="#f3d97b"/>';
+        '<ellipse cx="38" cy="70" rx="6.8" ry="3.7" fill="#ff8fab" opacity=".9" transform="rotate(-8 38 70)"/>' +
+        '<ellipse cx="82" cy="70" rx="6.8" ry="3.7" fill="#ff8fab" opacity=".9" transform="rotate(8 82 70)"/>' +
+        '<path d="M13 30 l2.2 5.4 5.4 2.2 -5.4 2.2 -2.2 5.4 -2.2 -5.4 -5.4 -2.2 5.4 -2.2 Z" fill="#ffe97a"/>' +
+        '<path d="M107 66 l1.8 4.4 4.4 1.8 -4.4 1.8 -1.8 4.4 -1.8 -4.4 -4.4 -1.8 4.4 -1.8 Z" fill="#ffe97a"/>';
     }else if(m === "sad"){
       eyes =
-        '<path d="M38 60 Q45 66 52 60" fill="none" stroke="#2b1a12" stroke-width="3.2" stroke-linecap="round"/>' +
-        '<path d="M68 60 Q75 66 82 60" fill="none" stroke="#2b1a12" stroke-width="3.2" stroke-linecap="round"/>';
+        '<path d="M37.5 61 Q45 56 52.5 61 Q45 64.8 37.5 61 Z" fill="#ffffff"/>' +
+        '<path d="M67.5 61 Q75 56 82.5 61 Q75 64.8 67.5 61 Z" fill="#ffffff"/>' +
+        '<circle cx="45" cy="61.6" r="3.3" fill="url(#iIris)"/><circle cx="75" cy="61.6" r="3.3" fill="url(#iIris)"/>' +
+        '<circle cx="45" cy="61.8" r="1.5" fill="#2a1206"/><circle cx="75" cy="61.8" r="1.5" fill="#2a1206"/>' +
+        '<path d="M37 60.5 Q45 54.8 53 60 M83 60.5 Q75 54.8 67 60" fill="none" stroke="#241016" stroke-width="2.6" stroke-linecap="round"/>';
       brows =
-        '<path d="M38 49 L52 54" fill="none" stroke="#2b1a12" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<path d="M82 49 L68 54" fill="none" stroke="#2b1a12" stroke-width="2.4" stroke-linecap="round"/>';
-      mouth = '<path d="M53 82 Q60 76 67 82" fill="none" stroke="#a63a4a" stroke-width="2.6" stroke-linecap="round"/>';
+        '<path d="M37 48.5 Q45 52.5 53 48.8" fill="none" stroke="#241016" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<path d="M83 48.5 Q75 52.5 67 48.8" fill="none" stroke="#241016" stroke-width="2.5" stroke-linecap="round"/>';
+      mouth = '<path d="M53 80.5 Q56.6 77.3 60 80.5 Q63.4 83.7 67 80.5" fill="none" stroke="#a63a4a" stroke-width="2.6" stroke-linecap="round"/>';
       extra =
-        '<ellipse cx="36" cy="72" rx="6" ry="3.4" fill="#ff9eb5" opacity=".4"/>' +
-        '<ellipse cx="84" cy="72" rx="6" ry="3.4" fill="#ff9eb5" opacity=".4"/>' +
-        '<path d="M96 52 q5 8 0 12 q-5 -4 0 -12" fill="#8fd0ee"/>';
+        '<ellipse cx="38" cy="70" rx="6" ry="3.2" fill="#ff9eb5" opacity=".4"/>' +
+        '<ellipse cx="82" cy="70" rx="6" ry="3.2" fill="#ff9eb5" opacity=".4"/>' +
+        '<path d="M85 66 C88.4 71.5 88.4 75.5 85 77 C81.6 75.5 81.6 71.5 85 66 Z" fill="#8fd0ee"/>' +
+        '<circle cx="83.8" cy="73" r="1" fill="#e6f6ff"/>';
     }else{
       eyes =
-        '<ellipse cx="45" cy="61" rx="4.4" ry="6" fill="#2b1a12"/>' +
-        '<ellipse cx="75" cy="61" rx="4.4" ry="6" fill="#2b1a12"/>' +
-        '<circle cx="46.6" cy="58.6" r="1.7" fill="#fff"/>' +
-        '<circle cx="76.6" cy="58.6" r="1.7" fill="#fff"/>';
+        '<path d="M37 57.5 Q45 52 53 57.5 Q45 55.2 37 57.5 Z" fill="#e8b48a" opacity=".8"/>' +
+        '<path d="M67 57.5 Q75 52 83 57.5 Q75 55.2 67 57.5 Z" fill="#e8b48a" opacity=".8"/>' +
+        '<path d="M37.5 60 Q45 54.8 52.5 60 Q45 64.2 37.5 60 Z" fill="#ffffff"/>' +
+        '<path d="M67.5 60 Q75 54.8 82.5 60 Q75 64.2 67.5 60 Z" fill="#ffffff"/>' +
+        '<circle cx="45" cy="59.7" r="3.7" fill="url(#iIris)"/><circle cx="75" cy="59.7" r="3.7" fill="url(#iIris)"/>' +
+        '<circle cx="45" cy="59.9" r="1.7" fill="#2a1206"/><circle cx="75" cy="59.9" r="1.7" fill="#2a1206"/>' +
+        '<circle cx="43.7" cy="57.8" r="1.25" fill="#fff"/><circle cx="73.7" cy="57.8" r="1.25" fill="#fff"/>' +
+        '<circle cx="46.6" cy="61.7" r="0.7" fill="#ffe9c9"/><circle cx="76.6" cy="61.7" r="0.7" fill="#ffe9c9"/>' +
+        '<path d="M33.8 58.2 L37 60.2 Q45 53.8 53.5 59.6" fill="none" stroke="#241016" stroke-width="2.8" stroke-linecap="round"/>' +
+        '<path d="M86.2 58.2 L83 60.2 Q75 53.8 66.5 59.6" fill="none" stroke="#241016" stroke-width="2.8" stroke-linecap="round"/>' +
+        '<path d="M39.5 63.6 Q45 65.6 50.5 63.6 M69.5 63.6 Q75 65.6 80.5 63.6" fill="none" stroke="#8a5a44" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>';
       brows =
-        '<path d="M38 51 Q45 48 52 51" fill="none" stroke="#2b1a12" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<path d="M68 51 Q75 48 82 51" fill="none" stroke="#2b1a12" stroke-width="2.4" stroke-linecap="round"/>';
-      mouth = '<path d="M54 77 Q60 82 66 77" fill="none" stroke="#a63a4a" stroke-width="2.6" stroke-linecap="round"/>';
+        '<path d="M37 51.5 Q45 47.8 53 50.8" fill="none" stroke="#241016" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<path d="M67 50.8 Q75 47.8 83 51.5" fill="none" stroke="#241016" stroke-width="2.5" stroke-linecap="round"/>';
+      mouth =
+        '<path d="M52 76 Q56 73.4 60 75.1 Q64 73.4 68 76 Q65.2 81 60 81.3 Q54.8 81 52 76 Z" fill="#c22a44"/>' +
+        '<path d="M54.5 78 Q60 79.9 65.5 78 Q63 80.4 60 80.5 Q57 80.4 54.5 78 Z" fill="#e85d75"/>' +
+        '<ellipse cx="57" cy="77.1" rx="2.6" ry="1" fill="#ffb3c0" opacity=".85" transform="rotate(-8 57 77.1)"/>';
       extra =
-        '<ellipse cx="36" cy="72" rx="6.4" ry="3.6" fill="#ff9eb5" opacity=".55"/>' +
-        '<ellipse cx="84" cy="72" rx="6.4" ry="3.6" fill="#ff9eb5" opacity=".55"/>';
+        '<ellipse cx="38" cy="70" rx="6.6" ry="3.5" fill="#ff9eb5" opacity=".62" transform="rotate(-8 38 70)"/>' +
+        '<ellipse cx="82" cy="70" rx="6.6" ry="3.5" fill="#ff9eb5" opacity=".62" transform="rotate(8 82 70)"/>';
     }
     return '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
-      // 後ろ髪（姫カットの長い髪）
-      '<path d="M22 108 L22 52 Q22 14 60 14 Q98 14 98 52 L98 108 L84 108 L84 60 L36 60 L36 108 Z" fill="#17171d"/>' +
-      // 衣装（赤ドレス＋金の縁）
-      '<path d="M34 120 Q38 100 60 98 Q82 100 86 120 Z" fill="#8f0f1d"/>' +
-      '<path d="M48 100 Q60 108 72 100 L72 106 Q60 114 48 106 Z" fill="#d4af37"/>' +
-      '<circle cx="60" cy="108" r="4" fill="#f3d97b" stroke="#8a6d1f" stroke-width="1.4"/>' +
-      // 首・顔
-      '<rect x="54" y="86" width="12" height="14" rx="5" fill="#ffd9c2"/>' +
-      '<ellipse cx="60" cy="62" rx="27" ry="30" fill="#ffe3d0"/>' +
-      // 前髪（ぱっつん姫カット）
-      '<path d="M32 58 Q30 26 60 25 Q90 26 88 58 L82 58 L82 47 L74 47 L74 58 L66 58 L66 47 L54 47 L54 58 L46 58 L46 47 L38 47 L38 58 Z" fill="#17171d"/>' +
-      // 姫カットのサイドの毛束
-      '<path d="M30 44 L40 44 L40 96 Q35 100 30 96 Z" fill="#17171d"/>' +
-      '<path d="M80 44 L90 44 L90 96 Q85 100 80 96 Z" fill="#17171d"/>' +
-      '<path d="M34 48 L34 90" stroke="#3a3a46" stroke-width="2.4" stroke-linecap="round"/>' +
-      '<path d="M86 48 L86 90" stroke="#3a3a46" stroke-width="2.4" stroke-linecap="round"/>' +
-      // 羽根の髪飾り（右上・金と赤の羽根＋宝石）
-      '<path d="M86 30 Q104 8 112 10 Q108 30 90 38 Z" fill="#d4af37"/>' +
-      '<path d="M88 34 Q108 22 114 26 Q106 42 90 42 Z" fill="#c8102e"/>' +
-      '<path d="M89 36 Q100 24 109 16" fill="none" stroke="#8a6d1f" stroke-width="1.8" stroke-linecap="round"/>' +
-      '<circle cx="87" cy="38" r="5" fill="#f3d97b" stroke="#8a6d1f" stroke-width="1.6"/>' +
-      '<circle cx="87" cy="38" r="2.2" fill="#c8102e"/>' +
+      '<defs>' +
+        '<radialGradient id="iSkin" cx="50%" cy="38%" r="72%"><stop offset="0%" stop-color="#fff0e2"/><stop offset="55%" stop-color="#ffe0c8"/><stop offset="100%" stop-color="#f2bd97"/></radialGradient>' +
+        '<linearGradient id="iHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4a4258"/><stop offset="38%" stop-color="#211c2b"/><stop offset="75%" stop-color="#0d0b13"/><stop offset="100%" stop-color="#2b2438"/></linearGradient>' +
+        '<linearGradient id="iDress" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d42442"/><stop offset="45%" stop-color="#7d0d22"/><stop offset="82%" stop-color="#38060f"/><stop offset="100%" stop-color="#5d0a18"/></linearGradient>' +
+        '<radialGradient id="iIris" cx="42%" cy="34%" r="75%"><stop offset="0%" stop-color="#ffe9b8"/><stop offset="40%" stop-color="#e89a3c"/><stop offset="80%" stop-color="#9a5410"/><stop offset="100%" stop-color="#4d2705"/></radialGradient>' +
+        '<radialGradient id="iHalo" cx="50%" cy="46%" r="55%"><stop offset="62%" stop-color="#f3d97b" stop-opacity="0"/><stop offset="86%" stop-color="#f3d97b" stop-opacity=".20"/><stop offset="100%" stop-color="#f3d97b" stop-opacity="0"/></radialGradient>' +
+      '</defs>' +
+      '<circle cx="60" cy="58" r="56" fill="url(#iHalo)"/>' +
+      '<circle cx="60" cy="56" r="51" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="2 5" opacity=".55"/>' +
+      // 後ろ髪（姫カットの長い黒髪・艶）
+      '<path d="M60 6 C34 6 21 24 21 50 L22 112 C22 117 30 118 33 112 L36 96 L84 96 L87 112 C90 118 98 117 98 112 L99 50 C99 24 86 6 60 6 Z" fill="url(#iHair)" stroke="#000" stroke-width="1.4"/>' +
+      '<path d="M29 40 C27 66 28 90 31 108 M91 40 C93 66 92 90 89 108" fill="none" stroke="#5a4f73" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>' +
+      '<path d="M35 28 C30 52 30 82 33 104 M85 28 C90 52 90 82 87 104" fill="none" stroke="#8d7fb3" stroke-width="1.7" stroke-linecap="round" opacity=".55"/>' +
+      // 首・ドレス
+      '<path d="M52 80 L52 96 C52 102 68 102 68 96 L68 80 C64 86 56 86 52 80 Z" fill="#f6c39c"/>' +
+      '<path d="M52 80 C56 87 64 87 68 80 L68 89 C63 93 57 93 52 89 Z" fill="#e2a078" opacity=".75"/>' +
+      '<path d="M32 96 C26 103 23 111 23 120 L36 120 C35 110 36 101 40 95 Z" fill="#f2bd97"/><path d="M88 96 C94 103 97 111 97 120 L84 120 C85 110 84 101 80 95 Z" fill="#f2bd97"/>' +'<path d="M31 120 C32 107 37 98 45 93 C51 101 69 101 75 93 C83 98 88 107 89 120 Z" fill="url(#iDress)" stroke="#d4af37" stroke-width="1.6"/>' +
+      '<path d="M45 93 C51 101 69 101 75 93 C71 106 49 106 45 93 Z" fill="#ffe0c8"/>' +
+      '<path d="M45 93 C51 102 69 102 75 93" fill="none" stroke="#f3d97b" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M39 107 C45 102 53 101 58 105 M81 107 C75 102 67 101 62 105" fill="none" stroke="#ff8296" stroke-width="1.9" opacity=".55" stroke-linecap="round"/>' +
+      // チョーカー＋ルビー
+      '<path d="M49 94.5 C54 99.5 66 99.5 71 94.5" fill="none" stroke="#141419" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<path d="M60 97.5 L64 103 L60 109.5 L56 103 Z" fill="#d81f3c" stroke="#f3d97b" stroke-width="1.3" stroke-linejoin="round"/>' +
+      '<path d="M60 97.5 L64 103 L56 103 Z" fill="#ff9eb0"/>' +
+      // 耳・ルビーイヤリング
+      '<ellipse cx="34" cy="59" rx="4.6" ry="7" fill="#f8cfae"/><ellipse cx="86" cy="59" rx="4.6" ry="7" fill="#f8cfae"/>' +
+      '<circle cx="33" cy="67" r="2.2" fill="#f3d97b"/><path d="M33 69.5 L36 76 L33 82 L30 76 Z" fill="#d81f3c" stroke="#f3d97b" stroke-width=".9"/>' +
+      '<circle cx="87" cy="67" r="2.2" fill="#f3d97b"/><path d="M87 69.5 L90 76 L87 82 L84 76 Z" fill="#d81f3c" stroke="#f3d97b" stroke-width=".9"/>' +
+      // 顔
+      '<path d="M60 20 C75 20 84 33 83.5 52 C83 70 73 86 60 88.5 C47 86 37 70 36.5 52 C36 33 45 20 60 20 Z" fill="url(#iSkin)"/>' +
+      '<path d="M39 62 C41 74 48 84 57 87 C47 85 39 75 39 62 Z" fill="#eeb088" opacity=".38"/>' +
+      '<path d="M81 62 C79 74 72 84 63 87 C73 85 81 75 81 62 Z" fill="#eeb088" opacity=".38"/>' +
+      // 姫カットのサイド毛束（頬に沿う）
+      '<path d="M29 42 L41 42 L41 98 C37 102 31 102 29 98 Z" fill="url(#iHair)" stroke="#000" stroke-width="1.1"/>' +
+      '<path d="M79 42 L91 42 L91 98 C89 102 83 102 79 98 Z" fill="url(#iHair)" stroke="#000" stroke-width="1.1"/>' +
+      '<path d="M34 48 L34 92 M86 48 L86 92" stroke="#6b5f8a" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>' +
+      '<path d="M37.5 48 L37.5 94 M82.5 48 L82.5 94" stroke="#3a3348" stroke-width="1.6" stroke-linecap="round"/>' +
+      // 前髪（ぱっつん・毛束の切れ目＋艶の帯）
+      '<path d="M33 50 C31 26 44 14 60 14 C76 14 89 26 87 50 L80 46.5 L72 49 L64 46.5 L56 49 L48 46.5 L40 49 Z" fill="url(#iHair)" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M40 26 C50 19 70 19 80 26" fill="none" stroke="#9a8ab8" stroke-width="3.2" stroke-linecap="round" opacity=".8"/>' +
+      '<path d="M43 33 L43 44 M51 31 L51 45 M60 30 L60 44 M69 31 L69 45 M77 33 L77 44" stroke="#574b73" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>' +
+      // 羽根の髪飾り（金の羽根＋赤い羽根・羽軸と羽枝）
+      '<path d="M84 34 Q98 8 112 6 Q110 28 90 40 Z" fill="#d4af37" stroke="#8a6d1f" stroke-width="1.3"/>' +
+      '<path d="M86 38 Q106 22 115 25 Q108 43 90 44 Z" fill="#c8102e" stroke="#7a0a1a" stroke-width="1.3"/>' +
+      '<path d="M87 38 Q99 22 109 11 M89 41 Q102 32 112 28" fill="none" stroke="#7a5a10" stroke-width="1.7" stroke-linecap="round"/>' +
+      '<path d="M94 29 L90 24 M100 21 L96 16 M98 35 L94 31 M105 31 L101 27" stroke="#8a6d1f" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<circle cx="86" cy="41" r="5.4" fill="#f3d97b" stroke="#8a6d1f" stroke-width="1.6"/>' +
+      '<path d="M86 37.6 L89 41 L86 44.8 L83 41 Z" fill="#d81f3c"/>' +
       extra + brows + eyes +
-      '<path d="M60 68 q1.6 2.4 0 4" fill="none" stroke="#e0a184" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M60 64.5 Q61.6 68.5 59.6 70.2" fill="none" stroke="#dd9a72" stroke-width="1.5" stroke-linecap="round"/>' +
       mouth +
       '</svg>';
   }
@@ -835,16 +938,22 @@
     els.shopMsg.textContent = text;
     els.shopMsg.className = "shop-msg" + (isError ? " error" : "");
   }
+  var SHOP_RANKS = ["☆ STANDARD","★ RARE","★★ SUPER RARE","★★★ SPARKLE","★★★★ ROYAL","♛ LEGEND"];
   function renderShop(){
     els.shopChips.textContent = fmt(save.chips);
     els.shopGrid.innerHTML = "";
-    BACKS.forEach(function(back){
+    BACKS.forEach(function(back, idx){
       var owned = save.owned.indexOf(back.id) >= 0;
       var equipped = save.equipped === back.id;
 
       var item = document.createElement("div");
       item.className = "shop-item" + (equipped ? " equipped" : "");
       item.setAttribute("data-item", back.id);
+
+      var rank = document.createElement("div");
+      rank.className = "shop-rank";
+      rank.textContent = SHOP_RANKS[idx] || "";
+      item.appendChild(rank);
 
       item.appendChild(cardBackElement(back.id, ""));
 

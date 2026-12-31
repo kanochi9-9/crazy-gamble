@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CASINO WAR | カジノウォー</title>
+<meta name="description" content="カード1枚勝負、大きい方が勝ちで2倍。タイ時は戦争か半額返金か選べるカジノ風ゲーム。実際のお金は使いません。">
+<style>
+  :root{
+    --gold:#d4af37; --gold-light:#f3d97b; --gold-dark:#8a6d1f;
+    --red:#6d0a16; --red-bright:#c8102e; --black:#070708;
+    --panel:rgba(14,13,16,.94); --white:#fffdf5; --green:#2ecc71;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{
+    min-height:100svh;color:var(--white);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+    background:
+      radial-gradient(ellipse 95% 50% at 50% -8%, rgba(143,15,29,.5), transparent 62%),
+      radial-gradient(ellipse 75% 45% at 50% 112%, rgba(212,175,55,.14), transparent 60%),
+      linear-gradient(180deg,#141318 0%,#050506 100%);
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:8px 10px 10px;display:flex;flex-direction:column;min-height:100svh;}
+  .topbar{display:flex;align-items:center;gap:8px;}
+  .back-btn,.tool-btn{
+    display:inline-flex;align-items:center;gap:4px;text-decoration:none;cursor:pointer;
+    border:1px solid rgba(212,175,55,.7);border-radius:999px;font-family:inherit;
+    background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;
+    padding:7px 14px;font-size:13px;font-weight:700;letter-spacing:.08em;white-space:nowrap;
+  }
+  .back-btn:hover,.tool-btn:hover:not(:disabled){box-shadow:0 0 0 1px var(--gold),0 0 14px rgba(212,175,55,.35);}
+  .tool-btn:disabled{opacity:.38;cursor:not-allowed;}
+  .topbar .spacer{flex:1;}
+  .shop-open-btn{color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 60%,#a8821f);border-color:#ffe9a3;}
+  header{text-align:center;padding:2px 0 0;}
+  h1{
+    margin:0;font-family:Georgia,"Times New Roman","Hiragino Mincho ProN",serif;
+    font-size:clamp(25px,7vw,42px);letter-spacing:.12em;text-indent:.12em;font-weight:700;line-height:1.15;
+    background:linear-gradient(180deg,#fff6c9 0%,var(--gold-light) 35%,var(--gold) 55%,#9a7b24 80%,var(--gold-light) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.85));
+  }
+  .subtitle{margin:0;font-size:10px;letter-spacing:.5em;text-indent:.5em;color:#e8d9a0;}
+  .statusbar{display:flex;gap:7px;justify-content:center;margin:8px 0 4px;}
+  .stat{
+    background:var(--panel);border:1px solid rgba(212,175,55,.55);border-radius:12px;
+    padding:5px 8px;text-align:center;flex:1 1 0;min-width:0;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 3px 10px rgba(0,0,0,.5);
+  }
+  .stat .label{display:block;font-size:9px;letter-spacing:.2em;color:#cbb26a;white-space:nowrap;}
+  .stat .value{display:block;font-size:18px;font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .stat .value small{font-size:11px;color:#e8d9a0;font-weight:600;}
+  .stat.hl .value{color:#ffe97a;} .stat.good .value{color:#9df0bc;}
+  .message{
+    margin:4px 2px 7px;text-align:center;font-size:14.5px;font-weight:800;min-height:23px;line-height:1.45;
+    color:#f3ead2;text-shadow:0 1px 3px rgba(0,0,0,.8);
+  }
+  .message.win{color:var(--green);font-size:16.5px;}
+  .message.lose{color:#ff5b6e;font-size:16.5px;}
+  .message.half{color:var(--gold-light);font-size:16px;}
+  .board{
+    flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;
+    padding:12px 10px 10px;border-radius:24px;position:relative;min-height:0;
+    background:radial-gradient(ellipse 88% 72% at 50% 40%, #8f0f1d 0%, var(--red) 52%, #42050d 100%);
+    border:3px solid var(--gold);
+    box-shadow:inset 0 0 0 2px #3d2c05,inset 0 0 60px rgba(0,0,0,.55),0 14px 34px rgba(0,0,0,.65);
+  }
+  .board::before{content:"";position:absolute;inset:8px;border:1px solid rgba(243,217,123,.45);border-radius:17px;pointer-events:none;}
+  .stage{display:flex;align-items:center;gap:4px;position:relative;z-index:1;}
+  .girl-box{flex:0 0 auto;width:122px;text-align:center;}
+  .girl{width:116px;height:auto;display:block;margin:0 auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55));}
+  .girl .expr{display:none;}
+  .girl[data-mood="normal"] .mood-normal,
+  .girl[data-mood="happy"] .mood-happy,
+  .girl[data-mood="sad"] .mood-sad{display:block;}
+  .girl-name{font-size:10px;font-weight:800;letter-spacing:.22em;text-indent:.22em;color:#ffeec0;text-shadow:0 1px 3px rgba(0,0,0,.85);margin-top:1px;}
+  .speech{
+    display:inline-block;margin-top:4px;padding:3px 9px;border-radius:999px;max-width:122px;
+    background:rgba(0,0,0,.68);border:1px solid rgba(243,217,123,.75);
+    font-size:11px;font-weight:700;color:#fff6d8;line-height:1.35;
+  }
+  .play-area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;}
+  .cards-row{display:flex;align-items:flex-start;justify-content:center;gap:8px;}
+  .card-col{text-align:center;}
+  .card-label{font-size:10px;font-weight:800;letter-spacing:.24em;text-indent:.24em;color:#ffeec0;text-shadow:0 1px 3px rgba(0,0,0,.85);margin-bottom:5px;}
+  .card-info{margin-top:5px;font-size:11.5px;font-weight:800;color:#f3ead2;min-height:16px;text-shadow:0 1px 3px rgba(0,0,0,.85);font-variant-numeric:tabular-nums;}
+  .vs-mark{align-self:center;font-family:Georgia,serif;font-size:19px;font-weight:700;color:var(--gold-light);text-shadow:0 2px 5px rgba(0,0,0,.85);padding-bottom:24px;}
+  .playing-card{
+    position:relative;width:min(96px,25vw);aspect-ratio:5/7;border-radius:10px;margin:0 auto;overflow:hidden;
+    background:linear-gradient(160deg,#ffffff 0%,#f4f1e6 100%);
+    border:1px solid #b9b2a0;color:#16161a;box-shadow:0 6px 14px rgba(0,0,0,.6);
+    font-family:Georgia,"Times New Roman",serif;container-type:inline-size;
+  }
+  .playing-card.small{width:min(64px,17vw);border-radius:8px;}
+  .playing-card.big{width:min(108px,28vw);}
+  .playing-card .corner{position:absolute;font-weight:700;line-height:1.05;text-align:center;font-size:19cqw;z-index:2;}
+  .playing-card .corner small{display:block;font-size:16cqw;}
+  .playing-card .corner.tl{top:5%;left:8%;}
+  .playing-card .corner.br{bottom:5%;right:8%;transform:rotate(180deg);}
+  .playing-card .pip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:52cqw;line-height:1;}
+  .playing-card .face-letter{
+    position:absolute;inset:23% 17%;display:flex;align-items:center;justify-content:center;
+    font-size:44cqw;font-weight:700;border:2px solid currentColor;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(212,175,55,.28) 70%);
+  }
+  .suit-red{color:#c8102e;} .suit-black{color:#16161a;}
+  .playing-card.joker{background:linear-gradient(160deg,#2a1030,#12061c);color:#f3d97b;border-color:#d4af37;}
+  .playing-card.joker .pip{font-size:34cqw;flex-direction:column;gap:2cqw;}
+  .playing-card.joker .joker-word{font-size:15cqw;letter-spacing:.18em;font-weight:700;}
+  .playing-card.win-glow{box-shadow:0 0 0 3px var(--green),0 0 22px rgba(46,204,113,.85),0 6px 14px rgba(0,0,0,.6);}
+  .playing-card.lose-glow{box-shadow:0 0 0 3px #ff3b30,0 0 22px rgba(255,59,48,.85),0 6px 14px rgba(0,0,0,.6);}
+  @keyframes flipIn{from{transform:rotateY(88deg) scale(.94);opacity:.35;}to{transform:rotateY(0) scale(1);opacity:1;}}
+  @keyframes popIn{from{transform:translateY(-14px) scale(.94);opacity:.4;}to{transform:none;opacity:1;}}
+  .flip-in{animation:flipIn .45s ease-out both;}
+  .pop-in{animation:popIn .35s ease-out both;}
+  /* ---- card backs (SHOP designs): gloss / foil / jewel / sparkle / rank ---- */
+  .playing-card.is-back{border:2px solid #f0e6cf;}
+  .playing-card.is-back .back-frame{
+    position:absolute;inset:5.5%;border:1.6cqw solid rgba(243,217,123,.85);border-radius:6cqw;
+    box-shadow:inset 0 0 0 1cqw rgba(0,0,0,.35),inset 0 0 9cqw rgba(0,0,0,.35);pointer-events:none;
+  }
+  .playing-card.is-back .back-emblem{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:40cqw;color:rgba(243,217,123,.96);text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 9cqw rgba(243,217,123,.55);
+  }
+  .playing-card.is-back .back-gloss{
+    position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.42) 38%,rgba(255,255,255,.08) 52%,transparent 68%);
+  }
+  .playing-card.is-back .back-spark{position:absolute;color:#fff;text-shadow:0 0 6px #fff,0 0 12px rgba(255,233,122,.95);pointer-events:none;line-height:1;}
+  .playing-card.is-back .back-rank{
+    position:absolute;left:50%;bottom:8.5%;transform:translateX(-50%);white-space:nowrap;
+    font-family:Georgia,serif;font-size:10.5cqw;font-weight:700;letter-spacing:.14em;
+    color:#ffeec0;text-shadow:0 1px 3px rgba(0,0,0,.85);
+    background:rgba(0,0,0,.42);border:1px solid rgba(243,217,123,.75);border-radius:999px;padding:1.6cqw 5cqw;
+  }
+  .back-classic{
+    background:
+      repeating-linear-gradient(45deg,rgba(212,175,55,.30) 0 2px,transparent 2px 9px),
+      repeating-linear-gradient(-45deg,rgba(212,175,55,.30) 0 2px,transparent 2px 9px),
+      linear-gradient(160deg,#a30d24,#5d0813);
+    box-shadow:inset 0 0 0 3px #7a0a1a,0 6px 14px rgba(0,0,0,.6);
+  }
+  .back-black{
+    background:
+      radial-gradient(circle at 50% 42%,rgba(190,190,215,.30),transparent 46%),
+      repeating-linear-gradient(45deg,rgba(255,255,255,.15) 0 2px,transparent 2px 9px),
+      repeating-linear-gradient(-45deg,rgba(255,255,255,.15) 0 2px,transparent 2px 9px),
+      linear-gradient(160deg,#3a3a46,#050506);
+    border-color:#b9b9c9;box-shadow:inset 0 0 0 3px #000,0 6px 14px rgba(0,0,0,.7),0 0 12px rgba(190,190,220,.35);
+  }
+  .playing-card.is-back.back-black .back-emblem{color:#e6e6f2;}
+  .playing-card.is-back.back-black .back-frame{border-color:rgba(220,220,238,.85);}
+  .back-silver{
+    background:
+      radial-gradient(circle at 28% 20%,rgba(255,255,255,.95),transparent 42%),
+      repeating-linear-gradient(45deg,rgba(90,100,120,.32) 0 2px,transparent 2px 9px),
+      repeating-linear-gradient(-45deg,rgba(90,100,120,.32) 0 2px,transparent 2px 9px),
+      linear-gradient(155deg,#fdfdff 0%,#c3c9d6 38%,#8f99ad 62%,#eef1f8 100%);
+    border-color:#ffffff;box-shadow:inset 0 0 0 3px #aab3c4,0 6px 14px rgba(0,0,0,.6),0 0 14px rgba(220,228,245,.55);
+  }
+  .playing-card.is-back.back-silver .back-emblem{color:#4c566b;text-shadow:0 1px 2px rgba(255,255,255,.9),0 0 9cqw rgba(255,255,255,.8);}
+  .playing-card.is-back.back-silver .back-frame{border-color:rgba(90,100,120,.8);}
+  .playing-card.is-back.back-silver .back-rank{color:#39435a;background:rgba(255,255,255,.55);border-color:rgba(90,100,120,.7);text-shadow:none;}
+  .back-pink{
+    background:
+      radial-gradient(circle at 22% 26%,rgba(255,255,255,.98) 0 2.4px,transparent 3.6px),
+      radial-gradient(circle at 74% 18%,rgba(255,255,255,.95) 0 2px,transparent 3.2px),
+      radial-gradient(circle at 58% 52%,rgba(255,255,255,.98) 0 2.6px,transparent 4px),
+      radial-gradient(circle at 30% 74%,rgba(255,255,255,.95) 0 2.2px,transparent 3.4px),
+      radial-gradient(circle at 84% 82%,rgba(255,255,255,.98) 0 2.4px,transparent 3.6px),
+      radial-gradient(circle at 46% 12%,rgba(255,240,170,.95) 0 1.8px,transparent 3px),
+      repeating-linear-gradient(45deg,rgba(255,255,255,.38) 0 2px,transparent 2px 9px),
+      linear-gradient(155deg,#ffc2de,#ff5da2 58%,#e7549b);
+    border-color:#fff0f6;box-shadow:inset 0 0 0 3px #ff8fbf,0 6px 16px rgba(150,20,90,.55),0 0 16px rgba(255,93,162,.6);
+  }
+  .playing-card.is-back.back-pink .back-emblem{color:#fff5fa;}
+  .back-blackgold{
+    background:
+      radial-gradient(circle at 50% 40%,rgba(212,175,55,.34),transparent 50%),
+      repeating-linear-gradient(45deg,rgba(212,175,55,.42) 0 2px,transparent 2px 9px),
+      repeating-linear-gradient(-45deg,rgba(212,175,55,.42) 0 2px,transparent 2px 9px),
+      linear-gradient(155deg,#22222a,#000);
+    border-color:var(--gold);box-shadow:inset 0 0 0 3px #000,0 6px 16px rgba(0,0,0,.8),0 0 16px rgba(212,175,55,.55);
+  }
+  .back-ruby{
+    background:
+      radial-gradient(circle at 32% 24%,rgba(255,255,255,.75),transparent 34%),
+      conic-gradient(from 45deg at 50% 50%,#ff5d73 0deg,#8f0f28 60deg,#e0113c 120deg,#5d0813 180deg,#ff8296 240deg,#a30d24 300deg,#ff5d73 360deg);
+    border-color:#ffb3c0;box-shadow:inset 0 0 0 3px rgba(93,8,19,.85),inset 0 0 26px rgba(0,0,0,.45),0 6px 16px rgba(0,0,0,.7),0 0 18px rgba(224,17,60,.65);
+  }
+  .playing-card.is-back.back-ruby .back-emblem{color:#ffe9ec;}
+  .info-bar{
+    position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:rgba(0,0,0,.55);border:1px solid rgba(243,217,123,.5);border-radius:999px;
+    padding:5px 12px;font-size:11.5px;white-space:nowrap;font-weight:700;color:#f3ead2;font-variant-numeric:tabular-nums;
+  }
+  .info-bar .stars{color:#ffe97a;letter-spacing:.12em;text-shadow:0 0 8px rgba(255,233,122,.8);}
+  .rules-note{position:relative;z-index:1;text-align:center;font-size:11px;color:#f0d9a8;line-height:1.55;text-shadow:0 1px 3px rgba(0,0,0,.85);margin:0;}
+  .rules-note b{color:#fff;}
+  .controls{padding-top:10px;min-height:196px;display:flex;flex-direction:column;justify-content:flex-start;}
+  .bet-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;}
+  .bet-label{font-size:12px;letter-spacing:.25em;color:#cbb26a;font-weight:700;}
+  .bet-input-wrap{display:inline-flex;align-items:center;gap:5px;background:var(--panel);
+    border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:4px 8px 4px 16px;}
+  #betInput{
+    width:80px;background:transparent;border:none;outline:none;color:#ffe97a;
+    font-size:19px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;font-family:inherit;
+  }
+  .bet-input-wrap small{color:#e8d9a0;font-size:12px;padding-right:6px;}
+  .quick-row{display:flex;justify-content:center;gap:7px;margin-top:8px;flex-wrap:wrap;}
+  .quick-btn{
+    appearance:none;cursor:pointer;border:1px solid rgba(212,175,55,.7);border-radius:999px;
+    background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;
+    padding:8px 16px;font-size:13px;font-weight:800;min-height:38px;font-family:inherit;font-variant-numeric:tabular-nums;
+  }
+  .quick-btn:hover:not(:disabled){box-shadow:0 0 0 1px var(--gold);}
+  .quick-btn.selected{box-shadow:0 0 0 2px var(--gold-light),0 0 14px rgba(212,175,55,.7);}
+  .quick-btn:disabled{opacity:.35;cursor:not-allowed;}
+  .slider-row{display:flex;justify-content:center;padding:6px 6px 0;}
+  input[type=range]{width:min(520px,100%);accent-color:var(--gold);height:28px;cursor:pointer;}
+  input[type=range]:disabled{cursor:not-allowed;opacity:.4;}
+  .action-row{display:flex;justify-content:center;gap:10px;padding-top:8px;flex-wrap:wrap;}
+  .big-btn{
+    appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;
+    min-width:min(330px,88vw);min-height:56px;padding:13px 30px;
+    font-size:18px;font-weight:900;letter-spacing:.14em;text-indent:.14em;
+    color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 55%,#a8821f);
+    border:2px solid #ffe9a3;box-shadow:0 8px 22px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.7);
+    transition:transform .08s,box-shadow .15s,opacity .15s;
+  }
+  .big-btn:hover:not(:disabled){box-shadow:0 8px 26px rgba(0,0,0,.6),0 0 20px rgba(212,175,55,.55);}
+  .big-btn:active:not(:disabled){transform:translateY(2px);}
+  .big-btn:disabled{opacity:.38;cursor:not-allowed;}
+  .refill-btn{background:linear-gradient(180deg,#e0344e,#8f0f1d 60%,#5d0813);color:#fff;border-color:#ff9aa8;}
+  .choice-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .choice-btn{
+    appearance:none;cursor:pointer;border-radius:18px;font-family:inherit;color:#fff;
+    padding:11px 6px 10px;text-align:center;min-height:84px;
+    transition:transform .08s,box-shadow .15s,opacity .15s;
+  }
+  .choice-btn:active:not(:disabled){transform:translateY(2px) scale(.985);}
+  .choice-btn:disabled{opacity:.34;cursor:not-allowed;}
+  .choice-btn .c-main{display:block;font-size:21px;font-weight:900;letter-spacing:.12em;text-indent:.12em;line-height:1.25;}
+  .choice-btn .c-sub{display:block;font-size:11.5px;font-weight:700;margin-top:3px;opacity:.95;font-variant-numeric:tabular-nums;line-height:1.5;}
+  .choice-red{background:linear-gradient(180deg,#e0344e,#8f0f1d 62%,#5d0813);border:2px solid #ff9aa8;box-shadow:0 8px 20px rgba(200,16,46,.4),inset 0 1px 0 rgba(255,255,255,.5);}
+  .choice-black{background:linear-gradient(180deg,#3c3c47,#0c0c10 68%);border:2px solid var(--gold);color:#f3e5b8;box-shadow:0 8px 20px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.25);}
+  .cashout-btn{
+    appearance:none;cursor:pointer;width:100%;margin-top:10px;border-radius:999px;font-family:inherit;
+    min-height:56px;padding:10px 16px;font-size:17px;font-weight:900;letter-spacing:.08em;
+    color:#0d2b18;background:linear-gradient(180deg,#a7f3c5,#2ecc71 58%,#1d9e57);
+    border:2px solid #c9f7da;box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 18px rgba(46,204,113,.35);
+    transition:transform .08s,opacity .15s;font-variant-numeric:tabular-nums;
+  }
+  .cashout-btn:active:not(:disabled){transform:translateY(2px);}
+  .cashout-btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none;}
+  .cashout-btn small{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;margin-top:1px;}
+  .hidden{display:none !important;}
+  footer{margin-top:6px;text-align:center;font-size:10.5px;color:#8d7f5e;line-height:1.7;}
+  .reset-link{appearance:none;background:none;border:none;cursor:pointer;font-family:inherit;color:#a98f4e;font-size:10.5px;text-decoration:underline;padding:2px 4px;}
+  .reset-link:disabled{opacity:.4;cursor:not-allowed;}
+  /* SHOP */
+  .shop-overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.78);padding:14px;}
+  .shop-overlay[hidden]{display:none;}
+  .shop-modal{
+    width:min(640px,100%);max-height:92svh;overflow-y:auto;border-radius:22px;
+    background:linear-gradient(180deg,#1a1920,#0a0a0d);border:2px solid var(--gold);
+    box-shadow:0 0 0 2px #3d2c05,0 22px 50px rgba(0,0,0,.8),0 0 34px rgba(212,175,55,.3);
+    padding:18px 16px 16px;
+  }
+  .shop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .shop-title{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:24px;letter-spacing:.22em;color:var(--gold-light);}
+  .shop-close{appearance:none;cursor:pointer;border:1px solid rgba(212,175,55,.7);border-radius:999px;background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;width:38px;height:38px;font-size:17px;font-weight:800;font-family:inherit;}
+  .shop-chips{margin:8px 0 4px;font-size:14px;color:#e8d9a0;}
+  .shop-chips b{color:#fff;font-size:17px;font-variant-numeric:tabular-nums;}
+  .shop-note{margin:0 0 12px;font-size:12px;color:#b9a888;line-height:1.6;}
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;}
+  .shop-item{
+    border:1px solid rgba(212,175,55,.5);border-radius:16px;padding:14px 10px 12px;text-align:center;
+    background:radial-gradient(ellipse 90% 60% at 50% 0%,rgba(143,15,29,.5),transparent 70%),rgba(14,13,16,.94);
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .shop-item.equipped{border-color:var(--gold-light);box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(212,175,55,.5);}
+  .shop-item .playing-card{width:96px;border-radius:11px;}
+  .shop-name{font-weight:800;font-size:14px;letter-spacing:.04em;line-height:1.4;}
+  .shop-price{font-size:13px;color:#e8d9a0;font-variant-numeric:tabular-nums;}
+  .shop-state{font-size:11px;font-weight:800;letter-spacing:.18em;min-height:15px;}
+  .shop-state.equipped{color:var(--green);} .shop-state.owned{color:#cbb26a;} .shop-state.poor{color:#ff8296;}
+  .shop-btn{
+    appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;margin-top:auto;
+    min-height:42px;padding:9px 18px;font-size:13.5px;font-weight:800;letter-spacing:.06em;
+    color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 55%,#a8821f);
+    border:2px solid #ffe9a3;box-shadow:0 5px 14px rgba(0,0,0,.55);
+  }
+  .shop-btn.equip{background:linear-gradient(180deg,#3a3a42,#141419);color:#f3e5b8;border-color:rgba(212,175,55,.8);}
+  .shop-btn:disabled{opacity:.38;cursor:not-allowed;}
+  .shop-msg{margin:12px 0 0;text-align:center;font-size:13px;font-weight:700;min-height:18px;color:#f3ead2;}
+  .shop-msg.error{color:#ff8296;}
+  @media (max-height:900px){
+    .shop-modal{padding:14px 14px 12px;} .shop-note{margin-bottom:9px;}
+    .shop-grid{gap:8px;} .shop-item{padding:10px 8px 9px;gap:4px;}
+    .shop-item .playing-card{width:82px;}
+    .shop-name{font-size:13px;} .shop-btn{min-height:38px;padding:7px 14px;}
+  }
+  @media (max-height:760px){
+    .wrap{padding-top:5px;padding-bottom:6px;} h1{font-size:24px;} .subtitle{display:none;}
+    .statusbar{margin:5px 0 2px;} .stat .value{font-size:16px;}
+    .message{font-size:13.5px;min-height:20px;margin-bottom:5px;}
+    .board{padding:9px 8px 8px;gap:4px;}
+    .girl-box{width:92px;} .girl{width:86px;}
+    .playing-card{width:min(76px,21vw);} .playing-card.small{width:min(52px,14vw);} .playing-card.big{width:min(86px,23vw);}
+    .controls{padding-top:7px;min-height:178px;}
+    .choice-btn{min-height:74px;padding:8px 6px;} .choice-btn .c-main{font-size:19px;}
+    .cashout-btn{min-height:50px;margin-top:8px;} .big-btn{min-height:50px;}
+    input[type=range]{height:24px;} footer{font-size:10px;}
+  }
+  @media (max-width:380px){
+    .girl-box{width:96px;} .girl{width:90px;} .speech{max-width:96px;font-size:10.5px;}
+    .stat .value{font-size:15.5px;} .quick-btn{padding:8px 12px;}
+    .info-bar{font-size:11px;padding:5px 10px;}
+  }
+
+  .war-note{text-align:center;font-size:12px;color:#cbb26a;margin:9px 0 0;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back-btn" href="../">← トップ</a>
+    <span class="spacer"></span>
+    <button type="button" class="tool-btn" id="soundBtn" aria-pressed="true">♪ 音 ON</button>
+    <button type="button" class="tool-btn shop-open-btn" id="shopBtn">♛ SHOP</button>
+  </div>
+  <header>
+    <h1>CASINO WAR</h1>
+    <p class="subtitle">カジノウォー</p>
+  </header>
+  <div class="statusbar">
+    <div class="stat"><span class="label">所持チップ</span><span class="value" id="chipsValue">1,000<small> 枚</small></span></div>
+    <div class="stat hl"><span class="label" id="stat2Label">ベット</span><span class="value" id="stat2Value">—</span></div>
+    <div class="stat good"><span class="label" id="stat3Label">払い戻し</span><span class="value" id="stat3Value">—</span></div>
+  </div>
+  <p class="message" id="message" role="status" aria-live="polite"></p>
+  <main class="board" aria-label="カジノウォーのテーブル">
+    <div class="stage">
+      <div class="girl-box">
+        <svg class="girl" id="girl" data-mood="normal" viewBox="0 0 170 200" role="img" aria-label="ディーラーのセリーナ">
+          <defs>
+            <linearGradient id="warHair" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f4f6fb"/><stop offset=".55" stop-color="#c9d2e4"/><stop offset="1" stop-color="#7e8aa8"/>
+            </linearGradient>
+            <linearGradient id="warDress" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a30d24"/><stop offset="1" stop-color="#42050d"/>
+            </linearGradient>
+          </defs>
+          <path d="M85 6 C44 6 31 40 35 88 L40 172 C41 184 54 186 58 174 L60 100 L110 100 L112 174 C116 186 129 184 130 172 L135 88 C139 40 126 6 85 6 Z" fill="url(#warHair)"/>
+          <!-- ドレス（上品なネックライン＋金トリム） -->
+          <path d="M36 200 C38 168 54 150 85 150 C116 150 132 168 134 200 Z" fill="url(#warDress)" stroke="#d4af37" stroke-width="2"/>
+          <path d="M62 152 Q85 172 108 152 Q100 146 85 146 Q70 146 62 152 Z" fill="#ffe3d0"/>
+          <path d="M62 152 Q85 172 108 152" fill="none" stroke="#f3d97b" stroke-width="2.6"/>
+          <path d="M48 200 C52 178 62 164 74 158 M122 200 C118 178 108 164 96 158" fill="none" stroke="rgba(243,217,123,.5)" stroke-width="2"/>
+          <g fill="#ffe97a" opacity=".85"><circle cx="58" cy="182" r="1.8"/><circle cx="72" cy="192" r="1.5"/><circle cx="98" cy="192" r="1.5"/><circle cx="112" cy="182" r="1.8"/><circle cx="85" cy="186" r="1.6"/></g>
+          <!-- ネックレス -->
+          <path d="M70 148 Q85 162 100 148" fill="none" stroke="#f3d97b" stroke-width="2"/>
+          <path d="M85 158 L90 166 L85 174 L80 166 Z" fill="#7cc4f5" stroke="#fff3c4" stroke-width="1.2"/>
+          <!-- 首・顔 -->
+          <rect x="77" y="122" width="16" height="26" rx="6" fill="#f7c9a8"/>
+          <path d="M85 32 C63 32 51 51 52 76 C53 101 67 122 85 122 C103 122 117 101 118 76 C119 51 107 32 85 32 Z" fill="#ffe3d0"/>
+          <ellipse cx="53" cy="82" rx="5" ry="8" fill="#ffe3d0"/><ellipse cx="117" cy="82" rx="5" ry="8" fill="#ffe3d0"/>
+          <!-- ピアス -->
+          <circle cx="52" cy="94" r="3" fill="#f3d97b"/><path d="M52 97 l3.4 6 -3.4 5 -3.4 -5 Z" fill="#7cc4f5"/>
+          <circle cx="118" cy="94" r="3" fill="#f3d97b"/><path d="M118 97 l3.4 6 -3.4 5 -3.4 -5 Z" fill="#7cc4f5"/>
+          <path d="M50 52 C44 88 46 128 54 158 C59 140 58 92 59 60 Z" fill="url(#warHair)"/><path d="M120 52 C126 88 124 128 116 158 C111 140 112 92 111 60 Z" fill="url(#warHair)"/>
+          <path d="M44 70 C42 105 44 140 50 166 M126 70 C128 105 126 140 120 166" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M50 66 C48 100 50 132 55 154 M120 66 C122 100 120 132 115 154" fill="none" stroke="rgba(0,0,0,.20)" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M50 64 C46 30 63 15 85 15 C107 15 124 30 120 64 C115 46 103 37 91 39 C77 41 61 49 50 64 Z" fill="url(#warHair)"/><path d="M56 44 C66 28 84 22 100 27" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-linecap="round"/><path d="M52 60 C62 46 78 40 94 41" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2.4" stroke-linecap="round"/><path d="M60 30 Q85 8 110 30" fill="none" stroke="#f3d97b" stroke-width="3.4" stroke-linecap="round"/><path d="M85 6 L90 18 L85 26 L80 18 Z" fill="#7cc4f5" stroke="#fff3c4" stroke-width="1.4"/><circle cx="68" cy="20" r="3.4" fill="#7cc4f5" stroke="#fff3c4"/><circle cx="102" cy="20" r="3.4" fill="#7cc4f5" stroke="#fff3c4"/><path d="M64 26 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 Z" fill="#ffe97a"/><path d="M106 26 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 Z" fill="#ffe97a"/>
+          <!-- アイメイク -->
+          <ellipse cx="69" cy="74" rx="10" ry="6" fill="#5a6fd6" opacity=".22"/>
+          <ellipse cx="101" cy="74" rx="10" ry="6" fill="#5a6fd6" opacity=".22"/>
+          <ellipse class="expr mood-normal" cx="62" cy="96" rx="7.5" ry="4.2" fill="#ffb7c5" opacity=".7"/>
+          <ellipse class="expr mood-normal" cx="108" cy="96" rx="7.5" ry="4.2" fill="#ffb7c5" opacity=".7"/>
+          <ellipse class="expr mood-happy" cx="62" cy="96" rx="8.6" ry="4.8" fill="#ff9eb5" opacity=".95"/>
+          <ellipse class="expr mood-happy" cx="108" cy="96" rx="8.6" ry="4.8" fill="#ff9eb5" opacity=".95"/>
+          <ellipse class="expr mood-sad" cx="62" cy="98" rx="6.4" ry="3.6" fill="#c9d4e8" opacity=".75"/>
+          <ellipse class="expr mood-sad" cx="108" cy="98" rx="6.4" ry="3.6" fill="#c9d4e8" opacity=".75"/>
+          <g class="expr mood-normal" stroke="#7e8aa8" stroke-width="2.6" stroke-linecap="round" fill="none">
+            <path d="M59 68 Q69 63 79 67"/><path d="M91 67 Q101 63 111 68"/>
+          </g>
+          <g class="expr mood-happy" stroke="#7e8aa8" stroke-width="2.6" stroke-linecap="round" fill="none">
+            <path d="M59 65 Q69 59 79 65"/><path d="M91 65 Q101 59 111 65"/>
+          </g>
+          <g class="expr mood-sad" stroke="#7e8aa8" stroke-width="2.6" stroke-linecap="round" fill="none">
+            <path d="M59 66 Q69 70 79 63"/><path d="M111 66 Q101 70 91 63"/>
+          </g>
+          <g class="expr mood-normal">
+            <path d="M58.5 81 Q69 70 79.5 81 Q69 88.5 58.5 81 Z" fill="#fff"/>
+            <path d="M90.5 81 Q101 70 111.5 81 Q101 88.5 90.5 81 Z" fill="#fff"/>
+            <ellipse cx="69" cy="80.4" rx="5" ry="6.4" fill="#5a6fd6"/>
+            <ellipse cx="101" cy="80.4" rx="5" ry="6.4" fill="#5a6fd6"/>
+            <ellipse cx="69" cy="81.4" rx="2.1" ry="3.2" fill="#14101c"/>
+            <ellipse cx="101" cy="81.4" rx="2.1" ry="3.2" fill="#14101c"/>
+            <circle cx="67.4" cy="77.6" r="1.7" fill="#fff"/><circle cx="99.4" cy="77.6" r="1.7" fill="#fff"/>
+            <circle cx="71" cy="83.4" r=".9" fill="#fff" opacity=".85"/><circle cx="103" cy="83.4" r=".9" fill="#fff" opacity=".85"/>
+            <path d="M57.5 81 Q69 68.5 80.5 81" fill="none" stroke="#241626" stroke-width="3.8" stroke-linecap="round"/>
+            <path d="M89.5 81 Q101 68.5 112.5 81" fill="none" stroke="#241626" stroke-width="3.8" stroke-linecap="round"/>
+            <path d="M57.5 81 l-4 -2.8 M112.5 81 l4 -2.8" stroke="#241626" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+          <g class="expr mood-happy" fill="none" stroke="#241626" stroke-width="3.6" stroke-linecap="round">
+            <path d="M60 83 Q69 73 78 83"/><path d="M92 83 Q101 73 110 83"/>
+            <path d="M60 83 l-3.4 -2 M110 83 l3.4 -2" stroke-width="2.6"/>
+          </g>
+          <g class="expr mood-sad">
+            <path d="M61 84 Q69 77 77 84 Q69 89 61 84 Z" fill="#fff"/>
+            <path d="M93 84 Q101 77 109 84 Q101 89 93 84 Z" fill="#fff"/>
+            <ellipse cx="69" cy="84.4" rx="3.8" ry="4.4" fill="#5a6fd6" opacity=".75"/>
+            <ellipse cx="101" cy="84.4" rx="3.8" ry="4.4" fill="#5a6fd6" opacity=".75"/>
+            <path d="M60 83 Q69 75 78 83" fill="none" stroke="#241626" stroke-width="3" stroke-linecap="round"/>
+            <path d="M92 83 Q101 75 110 83" fill="none" stroke="#241626" stroke-width="3" stroke-linecap="round"/>
+            <path d="M57 92 C54 99 54 105 57.6 107 C61 105 61 99 57 92 Z" fill="#7cc4f5"/>
+          </g>
+          <path d="M85 90 Q87.4 95 84.6 97.4" fill="none" stroke="#e0a37e" stroke-width="1.8" stroke-linecap="round"/>
+          <path class="expr mood-normal" d="M77 104 Q81 101.4 85 103.4 Q89 101.4 93 104 Q89.6 109.6 85 109.6 Q80.4 109.6 77 104 Z" fill="#c2334e"/>
+          <path class="expr mood-normal" d="M80.5 106.4 Q85 108.4 89.5 106.4" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.6" stroke-linecap="round"/>
+          <g class="expr mood-happy">
+            <path d="M75 102 Q85 118 95 102 Q85 107 75 102 Z" fill="#a63a4a"/>
+            <path d="M79.6 110 Q85 114.4 90.4 110 Q85 107.6 79.6 110 Z" fill="#ff8fa3"/>
+            <path d="M77.6 103.4 Q85 107 92.4 103.4 L91 106 Q85 109 79 106 Z" fill="#fff"/>
+          </g>
+          <path class="expr mood-sad" d="M78 108.6 Q85 102.6 92 108.6" fill="none" stroke="#9c4a58" stroke-width="2.8" stroke-linecap="round"/>
+          <g class="expr mood-happy" fill="#ffe97a">
+            <path d="M28 58 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4 Z"/>
+            <path d="M142 92 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z"/>
+            <path d="M138 32 l1.7 4.2 4.2 1.7 -4.2 1.7 -1.7 4.2 -1.7 -4.2 -4.2 -1.7 4.2 -1.7 Z"/>
+          </g>
+          
+        </svg>
+        <div class="girl-name">DEALER セリーナ</div>
+        <div><span class="speech" id="speech">大きいカードで勝ちよ</span></div>
+      </div>
+      <div class="play-area">
+        <div class="cards-row">
+          <div class="card-col">
+            <div class="card-label">あなた</div>
+            <div id="playerSlot"></div>
+            <div class="card-info" id="playerInfo"></div>
+          </div>
+          <div class="vs-mark" aria-hidden="true">VS</div>
+          <div class="card-col">
+            <div class="card-label">ディーラー</div>
+            <div id="dealerSlot"></div>
+            <div class="card-info" id="dealerInfo"></div>
+          </div>
+        </div>
+</div>
+    </div>
+    <div class="info-bar">
+      <span id="infoLeft"></span>
+      <span class="stars" id="infoRight" aria-hidden="true"></span>
+      <span id="recordText">戦績 0勝 0敗</span>
+    </div>
+    <p class="rules-note">お互いカード1枚、<b>大きい数字の勝ちで2倍</b>払い戻し（<b>Aが最強</b>）。<b>タイ</b>なら「<b>戦争</b>＝同額追加ベットして再勝負、勝ち・再タイで<b>元ベット返金＋追加分2倍</b>」か「<b>降りる＝半額返金</b>」を選択。追加ベットは所持不足なら残り全額。</p>
+  </main>
+  <section class="controls" aria-label="ベットと操作">
+
+    <div id="betSection">
+      <div class="bet-row">
+        <span class="bet-label">ベット額</span>
+        <span class="bet-input-wrap">
+          <input id="betInput" type="number" inputmode="numeric" min="1" step="1" value="50" aria-label="ベット額を直接入力">
+          <small>枚</small>
+        </span>
+      </div>
+      <div class="slider-row">
+        <input id="betSlider" type="range" min="1" max="1000" step="1" value="50" aria-label="ベット額スライダー">
+      </div>
+      <div class="quick-row" role="group" aria-label="ベット額クイック選択">
+        <button type="button" class="quick-btn" data-bet="10">10</button>
+        <button type="button" class="quick-btn" data-bet="50">50</button>
+        <button type="button" class="quick-btn" data-bet="100">100</button>
+        <button type="button" class="quick-btn" data-bet="500">500</button>
+        <button type="button" class="quick-btn" data-bet="max">MAX</button>
+      </div>
+      <div class="action-row">
+        <button type="button" class="big-btn" id="startBtn">カードを配る</button>
+        <button type="button" class="big-btn refill-btn hidden" id="refillBtn">1,000枚にリセット</button>
+      </div>
+    </div>
+
+    <div id="actionSection" class="hidden">
+      <div class="choice-row">
+        <button type="button" class="choice-btn choice-red" id="warBtn">
+          <span class="c-main">⚔ 戦争する</span>
+          <span class="c-sub" id="warSub"></span>
+        </button>
+        <button type="button" class="choice-btn choice-black" id="surrenderBtn">
+          <span class="c-main">降りる</span>
+          <span class="c-sub" id="surrenderSub"></span>
+        </button>
+      </div>
+      <p class="war-note">タイ発生！「戦争」は追加ベットして再勝負、「降りる」はベットの半額が戻ります。</p>
+</div>
+
+    <div id="settleSection" class="hidden">
+      <div class="action-row">
+        <button type="button" class="big-btn" id="nextBtn">次のゲーム</button>
+        <button type="button" class="big-btn refill-btn hidden" id="refillBtn2">1,000枚にリセット</button>
+      </div>
+    </div>
+
+  </section>
+  <footer>
+    ※ 実際のお金は使いません。チップはゲーム内だけのもので、保存データはこのブラウザ内に残ります。
+    <button type="button" class="reset-link" id="resetBtn">データをリセット</button>
+  </footer>
+</div>
+
+<div class="shop-overlay" id="shopModal" hidden role="dialog" aria-modal="true" aria-label="SHOP">
+  <div class="shop-modal">
+    <div class="shop-head">
+      <h2 class="shop-title">SHOP</h2>
+      <button type="button" class="shop-close" id="shopClose" aria-label="閉じる">×</button>
+    </div>
+    <p class="shop-chips">所持チップ <b id="shopChips">1,000</b> 枚</p>
+    <p class="shop-note">カード裏の豪華デザイン（黒500／銀2,000／キラキラピンク5,000／黒金10,000／ルビー100,000枚）を購入して装備できます。購入したデザインは次回も残ります。</p>
+    <div class="shop-grid" id="shopGrid"></div>
+    <p class="shop-msg" id="shopMsg" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var SAVE_KEY = "crazy-gamble-casino-war-save-v1";
+  var SPEECH_START = "大きいカードで勝ちよ";
+
+  var DESIGNS = [
+    { id:"classic",   name:"クラシック・レッド",     price:0,      emblem:"♠", rank:"CLASSIC" },
+    { id:"black",     name:"ノワール・ブラック（黒）", price:500,    emblem:"♣", rank:"★1 BLACK" },
+    { id:"silver",    name:"シルバー・ミスト（銀）",   price:2000,   emblem:"♦", rank:"★2 SILVER" },
+    { id:"pink",      name:"キラキラ・ピンク",         price:5000,   emblem:"♥", rank:"★3 PINK" },
+    { id:"blackgold", name:"ブラックゴールド（黒金）", price:10000,  emblem:"♛", rank:"★4 BLACK GOLD" },
+    { id:"ruby",      name:"ルビー・ジュエル",         price:100000, emblem:"◆", rank:"★5 RUBY" }
+  ];
+  var SUITS = [
+    { mark:"♠", red:false }, { mark:"♥", red:true },
+    { mark:"♦", red:true },  { mark:"♣", red:false }
+  ];
+  function designById(id){
+    for(var i=0;i<DESIGNS.length;i++) if(DESIGNS[i].id===id) return DESIGNS[i];
+    return DESIGNS[0];
+  }
+  function rankLabel(v){
+    if(v===14) return "A"; if(v===13) return "K";
+    if(v===12) return "Q"; if(v===11) return "J";
+    return String(v);
+  }
+  function fmt(n){ return Math.floor(n).toLocaleString("ja-JP"); }
+  function defaultSave(){
+    return { chips:1000, bet:50, owned:["classic"], equipped:"classic",
+             wins:0, losses:0, draws:0, best:0, soundOn:true };
+  }
+  function loadSave(){
+    var save = defaultSave();
+    try{
+      var raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return save;
+      var data = JSON.parse(raw);
+      if(typeof data.chips==="number" && isFinite(data.chips) && data.chips>=0) save.chips=Math.floor(data.chips);
+      if(typeof data.bet==="number" && data.bet>=1) save.bet=Math.floor(data.bet);
+      if(Array.isArray(data.owned)){
+        save.owned = data.owned.filter(function(id){ return DESIGNS.some(function(d){return d.id===id;}); });
+        if(save.owned.indexOf("classic")<0) save.owned.push("classic");
+      }
+      if(save.owned.indexOf(data.equipped)>=0) save.equipped=data.equipped;
+      ["wins","losses","draws","best"].forEach(function(k){
+        if(typeof data[k]==="number" && data[k]>=0) save[k]=Math.floor(data[k]);
+      });
+      if(typeof data.soundOn==="boolean") save.soundOn=data.soundOn;
+    }catch(e){}
+    return save;
+  }
+  var save = loadSave();
+  var state = {
+    phase:"betting", chips:save.chips, bet:save.bet,
+    owned:save.owned, equipped:save.equipped,
+    wins:save.wins, losses:save.losses, draws:save.draws, best:save.best,
+    soundOn:save.soundOn, mood:"normal", busy:false
+  };
+  function persist(){
+    try{
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        chips:state.chips, bet:state.bet, owned:state.owned, equipped:state.equipped,
+        wins:state.wins, losses:state.losses, draws:state.draws, best:state.best,
+        soundOn:state.soundOn
+      }));
+    }catch(e){}
+  }
+  function clampBet(v){
+    var max = Math.max(1, state.chips);
+    v = Math.floor(Number(v));
+    if(!isFinite(v) || v<1) v = 1;
+    if(v>max) v = max;
+    return v;
+  }
+  state.bet = clampBet(state.bet);
+
+  var els = {};
+  ["message","chipsValue","betInput","betSlider","startBtn","refillBtn","nextBtn","refillBtn2",
+   "betSection","actionSection","settleSection","soundBtn","shopBtn","shopModal","shopClose",
+   "shopChips","shopGrid","shopMsg","girl","speech","resetBtn","recordText","infoLeft","infoRight",
+   "stat2Label","stat2Value","stat3Label","stat3Value"].forEach(function(id){
+    els[id] = document.getElementById(id);
+  });
+  var quickBtns = Array.prototype.slice.call(document.querySelectorAll(".quick-btn"));
+
+  /* ---- sound ---- */
+  var audioCtx = null;
+  function tone(freq, dur, delay, type){
+    if(!state.soundOn) return;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      var t = audioCtx.currentTime + (delay||0);
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type||"sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(.12, t);
+      g.gain.exponentialRampToValueAtTime(.001, t+dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t+dur+.02);
+    }catch(e){}
+  }
+  function sfx(kind){
+    if(kind==="click") tone(660,.07,0,"triangle");
+    else if(kind==="deal"){ tone(420,.08,0,"triangle"); tone(560,.08,.07,"triangle"); }
+    else if(kind==="win"){ [523,659,784,1047].forEach(function(f,i){ tone(f,.22,i*.11,"triangle"); }); }
+    else if(kind==="bigwin"){ [523,659,784,1047,1319,1568].forEach(function(f,i){ tone(f,.3,i*.12,"triangle"); }); }
+    else if(kind==="lose"){ tone(330,.25,0,"sawtooth"); tone(220,.35,.16,"sawtooth"); }
+    else if(kind==="half"){ tone(587,.18,0,"triangle"); tone(587,.18,.18,"triangle"); }
+  }
+
+  /* ---- cards ---- */
+  function buildDeck(withJoker){
+    var deck=[];
+    for(var s=0;s<4;s++) for(var r=2;r<=14;r++) deck.push({rank:r,suit:s});
+    if(withJoker) deck.push({joker:true});
+    for(var i=deck.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1)), tmp=deck[i]; deck[i]=deck[j]; deck[j]=tmp;
+    }
+    return deck;
+  }
+  function cardHTML(card, cls, glow){
+    cls = cls||""; glow = glow||"";
+    if(!card) return backHTML(state.equipped, cls, glow);
+    if(card.joker){
+      return '<div class="playing-card joker '+cls+' '+glow+'"><div class="pip"><span>🃏</span><span class="joker-word">JOKER</span></div></div>';
+    }
+    var suit = SUITS[card.suit], label = rankLabel(card.rank);
+    var colorCls = suit.red ? "suit-red" : "suit-black";
+    var center = (card.rank>=11)
+      ? '<div class="face-letter">'+label+'</div>'
+      : '<div class="pip">'+suit.mark+'</div>';
+    return '<div class="playing-card '+colorCls+' '+cls+' '+glow+'">'
+      + '<div class="corner tl">'+label+'<small>'+suit.mark+'</small></div>'
+      + center
+      + '<div class="corner br">'+label+'<small>'+suit.mark+'</small></div></div>';
+  }
+  function backHTML(designId, cls, glow){
+    var d = designById(designId);
+    return '<div class="playing-card is-back back-'+d.id+' '+(cls||"")+' '+(glow||"")+'">'
+      + '<span class="back-frame"></span>'
+      + '<span class="back-emblem">'+d.emblem+'</span>'
+      + '<span class="back-spark" style="top:9%;left:13%;font-size:11cqw">✦</span>'
+      + '<span class="back-spark" style="top:16%;right:12%;font-size:8cqw">✦</span>'
+      + '<span class="back-spark" style="bottom:24%;left:16%;font-size:7.5cqw">✦</span>'
+      + '<span class="back-spark" style="bottom:30%;right:15%;font-size:10cqw">✦</span>'
+      + '<span class="back-rank">'+d.rank+'</span>'
+      + '<span class="back-gloss"></span></div>';
+  }
+
+  /* ---- common UI ---- */
+  function setMessage(text, kind){
+    els.message.textContent = text;
+    els.message.className = "message" + (kind ? " "+kind : "");
+  }
+  function setMood(mood, speech){
+    state.mood = mood;
+    els.girl.setAttribute("data-mood", mood);
+    if(speech) els.speech.textContent = speech;
+  }
+  function renderCommon(){
+    els.chipsValue.innerHTML = fmt(state.chips) + "<small> 枚</small>";
+    els.recordText.textContent = "戦績 " + state.wins + "勝 " + state.losses + "敗"
+      + (state.draws ? " " + state.draws + "分" : "");
+    var betting = state.phase==="betting";
+    els.betSection.classList.toggle("hidden", !betting);
+    els.actionSection.classList.toggle("hidden", state.phase!=="playing");
+    els.settleSection.classList.toggle("hidden", state.phase!=="settled");
+    var broke = state.chips<=0;
+    els.startBtn.classList.toggle("hidden", broke);
+    els.refillBtn.classList.toggle("hidden", !broke);
+    els.nextBtn.classList.toggle("hidden", broke);
+    els.refillBtn2.classList.toggle("hidden", !broke);
+    els.betInput.disabled = !betting || broke;
+    els.betSlider.disabled = !betting || broke;
+    els.betSlider.max = Math.max(1, state.chips);
+    if(document.activeElement!==els.betInput) els.betInput.value = state.bet;
+    els.betSlider.value = state.bet;
+    quickBtns.forEach(function(b){
+      b.disabled = !betting || broke;
+      var v = b.getAttribute("data-bet");
+      var val = v==="max" ? state.chips : Number(v);
+      b.classList.toggle("selected", betting && val===state.bet);
+    });
+    els.shopBtn.disabled = state.phase==="playing";
+    els.resetBtn.disabled = state.phase==="playing";
+    els.soundBtn.textContent = state.soundOn ? "♪ 音 ON" : "♪ 音 OFF";
+    els.soundBtn.setAttribute("aria-pressed", String(state.soundOn));
+  }
+  function setBet(v){
+    state.bet = clampBet(v);
+    els.betInput.value = state.bet;
+    els.betSlider.value = state.bet;
+    persist(); render();
+  }
+  els.betInput.addEventListener("input", function(){
+    var v = Number(els.betInput.value);
+    if(isFinite(v) && v>=1){ state.bet = clampBet(v); els.betSlider.value = state.bet; persist(); render(); }
+  });
+  els.betInput.addEventListener("change", function(){ setBet(els.betInput.value); });
+  els.betSlider.addEventListener("input", function(){ setBet(els.betSlider.value); });
+  quickBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      sfx("click");
+      var v = b.getAttribute("data-bet");
+      setBet(v==="max" ? state.chips : Number(v));
+    });
+  });
+  els.soundBtn.addEventListener("click", function(){
+    state.soundOn = !state.soundOn; persist(); render(); if(state.soundOn) sfx("click");
+  });
+  function refill(){
+    if(state.chips>0) return;
+    state.chips = 1000; state.bet = clampBet(state.bet);
+    state.phase = "betting"; setMood("normal", SPEECH_START);
+    setMessage("チップを1,000枚にリセットしました。ベットして再挑戦！");
+    persist(); sfx("win"); render();
+  }
+  els.refillBtn.addEventListener("click", refill);
+  els.refillBtn2.addEventListener("click", refill);
+  els.nextBtn.addEventListener("click", function(){ sfx("click"); toBetting(); });
+  els.resetBtn.addEventListener("click", function(){
+    if(state.phase==="playing") return;
+    if(!window.confirm("チップ・戦績・SHOPの購入データをリセットしますか？")) return;
+    try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+    var d = defaultSave();
+    state.chips=d.chips; state.bet=d.bet; state.owned=d.owned; state.equipped=d.equipped;
+    state.wins=0; state.losses=0; state.draws=0; state.best=0;
+    persist(); toBetting();
+    setMessage("データをリセットしました。チップ1,000枚からスタート！");
+  });
+
+  /* ---- SHOP ---- */
+  function setShopMsg(text, isError){
+    els.shopMsg.textContent = text||"";
+    els.shopMsg.className = "shop-msg" + (isError ? " error" : "");
+  }
+  function renderShop(){
+    els.shopChips.textContent = fmt(state.chips);
+    els.shopGrid.innerHTML = DESIGNS.map(function(d){
+      var owned = state.owned.indexOf(d.id)>=0;
+      var equipped = state.equipped===d.id;
+      var afford = state.chips>=d.price;
+      var stateHtml, btnHtml;
+      if(equipped){ stateHtml='<span class="shop-state equipped">装備中</span>';
+        btnHtml='<button type="button" class="shop-btn equip" data-shop="'+d.id+'" disabled>装備中</button>'; }
+      else if(owned){ stateHtml='<span class="shop-state owned">購入済み</span>';
+        btnHtml='<button type="button" class="shop-btn equip" data-shop="'+d.id+'">装備する</button>'; }
+      else if(afford){ stateHtml='<span class="shop-state owned">購入できます</span>';
+        btnHtml='<button type="button" class="shop-btn" data-shop="'+d.id+'">購入して装備</button>'; }
+      else { stateHtml='<span class="shop-state poor">チップ不足</span>';
+        btnHtml='<button type="button" class="shop-btn" data-shop="'+d.id+'" disabled>購入して装備</button>'; }
+      return '<div class="shop-item'+(equipped?" equipped":"")+'">'
+        + backHTML(d.id,"","")
+        + '<div class="shop-name">'+d.name+'</div>'
+        + '<div class="shop-price">'+(d.price===0?"無料（初期）":fmt(d.price)+" 枚")+'</div>'
+        + stateHtml + btnHtml + '</div>';
+    }).join("");
+    Array.prototype.forEach.call(els.shopGrid.querySelectorAll("[data-shop]"), function(b){
+      b.addEventListener("click", function(){ buyOrEquip(b.getAttribute("data-shop")); });
+    });
+  }
+  function buyOrEquip(id){
+    var d = designById(id);
+    if(state.owned.indexOf(id)>=0){
+      state.equipped = id;
+      setShopMsg("「"+d.name+"」を装備しました。");
+      sfx("click");
+    }else if(state.chips>=d.price){
+      state.chips -= d.price;
+      state.owned.push(id);
+      state.equipped = id;
+      state.bet = clampBet(state.bet);
+      setShopMsg("「"+d.name+"」を購入して装備しました！");
+      sfx("bigwin");
+    }else{
+      setShopMsg("チップが足りません（"+fmt(d.price)+"枚必要）。", true);
+      sfx("lose");
+      return;
+    }
+    persist(); renderShop(); render();
+  }
+  els.shopBtn.addEventListener("click", function(){
+    if(state.phase==="playing") return;
+    setShopMsg(""); renderShop();
+    els.shopModal.hidden = false; sfx("click");
+  });
+  els.shopClose.addEventListener("click", function(){ els.shopModal.hidden = true; sfx("click"); });
+  els.shopModal.addEventListener("click", function(e){
+    if(e.target===els.shopModal) els.shopModal.hidden = true;
+  });
+
+
+  /* ===== pure logic ===== */
+  // rank 2..14（A=14が最強）。戻り値: 1=あなたの勝ち / -1=負け / 0=タイ
+  function judgeWar(playerRank, dealerRank){
+    if(playerRank>dealerRank) return 1;
+    if(playerRank<dealerRank) return -1;
+    return 0;
+  }
+  function normalPayout(bet, result){ return result>0 ? bet*2 : 0; }
+  function surrenderPayout(bet){ return Math.floor(bet/2); }
+  // 戦争: 勝ち or 再タイで「元ベット返金 + 追加ベットの2倍」、負けは0
+  function warPayout(bet, warBet, result){
+    return result>=0 ? bet + warBet*2 : 0;
+  }
+
+  var g = { deck:[], bet:0, warBet:0, player:null, dealer:null,
+            playerGlow:"", dealerGlow:"", round:0 };
+  var gel = {};
+  ["playerSlot","dealerSlot","playerInfo","dealerInfo","warBtn","surrenderBtn","warSub","surrenderSub"]
+    .forEach(function(id){ gel[id]=document.getElementById(id); });
+
+  function infoText(card){ return card ? rankLabel(card.rank)+"（"+card.rank+"）" : ""; }
+  function render(){
+    renderCommon();
+    els.stat2Label.textContent = "ベット";
+    els.stat2Value.innerHTML = fmt(state.phase==="betting" ? state.bet : g.bet + g.warBet) + "<small> 枚</small>";
+    els.stat3Label.textContent = "勝てば払い戻し";
+    var winPay = state.phase==="betting" ? state.bet*2
+      : (g.warBet>0 || state.phase==="playing" ? warPayout(g.bet, Math.min(g.bet, state.chips), 1) : g.bet*2);
+    els.stat3Value.innerHTML = fmt(winPay) + "<small> 枚</small>";
+    gel.playerSlot.innerHTML = cardHTML(g.player, "", g.playerGlow);
+    gel.dealerSlot.innerHTML = cardHTML(g.dealer, "", g.dealerGlow);
+    gel.playerInfo.textContent = infoText(g.player);
+    gel.dealerInfo.textContent = infoText(g.dealer);
+    var add = Math.min(g.bet, state.chips);
+    gel.warSub.innerHTML = "追加ベット " + fmt(add) + "枚<br>勝ち・再タイで合計 " + fmt(warPayout(g.bet, add, 1)) + "枚";
+    gel.surrenderSub.innerHTML = "半額返金<br>" + fmt(surrenderPayout(g.bet)) + "枚が戻る";
+    gel.warBtn.disabled = state.busy;
+    gel.surrenderBtn.disabled = state.busy;
+    els.infoLeft.textContent = g.round>0 ? "第"+g.round+"回戦" : "カード1枚勝負";
+    els.infoRight.textContent = state.phase==="playing" ? "⚔ TIE!" : "♠ ♥ ♦ ♣";
+  }
+  function toBetting(){
+    state.phase="betting"; state.busy=false;
+    g.player=null; g.dealer=null; g.bet=0; g.warBet=0; g.playerGlow=""; g.dealerGlow="";
+    state.bet = clampBet(state.bet);
+    setMood("normal", SPEECH_START);
+    bettingMessage(); render();
+  }
+  function bettingMessage(){
+    if(state.chips<=0) setMessage("チップが0枚です。1,000枚にリセットして再挑戦！");
+    else setMessage("ベット額を決めて「カードを配る」を押してください。");
+  }
+  function startGame(){
+    if(state.phase!=="betting" || state.chips<=0 || state.busy) return;
+    g.bet = clampBet(state.bet); g.warBet = 0; g.round++;
+    state.chips -= g.bet;
+    state.phase="playing"; state.busy=true;
+    g.deck = buildDeck(false);
+    g.player=null; g.dealer=null; g.playerGlow=""; g.dealerGlow="";
+    setMood("normal", "勝負よ…！");
+    setMessage("カードを配っています…");
+    persist(); render(); sfx("deal");
+    var p = g.deck.pop(), d = g.deck.pop();
+    setTimeout(function(){ g.player=p; render(); sfx("deal"); }, 380);
+    setTimeout(function(){ g.dealer=d; render(); sfx("deal"); }, 820);
+    setTimeout(function(){ settleFirst(p, d); }, 1250);
+  }
+  function settleFirst(p, d){
+    var r = judgeWar(p.rank, d.rank);
+    var head = "あなた "+rankLabel(p.rank)+" 対 ディーラー "+rankLabel(d.rank)+" ― ";
+    if(r>0){
+      var pay = normalPayout(g.bet, r);
+      state.chips += pay; state.wins++;
+      g.playerGlow="win-glow"; g.dealerGlow="lose-glow";
+      state.phase="settled"; state.busy=false;
+      setMood("happy", "お見事です！");
+      setMessage(head+"あなたの勝ち！ "+fmt(pay)+"枚払い戻し（2倍）", "win");
+      sfx("win");
+    }else if(r<0){
+      state.losses++;
+      g.playerGlow="lose-glow"; g.dealerGlow="win-glow";
+      state.phase="settled"; state.busy=false;
+      setMood("sad", "残念でした…");
+      setMessage(head+"ディーラーの勝ち… −"+fmt(g.bet)+"枚", "lose");
+      sfx("lose");
+    }else{
+      state.busy=false;
+      setMood("normal", "タイです！どうします？");
+      setMessage(head+"タイ！ 戦争するか、降りて半額返金か選んでください。", "half");
+      sfx("half");
+    }
+    state.bet = clampBet(state.bet);
+    persist(); render();
+  }
+  function surrender(){
+    if(state.phase!=="playing" || state.busy) return;
+    var pay = surrenderPayout(g.bet);
+    state.chips += pay; state.draws++;
+    state.phase="settled";
+    setMood("normal", "賢い判断です");
+    setMessage("降りました。半額返金で "+fmt(pay)+"枚戻ります。", "half");
+    sfx("half");
+    state.bet = clampBet(state.bet);
+    persist(); render();
+  }
+  function goWar(){
+    if(state.phase!=="playing" || state.busy) return;
+    g.warBet = Math.min(g.bet, state.chips);
+    state.chips -= g.warBet;
+    state.busy = true;
+    g.player=null; g.dealer=null; g.playerGlow=""; g.dealerGlow="";
+    setMood("normal", "戦争よ…！");
+    setMessage("戦争開始！ 追加ベット "+fmt(g.warBet)+"枚で再勝負…");
+    persist(); render(); sfx("deal");
+    var p = g.deck.pop(), d = g.deck.pop();
+    setTimeout(function(){ g.player=p; render(); sfx("deal"); }, 420);
+    setTimeout(function(){ g.dealer=d; render(); sfx("deal"); }, 880);
+    setTimeout(function(){ settleWar(p, d); }, 1330);
+  }
+  function settleWar(p, d){
+    var r = judgeWar(p.rank, d.rank);
+    var pay = warPayout(g.bet, g.warBet, r);
+    var head = "戦争：あなた "+rankLabel(p.rank)+" 対 ディーラー "+rankLabel(d.rank)+" ― ";
+    state.chips += pay;
+    state.phase="settled"; state.busy=false;
+    if(r>=0){
+      state.wins++;
+      g.playerGlow="win-glow"; g.dealerGlow="lose-glow";
+      setMood("happy", "戦争に勝ちました！");
+      setMessage(head+(r===0?"再びタイ！ あなたの勝ち扱い！":"あなたの勝ち！")
+        +" 合計 "+fmt(pay)+"枚払い戻し（元ベット返金＋追加分2倍）", "win");
+      sfx("bigwin");
+    }else{
+      state.losses++;
+      g.playerGlow="lose-glow"; g.dealerGlow="win-glow";
+      setMood("sad", "戦争に敗れました…");
+      setMessage(head+"ディーラーの勝ち… 合計 −"+fmt(g.bet+g.warBet)+"枚", "lose");
+      sfx("lose");
+    }
+    state.bet = clampBet(state.bet);
+    persist(); render();
+  }
+  els.startBtn.addEventListener("click", startGame);
+  gel.warBtn.addEventListener("click", goWar);
+  gel.surrenderBtn.addEventListener("click", surrender);
+  bettingMessage(); render();
+  window.CrazyGambleGame = { state:state, judgeWar:judgeWar, normalPayout:normalPayout,
+    surrenderPayout:surrenderPayout, warPayout:warPayout, buyOrEquip:buyOrEquip, SAVE_KEY:SAVE_KEY };
+
+})();
+</script>
+</body>
+</html>

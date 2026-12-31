@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>選択・戦略 | CRAZY GAMBLE</title>
+<meta name="description" content="降り時と攻め時の判断ゲーム">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 22%,#5c1016 0%,#22060a 52%,#000 100%);color:#fff;
+ font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;padding:26px 16px 34px}
+.wrap{width:min(640px,100%)}
+.topbar{display:flex;align-items:center;min-height:40px}
+.back{display:inline-block;text-decoration:none;color:#f5d67b;border:1.5px solid #c9a227;border-radius:999px;
+ padding:7px 16px;font-size:14px;font-weight:700;background:rgba(0,0,0,.45)}
+.back:hover{background:rgba(201,162,39,.2)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,9vw,58px);letter-spacing:.1em;color:#f5d67b;
+ text-shadow:0 2px 0 #8a6d1f,0 6px 24px rgba(0,0,0,.85);text-align:center;line-height:1.15}
+.sub{margin-top:8px;color:#e8dcc0;letter-spacing:.34em;text-indent:.34em;font-size:12px;text-align:center}
+.lead{margin:16px auto 0;max-width:520px;text-align:center;color:#f3ead2;font-size:14px;line-height:1.8}
+.cat-head{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:2px}
+.cat-head .icon{width:118px;height:92px}
+.cat-head h1{font-size:clamp(28px,8vw,42px);margin-top:4px}
+.grid{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+a.card{display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#fff;
+ background:linear-gradient(165deg,#7a121c,#2c0409);border:2px solid #c9a227;border-radius:18px;padding:18px 10px 16px;
+ box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 0 1px rgba(245,214,123,.3);transition:transform .15s,box-shadow .15s}
+a.card:hover,a.card:focus{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 18px rgba(201,162,39,.5)}
+.card .icon{width:104px;height:80px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.card .name{margin-top:10px;font-size:19px;font-weight:800;letter-spacing:.06em;color:#f5d67b}
+.card .count{margin-top:5px;font-size:12.5px;color:#e8dcc0;letter-spacing:.12em}
+.card .names{margin-top:7px;font-size:11.5px;line-height:1.65;color:#d8c9a3}
+.all{margin-top:30px}
+.all h2{text-align:center;font-size:14px;letter-spacing:.3em;text-indent:.3em;color:#f5d67b;font-weight:800}
+.all .chips{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.all a{color:#f3ead2;text-decoration:none;font-size:13px;font-weight:700;border:1.5px solid rgba(201,162,39,.75);
+ border-radius:999px;padding:8px 15px;background:rgba(0,0,0,.45)}
+.all a:hover{background:rgba(201,162,39,.22)}
+.games{margin-top:24px;display:grid;gap:14px}
+a.game{display:flex;align-items:center;gap:15px;text-decoration:none;color:#fff;
+ background:linear-gradient(160deg,#7a121c,#33050b);border:2px solid #c9a227;border-radius:18px;padding:15px 16px;
+ box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 0 1px rgba(245,214,123,.3);transition:transform .15s,box-shadow .15s}
+a.game:hover,a.game:focus{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 18px rgba(201,162,39,.5)}
+.game .icon{flex:0 0 auto;width:92px;height:72px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.game .body{flex:1 1 auto;min-width:0}
+.game .name{font-family:Georgia,serif;font-size:clamp(17px,5vw,23px);white-space:nowrap;letter-spacing:.05em;color:#f5d67b;font-weight:700}
+.game .desc{margin-top:5px;font-size:13px;line-height:1.65;color:#f3ead2}
+.game .play{flex:0 0 auto;background:linear-gradient(180deg,#ffe9a3,#c9a227);color:#241a02;font-weight:800;
+ padding:9px 17px;border-radius:999px;font-size:14px;box-shadow:0 5px 14px rgba(0,0,0,.5)}
+@media(max-width:400px){.game{gap:11px;padding:13px 12px}.game .icon{width:76px;height:60px}.game .play{padding:8px 13px}}
+footer{margin-top:36px;font-size:12px;color:#b9a888;text-align:center;line-height:1.8}
+
+.card .en{margin-top:3px;font-size:10.5px;letter-spacing:.22em;text-indent:.22em;color:#cbbd93;font-weight:700}
+.card .name{line-height:1.35}
+@media(max-width:400px){.card{padding:15px 7px 13px}.card .icon{width:92px;height:70px}.card .name{font-size:16.5px}
+.game .icon{width:68px;height:54px}.game .name{white-space:normal;line-height:1.3;font-size:16px;letter-spacing:.02em}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar"><a class="back" href="../../">← トップ</a></div>
+<header class="cat-head"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><defs><linearGradient id="ncatstrategy_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#e9c44c"/><stop offset=".75" stop-color="#a8821f"/><stop offset="1" stop-color="#f3d97b"/></linearGradient><linearGradient id="ncatstrategy_card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f6f1e2"/><stop offset="1" stop-color="#ddd3b8"/></linearGradient><linearGradient id="ncatstrategy_red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0344e"/><stop offset=".55" stop-color="#a30d24"/><stop offset="1" stop-color="#4d0510"/></linearGradient><linearGradient id="ncatstrategy_blk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c3c47"/><stop offset=".55" stop-color="#141419"/><stop offset="1" stop-color="#000000"/></linearGradient><linearGradient id="ncatstrategy_ivory" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f2ecdc"/><stop offset="1" stop-color="#cfc4a6"/></linearGradient><radialGradient id="ncatstrategy_pip" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#5a5a66"/><stop offset=".5" stop-color="#1c1c22"/><stop offset="1" stop-color="#000000"/></radialGradient><radialGradient id="ncatstrategy_pipR" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#ff8296"/><stop offset=".5" stop-color="#d81f3c"/><stop offset="1" stop-color="#6d0a16"/></radialGradient><radialGradient id="ncatstrategy_coin" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#fff8cf"/><stop offset=".45" stop-color="#f3d97b"/><stop offset=".8" stop-color="#c9a227"/><stop offset="1" stop-color="#8a6d1f"/></radialGradient></defs><rect x="56" y="30" width="8" height="54" rx="3" fill="url(#ncatstrategy_gold)"/><path d="M60 18 L28 18 L18 28 L28 38 L60 38 Z" fill="url(#ncatstrategy_red)" stroke="#f3d97b" stroke-width="2.4"/><path d="M60 42 L92 42 L102 52 L92 62 L60 62 Z" fill="url(#ncatstrategy_blk)" stroke="#f3d97b" stroke-width="2.4"/><text x="40" y="34" text-anchor="middle" font-size="14" font-weight="800" fill="#fff6e8">降</text><text x="80" y="58" text-anchor="middle" font-size="14" font-weight="800" fill="#f3d97b">続</text><circle cx="24" cy="75" r="12" fill="#000" opacity=".4"/><circle cx="24" cy="72" r="12" fill="url(#ncatstrategy_coin)" stroke="#8a6d1f" stroke-width="2"/><circle cx="24" cy="72" r="9.4" fill="none" stroke="#a8821f" stroke-width="1.8" stroke-dasharray="3 2.4"/><ellipse cx="19.7" cy="67.0" rx="4.1" ry="2.2" fill="#fff" opacity=".55" transform="rotate(-24 19.7 67.0)"/><text x="24" y="76.3" text-anchor="middle" font-size="11.4" font-weight="800" fill="#7a5c10">¥</text><circle cx="98" cy="79" r="12" fill="#000" opacity=".4"/><circle cx="98" cy="76" r="12" fill="url(#ncatstrategy_red)" stroke="#fff6e8" stroke-width="3.6" stroke-dasharray="6.2 4.8"/><circle cx="98" cy="76" r="7.4" fill="none" stroke="url(#ncatstrategy_gold)" stroke-width="1.8"/><path d="M104 9 L105.2 12.8 L109 14 L105.2 15.2 L104 19 L102.8 15.2 L99 14 L102.8 12.8 Z" fill="#ffe97a"/></svg><h1>選択・戦略</h1><p class="lead">降り時と攻め時の判断ゲーム（全1ゲーム）</p></header>
+<main class="games">
+<a class="game" href="../../cash-or-continue/"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><defs><linearGradient id="ncashorcontinue_gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#e9c44c"/><stop offset=".75" stop-color="#a8821f"/><stop offset="1" stop-color="#f3d97b"/></linearGradient><linearGradient id="ncashorcontinue_card" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f6f1e2"/><stop offset="1" stop-color="#ddd3b8"/></linearGradient><linearGradient id="ncashorcontinue_red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0344e"/><stop offset=".55" stop-color="#a30d24"/><stop offset="1" stop-color="#4d0510"/></linearGradient><linearGradient id="ncashorcontinue_blk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c3c47"/><stop offset=".55" stop-color="#141419"/><stop offset="1" stop-color="#000000"/></linearGradient><linearGradient id="ncashorcontinue_ivory" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f2ecdc"/><stop offset="1" stop-color="#cfc4a6"/></linearGradient><radialGradient id="ncashorcontinue_pip" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#5a5a66"/><stop offset=".5" stop-color="#1c1c22"/><stop offset="1" stop-color="#000000"/></radialGradient><radialGradient id="ncashorcontinue_pipR" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#ff8296"/><stop offset=".5" stop-color="#d81f3c"/><stop offset="1" stop-color="#6d0a16"/></radialGradient><radialGradient id="ncashorcontinue_coin" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#fff8cf"/><stop offset=".45" stop-color="#f3d97b"/><stop offset=".8" stop-color="#c9a227"/><stop offset="1" stop-color="#8a6d1f"/></radialGradient></defs><path d="M60 78 L60 46 M60 46 Q40 34 30 22 M60 46 Q82 36 92 18" fill="none" stroke="url(#ncashorcontinue_gold)" stroke-width="4" stroke-linecap="round"/><path d="M24 30 L30 20 L38 27" fill="none" stroke="#f3d97b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 24 L93 16 L96 27" fill="none" stroke="#ff8296" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="61" r="17" fill="#000" opacity=".4"/><circle cx="28" cy="58" r="17" fill="url(#ncashorcontinue_coin)" stroke="#8a6d1f" stroke-width="2"/><circle cx="28" cy="58" r="13.3" fill="none" stroke="#a8821f" stroke-width="1.8" stroke-dasharray="3 2.4"/><ellipse cx="21.9" cy="50.9" rx="5.8" ry="3.1" fill="#fff" opacity=".55" transform="rotate(-24 21.9 50.9)"/><text x="28" y="64.1" text-anchor="middle" font-size="16.1" font-weight="800" fill="#7a5c10">¥</text><circle cx="92" cy="59" r="17" fill="#000" opacity=".4"/><circle cx="92" cy="56" r="17" fill="url(#ncashorcontinue_red)" stroke="#fff6e8" stroke-width="5.1" stroke-dasharray="8.8 6.8"/><circle cx="92" cy="56" r="10.5" fill="none" stroke="url(#ncashorcontinue_gold)" stroke-width="1.8"/><circle cx="92" cy="43" r="14" fill="#000" opacity=".4"/><circle cx="92" cy="40" r="14" fill="url(#ncashorcontinue_blk)" stroke="#fff6e8" stroke-width="4.2" stroke-dasharray="7.3 5.6"/><circle cx="92" cy="40" r="8.7" fill="none" stroke="url(#ncashorcontinue_gold)" stroke-width="1.8"/><ellipse cx="60" cy="84" rx="26" ry="5" fill="#000" opacity=".45"/><path d="M40 78 h40 l-5 8 h-30 Z" fill="url(#ncashorcontinue_red)" stroke="url(#ncashorcontinue_gold)" stroke-width="2.4"/></svg><span class="body"><span class="name">降りるか続けるか</span><span class="desc" style="display:block">ポットが増えるほど没収確率も上がる。降りれば確定、続けば大金。</span></span><span class="play">遊ぶ</span></a>
+</main>
+<footer>実際のお金は使いません。チップや購入アイテムはお使いのブラウザに保存されます。</footer>
+</div>
+</body>
+</html>

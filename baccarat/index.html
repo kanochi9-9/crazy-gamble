@@ -345,6 +345,80 @@
     .rules{display:none;}
     .big-btn{min-height:48px;padding:11px 28px;}
   }
+
+  /* ===== 絵ブラッシュアップ: カード質感 + SHOP豪華化 ===== */
+  .playing-card{
+    border-radius:11px;
+    background:
+      linear-gradient(115deg,transparent 42%,rgba(255,255,255,.42) 50%,transparent 58%),
+      radial-gradient(ellipse 90% 60% at 50% 0%,#ffffff,transparent 70%),
+      linear-gradient(160deg,#ffffff 0%,#f6f1e2 58%,#e9e1cb 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),inset 0 0 0 3px rgba(185,178,160,.28),inset 0 -8px 14px rgba(160,140,90,.16),0 7px 16px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.45);
+  }
+  .playing-card::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+    background:linear-gradient(160deg,rgba(255,255,255,.34),transparent 42%,transparent 72%,rgba(0,0,0,.10));
+  }
+  .playing-card .corner,.playing-card .pip{z-index:2;}
+  .playing-card .corner{font-weight:800;text-shadow:0 1px 0 rgba(255,255,255,.65);}
+  .playing-card .pip{text-shadow:0 1px 0 rgba(255,255,255,.6),0 3px 5px rgba(0,0,0,.18);}
+  .playing-card.is-back::before{
+    inset:5px;border:1.5px solid rgba(255,240,200,.65);border-radius:7px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.22),inset 0 0 12px rgba(0,0,0,.28);
+    background:linear-gradient(160deg,rgba(255,255,255,.30),transparent 40%,transparent 70%,rgba(0,0,0,.22));
+  }
+  .playing-card.is-back::after{z-index:2;}
+  .playing-card.is-back.theme-classic{background:repeating-linear-gradient(45deg,rgba(200,16,46,.14) 0 1.5px,transparent 1.5px 8px),repeating-linear-gradient(-45deg,rgba(212,175,55,.32) 0 1.5px,transparent 1.5px 8px),linear-gradient(115deg,transparent 38%,rgba(255,255,255,.7) 50%,transparent 62%),linear-gradient(160deg,#fffdf5,#efe6cf);border:2px solid #d4af37;box-shadow:inset 0 0 0 3px #fffdf5,inset 0 0 0 5px rgba(212,175,55,.55),0 6px 14px rgba(0,0,0,.55);}
+  .playing-card.is-back.theme-classic::after{content:"♥";color:#c8102e;text-shadow:0 1px 3px rgba(0,0,0,.7);}
+  .playing-card.is-back.theme-noir{background:repeating-linear-gradient(45deg,rgba(200,205,215,.16) 0 1.5px,transparent 1.5px 8px),repeating-linear-gradient(-45deg,rgba(200,205,215,.16) 0 1.5px,transparent 1.5px 8px),linear-gradient(115deg,transparent 38%,rgba(255,255,255,.14) 50%,transparent 62%),linear-gradient(160deg,#33333d,#050506);border:2px solid #9a9aa6;box-shadow:inset 0 0 0 3px #101014,inset 0 0 14px rgba(255,255,255,.08),0 6px 14px rgba(0,0,0,.65);}
+  .playing-card.is-back.theme-noir::after{content:"♠";color:#e8e8ee;text-shadow:0 0 7px rgba(220,225,240,.65),0 1px 3px rgba(0,0,0,.8);}
+  .playing-card.is-back.theme-silver{background:repeating-linear-gradient(45deg,rgba(90,100,115,.26) 0 1.5px,transparent 1.5px 8px),repeating-linear-gradient(-45deg,rgba(90,100,115,.26) 0 1.5px,transparent 1.5px 8px),linear-gradient(115deg,transparent 30%,rgba(255,255,255,.85) 46%,transparent 62%),linear-gradient(155deg,#f7fafc 0%,#b9c2cd 38%,#eef3f7 58%,#8d99a8 100%);border:2px solid #ffffff;box-shadow:inset 0 0 0 3px #8d99ac,inset 0 1px 0 #fff,0 6px 16px rgba(0,0,0,.55),0 0 12px rgba(220,232,245,.35);}
+  .playing-card.is-back.theme-silver::after{content:"♦";color:#3d4a5a;text-shadow:0 1px 2px rgba(255,255,255,.9),0 0 8px rgba(255,255,255,.7);}
+  .playing-card.is-back.theme-pink{background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.98) 0 2px,transparent 3.2px),radial-gradient(circle at 80% 14%,rgba(255,240,170,.95) 0 2px,transparent 3.2px),radial-gradient(circle at 68% 62%,rgba(255,255,255,.98) 0 2.6px,transparent 4px),radial-gradient(circle at 28% 82%,rgba(255,255,255,.95) 0 2px,transparent 3.2px),radial-gradient(circle at 86% 86%,rgba(255,240,170,.9) 0 1.8px,transparent 3px),repeating-linear-gradient(45deg,rgba(255,255,255,.42) 0 1.5px,transparent 1.5px 8px),repeating-linear-gradient(-45deg,rgba(255,255,255,.42) 0 1.5px,transparent 1.5px 8px),linear-gradient(115deg,transparent 34%,rgba(255,255,255,.5) 50%,transparent 66%),linear-gradient(155deg,#ffb7d5,#ff5da2 55%,#d81b74);border:2px solid #fff0f6;box-shadow:inset 0 0 0 3px #ff7eb6,inset 0 0 16px rgba(255,255,255,.35),0 6px 18px rgba(150,20,90,.6),0 0 16px rgba(255,93,162,.5);}
+  .playing-card.is-back.theme-pink::after{content:"♥";color:#fff5fa;text-shadow:0 0 10px rgba(255,255,255,.95),0 1px 3px rgba(150,20,90,.8);}
+  .playing-card.is-back.theme-blackgold{background:radial-gradient(circle at 50% 50%,rgba(212,175,55,.28) 0 26%,transparent 52%),repeating-linear-gradient(45deg,rgba(212,175,55,.42) 0 1.5px,transparent 1.5px 8px),repeating-linear-gradient(-45deg,rgba(212,175,55,.42) 0 1.5px,transparent 1.5px 8px),linear-gradient(115deg,transparent 32%,rgba(255,233,122,.34) 50%,transparent 68%),linear-gradient(155deg,#26221a,#000 60%,#1d1a10);border:2px solid #f3d97b;box-shadow:inset 0 0 0 3px #000,inset 0 0 18px rgba(212,175,55,.4),0 6px 18px rgba(0,0,0,.85),0 0 18px rgba(212,175,55,.55);}
+  .playing-card.is-back.theme-blackgold::after{content:"♛";color:#ffe97a;text-shadow:0 0 12px rgba(255,217,92,.95),0 1px 3px rgba(0,0,0,.9);}
+  .playing-card.is-back.theme-ruby{background:radial-gradient(ellipse 72% 46% at 50% 30%,rgba(255,130,160,.65),transparent 68%),conic-gradient(from 210deg at 50% 42%,rgba(255,255,255,.16),transparent 22%,rgba(255,190,200,.22) 38%,transparent 55%,rgba(255,233,122,.2) 72%,transparent 88%),radial-gradient(circle at 22% 18%,rgba(255,240,170,.95) 0 2px,transparent 3.2px),radial-gradient(circle at 80% 26%,rgba(255,255,255,.95) 0 1.8px,transparent 3px),radial-gradient(circle at 64% 84%,rgba(255,190,200,.95) 0 2.2px,transparent 3.4px),repeating-linear-gradient(45deg,rgba(255,150,170,.32) 0 1.5px,transparent 1.5px 8px),repeating-linear-gradient(-45deg,rgba(255,150,170,.32) 0 1.5px,transparent 1.5px 8px),linear-gradient(155deg,#c21436,#5d0813 58%,#2a040c);border:2px solid #ffb3c0;box-shadow:inset 0 0 0 3px #5d0813,inset 0 0 22px rgba(255,80,110,.55),0 6px 20px rgba(120,0,30,.75),0 0 24px rgba(255,60,100,.65);}
+  .playing-card.is-back.theme-ruby::after{content:"♦";color:#ffe9a3;text-shadow:0 0 14px rgba(255,150,170,1),0 0 26px rgba(255,60,100,.8),0 1px 3px rgba(0,0,0,.8);}
+  /* SHOP: 大きなプレビュー + ランク★ + 価格帯で豪華に */
+  .shop-item{
+    position:relative;overflow:hidden;padding-top:16px;
+    background:
+      radial-gradient(ellipse 95% 52% at 50% 0%,rgba(255,233,160,.20),transparent 68%),
+      radial-gradient(ellipse 90% 60% at 50% 0%,rgba(143,15,29,.5),transparent 72%),
+      linear-gradient(180deg,#1d1a22,#0b0b0f);
+  }
+  .shop-item>*{position:relative;z-index:1;}
+  .shop-item .playing-card{transform:rotate(-3deg);transition:transform .18s ease;}
+  .shop-item:hover .playing-card{transform:rotate(0) translateY(-3px) scale(1.04);}
+  .shop-stars{
+    color:#f3d97b;font-size:15px;letter-spacing:.34em;text-indent:.34em;line-height:1.5;
+    text-shadow:0 0 8px rgba(243,217,123,.75),0 1px 2px rgba(0,0,0,.8);
+  }
+  .shop-item.tier-0 .shop-stars{color:#b9a888;text-shadow:none;}
+  .shop-item.tier-3{border-color:rgba(255,126,182,.85);box-shadow:0 0 16px rgba(255,93,162,.35);}
+  .shop-item.tier-4{border-color:var(--gold);box-shadow:0 0 0 1px rgba(212,175,55,.7),0 0 22px rgba(212,175,55,.5);}
+  .shop-item.tier-5{
+    border-color:#ffe97a;
+    background:
+      radial-gradient(ellipse 95% 52% at 50% 0%,rgba(255,150,170,.34),transparent 68%),
+      radial-gradient(ellipse 90% 60% at 50% 0%,rgba(200,16,46,.55),transparent 72%),
+      linear-gradient(180deg,#2a0d16,#0b0b0f);
+    box-shadow:0 0 0 1.5px rgba(255,233,122,.85),0 0 30px rgba(255,60,100,.55);
+    animation:luxGlow 2.2s ease-in-out infinite;
+  }
+  .shop-item.tier-5 .shop-stars{color:#ffe97a;font-size:16px;text-shadow:0 0 12px rgba(255,217,92,1);}
+  @keyframes luxGlow{0%,100%{box-shadow:0 0 0 1.5px rgba(255,233,122,.85),0 0 22px rgba(255,60,100,.45);}50%{box-shadow:0 0 0 1.5px rgba(255,243,176,1),0 0 38px rgba(255,60,100,.75);}}
+  @media (prefers-reduced-motion:reduce){.shop-item.tier-5{animation:none;}.shop-item .playing-card{transition:none;}}
+
+  .dealer-girl{width:96px;}
+  .shop-item .playing-card{width:80px;height:113px;animation:none;}
+  .shop-item .playing-card.is-back::after{font-size:46px;}
+  .shop-name{font-size:13.5px;letter-spacing:0;}
+  .shop-price{font-size:16px;color:#ffe97a;font-weight:800;}
+  @media (min-width:601px){.dealer-girl{width:112px;}}
+  @media (max-width:420px){.dealer-girl{width:80px;}}
+  @media (max-height:740px){.dealer-girl{width:74px;}}
 </style>
 </head>
 <body>
@@ -367,99 +441,145 @@
 
   <main class="board" aria-label="バカラのテーブル">
     <div class="dealer-row">
-      <div class="dealer-girl mood-normal" id="dealerGirl" data-mood="normal" role="img" aria-label="金髪ウェーブに赤いドレスのカジノディーラー">
+      <div class="dealer-girl mood-normal" id="dealerGirl" data-mood="normal" role="img" aria-label="金髪ウェーブに赤いイブニングドレスのカジノディーラー">
         <svg viewBox="0 0 140 132" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#ffeeb0"/>
-              <stop offset=".45" stop-color="#f0c35c"/>
-              <stop offset="1" stop-color="#c08a24"/>
-            </linearGradient>
-            <linearGradient id="dressGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#e0344e"/>
-              <stop offset=".55" stop-color="#a30d24"/>
-              <stop offset="1" stop-color="#5d0813"/>
-            </linearGradient>
-          </defs>
-          <!-- back hair (blonde waves) -->
-          <path d="M70 4 C40 4 24 28 26 56 C27 74 19 88 24 104 C27 115 37 114 40 105 C42 116 52 118 54 108 L86 108 C88 118 98 116 100 105 C103 114 113 115 116 104 C121 88 113 74 114 56 C116 28 100 4 70 4 Z"
-                fill="url(#hairGrad)" stroke="#8a5a10" stroke-width="1.6"/>
-          <!-- neck & dress -->
-          <rect x="61" y="80" width="18" height="20" rx="7" fill="#ffd9bd"/>
-          <path d="M34 132 C37 108 50 96 70 96 C90 96 103 108 106 132 Z" fill="url(#dressGrad)" stroke="#3d060c" stroke-width="1.4"/>
-          <path d="M54 97 L70 118 L86 97 C79 93 61 93 54 97 Z" fill="#ffe4cf"/>
-          <path d="M54 97 L70 118 L86 97" fill="none" stroke="#d4af37" stroke-width="2.4" stroke-linejoin="round"/>
-          <!-- necklace -->
-          <path d="M58 96 Q70 108 82 96" fill="none" stroke="#d4af37" stroke-width="2"/>
-          <circle cx="70" cy="106" r="4.6" fill="#f3d97b" stroke="#8a6d1f" stroke-width="1.2"/>
-          <path d="M70 103.4 L72.6 106 L70 108.6 L67.4 106 Z" fill="#c8102e"/>
-          <!-- ears & earrings -->
-          <circle cx="41" cy="58" r="6" fill="#ffe4cf"/>
-          <circle cx="99" cy="58" r="6" fill="#ffe4cf"/>
-          <circle cx="40" cy="69" r="3.4" fill="#f3d97b" stroke="#8a6d1f"/>
-          <circle cx="100" cy="69" r="3.4" fill="#f3d97b" stroke="#8a6d1f"/>
-          <!-- face -->
-          <ellipse cx="70" cy="54" rx="29" ry="33" fill="#ffe4cf"/>
-          <!-- side locks -->
-          <path d="M43 34 C35 54 39 80 33 99 C41 104 48 97 47 84 C46 66 45 48 43 34 Z" fill="url(#hairGrad)" stroke="#8a5a10" stroke-width="1.2"/>
-          <path d="M97 34 C105 54 101 80 107 99 C99 104 92 97 93 84 C94 66 95 48 97 34 Z" fill="url(#hairGrad)" stroke="#8a5a10" stroke-width="1.2"/>
-          <!-- fringe -->
-          <path d="M41 54 C39 26 53 13 70 13 C87 13 101 26 99 54 C93 39 87 33 81 41 C77 30 63 30 59 41 C53 33 47 39 41 54 Z"
-                fill="url(#hairGrad)" stroke="#8a5a10" stroke-width="1.2"/>
-          <!-- bow hairpin -->
-          <g>
-            <path d="M98 24 L84 15 L86 31 Z" fill="#141419" stroke="#d4af37" stroke-width="1.4" stroke-linejoin="round"/>
-            <path d="M98 24 L112 15 L110 31 Z" fill="#141419" stroke="#d4af37" stroke-width="1.4" stroke-linejoin="round"/>
-            <circle cx="98" cy="23" r="4.4" fill="#c8102e" stroke="#f3d97b" stroke-width="1.4"/>
-          </g>
-          <!-- nose (common) -->
-          <path d="M70 65 Q68 69 70 71" fill="none" stroke="#d89a78" stroke-width="1.8" stroke-linecap="round"/>
-
-          <!-- ===== normal face ===== -->
-          <g id="faceNormal">
-            <path d="M50 51 Q57 47 64 51" fill="none" stroke="#7a4a12" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M76 51 Q83 47 90 51" fill="none" stroke="#7a4a12" stroke-width="2.4" stroke-linecap="round"/>
-            <ellipse cx="57" cy="60" rx="4.6" ry="6" fill="#3a2110"/>
-            <ellipse cx="83" cy="60" rx="4.6" ry="6" fill="#3a2110"/>
-            <circle cx="55.6" cy="57.6" r="1.7" fill="#fff"/>
-            <circle cx="81.6" cy="57.6" r="1.7" fill="#fff"/>
-            <path d="M51 56 Q57 52 63 56" fill="none" stroke="#2c1a08" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M77 56 Q83 52 89 56" fill="none" stroke="#2c1a08" stroke-width="2.6" stroke-linecap="round"/>
-            <ellipse cx="50" cy="71" rx="6" ry="3.4" fill="#ff9eb5" opacity=".55"/>
-            <ellipse cx="90" cy="71" rx="6" ry="3.4" fill="#ff9eb5" opacity=".55"/>
-            <path d="M63 77 Q70 83 77 77" fill="none" stroke="#c24a5e" stroke-width="2.6" stroke-linecap="round"/>
-          </g>
-
-          <!-- ===== happy face (player wins) ===== -->
-          <g id="faceHappy" style="display:none">
-            <path d="M50 48 Q57 43 64 48" fill="none" stroke="#7a4a12" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M76 48 Q83 43 90 48" fill="none" stroke="#7a4a12" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M50 62 Q57 53 64 62" fill="none" stroke="#2c1a08" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M76 62 Q83 53 90 62" fill="none" stroke="#2c1a08" stroke-width="3.2" stroke-linecap="round"/>
-            <ellipse cx="49" cy="71" rx="7" ry="4" fill="#ff8fab" opacity=".85"/>
-            <ellipse cx="91" cy="71" rx="7" ry="4" fill="#ff8fab" opacity=".85"/>
-            <path d="M60 75 Q70 91 80 75 Q70 81 60 75 Z" fill="#8e2434"/>
-            <ellipse cx="70" cy="83.5" rx="4.6" ry="2.7" fill="#ff8fa5"/>
-            <polygon points="28,30 30.5,37 38,39.5 30.5,42 28,49 25.5,42 18,39.5 25.5,37" fill="#f3d97b"/>
-            <polygon points="114,44 116,50 122,52 116,54 114,60 112,54 106,52 112,50" fill="#f3d97b"/>
-            <polygon points="110,82 111.6,87 117,88.6 111.6,90.2 110,95 108.4,90.2 103,88.6 108.4,87" fill="#ffe97a"/>
-          </g>
-
-          <!-- ===== sad face (player loses) ===== -->
-          <g id="faceSad" style="display:none">
-            <path d="M50 55 Q57 50 64 48" fill="none" stroke="#7a4a12" stroke-width="2.4" stroke-linecap="round"/>
-            <path d="M76 48 Q83 50 90 55" fill="none" stroke="#7a4a12" stroke-width="2.4" stroke-linecap="round"/>
-            <ellipse cx="57" cy="62" rx="4.4" ry="4.2" fill="#3a2110"/>
-            <ellipse cx="83" cy="62" rx="4.4" ry="4.2" fill="#3a2110"/>
-            <circle cx="55.8" cy="60.4" r="1.4" fill="#fff"/>
-            <circle cx="81.8" cy="60.4" r="1.4" fill="#fff"/>
-            <path d="M51 58 Q57 55 63 59" fill="none" stroke="#2c1a08" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M77 59 Q83 55 89 58" fill="none" stroke="#2c1a08" stroke-width="2.6" stroke-linecap="round"/>
-            <ellipse cx="50" cy="72" rx="5.4" ry="3" fill="#ff9eb5" opacity=".25"/>
-            <ellipse cx="90" cy="72" rx="5.4" ry="3" fill="#ff9eb5" opacity=".25"/>
-            <path d="M63 82 Q70 76 77 82" fill="none" stroke="#c24a5e" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M45 64 C41 71 41 76.5 45 78.5 C49 76.5 49 71 45 64 Z" fill="#7ec8f2" opacity=".92"/>
-          </g>
+    <defs>
+      <linearGradient id="bcSkin" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff0dd"/><stop offset=".55" stop-color="#ffe0c2"/><stop offset="1" stop-color="#f6c69c"/>
+      </linearGradient>
+      <linearGradient id="bcHair" x1="0" y1="0" x2=".7" y2="1">
+        <stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#eebd55"/><stop offset="1" stop-color="#a8741c"/>
+      </linearGradient>
+      <linearGradient id="bcDress" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e0344e"/><stop offset=".55" stop-color="#a30d24"/><stop offset="1" stop-color="#4a060f"/>
+      </linearGradient>
+      <linearGradient id="bcLip" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f0566e"/><stop offset="1" stop-color="#a3122e"/>
+      </linearGradient>
+      <radialGradient id="bcIris" cx=".42" cy=".38" r=".75">
+        <stop offset="0" stop-color="#7ab8d8"/><stop offset=".62" stop-color="#2e6a9e"/><stop offset="1" stop-color="#14283c"/>
+      </radialGradient>
+      <linearGradient id="bcGold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6d1f"/>
+      </linearGradient>
+    </defs>
+    <!-- voluminous blonde waves -->
+    <path d="M70 3 C38 3 20 28 23 56 C25 74 15 88 20 104 C24 117 36 116 39 105 C41 118 53 120 55 108 L85 108 C87 120 99 118 101 105 C104 116 116 117 120 104 C125 88 115 74 117 56 C120 28 102 3 70 3 Z" fill="url(#bcHair)" stroke="#8a5a10" stroke-width="1.4"/>
+    <path d="M34 30 C28 52 32 78 27 100 M106 30 C112 52 108 78 113 100" fill="none" stroke="#a8741c" stroke-width="3.4" stroke-linecap="round" opacity=".75"/>
+    <path d="M44 18 C36 42 40 74 35 98 M96 18 C104 42 100 74 105 98" fill="none" stroke="#fff3c0" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <path d="M52 10 C44 34 47 66 43 92 M88 10 C96 34 93 66 97 92" fill="none" stroke="#d89c2e" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- neck + chest -->
+    <path d="M61 80 h18 v18 C79 104 61 104 61 98 Z" fill="#f6c69c"/>
+    <path d="M61 80 h18 v8 C74 93 66 93 61 88 Z" fill="#dfa276" opacity=".8"/>
+    <!-- red evening gown -->
+    <path d="M30 132 C34 110 48 98 70 98 C92 98 106 110 110 132 Z" fill="url(#bcDress)"/>
+    <path d="M46 100 C54 96 62 100 70 108 C78 100 86 96 94 100 C88 94 80 92 70 92 C60 92 52 94 46 100 Z" fill="#ffe0c2"/>
+    <path d="M46 100 C54 96 62 100 70 108 C78 100 86 96 94 100" fill="none" stroke="url(#bcGold)" stroke-width="3" stroke-linecap="round"/>
+    <path d="M40 116 C50 110 60 112 70 118 C80 112 90 110 100 116" fill="none" stroke="#5d0813" stroke-width="2.4" opacity=".65"/>
+    <path d="M36 126 C52 118 88 118 104 126" fill="none" stroke="#ff7a8f" stroke-width="1.8" opacity=".5"/>
+    <g fill="#ffe97a"><circle cx="52" cy="103" r="1.5"/><circle cx="61" cy="106.5" r="1.5"/><circle cx="70" cy="108.6" r="1.7"/><circle cx="79" cy="106.5" r="1.5"/><circle cx="88" cy="103" r="1.5"/><circle cx="45" cy="120" r="1.3"/><circle cx="95" cy="120" r="1.3"/><circle cx="70" cy="124" r="1.4"/></g>
+    <!-- ruby necklace -->
+    <path d="M57 95 Q70 107 83 95" fill="none" stroke="url(#bcGold)" stroke-width="2.2"/>
+    <path d="M70 103 l4.6 5.4 L70 115 l-4.6 -6.6 Z" fill="#c8102e" stroke="url(#bcGold)" stroke-width="1.4"/>
+    <circle cx="68.4" cy="107.4" r="1.2" fill="#fff"/>
+    
+    <!-- ears -->
+    <ellipse cx="44.5" cy="59" rx="4.6" ry="6.4" fill="#f7c9a4"/>
+    <ellipse cx="95.5" cy="59" rx="4.6" ry="6.4" fill="#f7c9a4"/>
+    <!-- face: adult jawline -->
+    <path d="M45 46 C45 28 56 19 70 19 C84 19 95 28 95 46 C95 66 86 85 70 90.5 C54 85 45 66 45 46 Z" fill="url(#bcSkin)"/>
+    <path d="M45 46 C46 64 53 80 63 88 C53 82 47 66 47.4 47 Z" fill="#eaa87e" opacity=".34"/>
+    <path d="M95 46 C94 64 87 80 77 88 C87 82 93 66 92.6 47 Z" fill="#eaa87e" opacity=".34"/>
+    <ellipse cx="70" cy="34" rx="13" ry="8" fill="#fff" opacity=".34"/>
+    <ellipse cx="70" cy="74" rx="3.4" ry="5" fill="#fff" opacity=".22"/>
+    <!-- eyeshadow + blush (common makeup) -->
+    <ellipse cx="57" cy="52.9" rx="8.2" ry="3.7" fill="#d8a04a" opacity=".32" transform="rotate(-7 57 53.6)"/>
+    <ellipse cx="83" cy="52.9" rx="8.2" ry="3.7" fill="#d8a04a" opacity=".32" transform="rotate(7 83 53.6)"/>
+    <circle cx="53" cy="51.4" r=".9" fill="#fff" opacity=".85"/><circle cx="86" cy="50.8" r=".9" fill="#fff" opacity=".85"/>
+    <ellipse cx="52.5" cy="70.5" rx="6.8" ry="3.8" fill="#ff9eb5" opacity=".5" transform="rotate(-8 52.5 70.5)"/>
+    <ellipse cx="87.5" cy="70.5" rx="6.8" ry="3.8" fill="#ff9eb5" opacity=".5" transform="rotate(8 87.5 70.5)"/>
+    <!-- nose -->
+    <path d="M71.2 63.5 Q68.4 69.5 70.8 71.8" fill="none" stroke="#d89a78" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M67.6 72.6 Q70 74 72.6 72.6" fill="none" stroke="#e0aa86" stroke-width="1.3" stroke-linecap="round"/>
+    <g id="faceNormal">
+      <path d="M49.5 49.4 Q57 45.2 64.4 48.6" fill="none" stroke="#7a4a12" stroke-width="3" stroke-linecap="round"/>
+      <path d="M90.5 49.4 Q83 45.2 75.6 48.6" fill="none" stroke="#7a4a12" stroke-width="3" stroke-linecap="round"/>
+      
+      <path d="M49.5 60 Q57 52.5 64.5 60 Q57 65.8 49.5 60 Z" fill="#fffdf8"/>
+      <circle cx="57" cy="59.6" r="4.4" fill="url(#bcIris)"/>
+      <circle cx="57" cy="59.6" r="2.1" fill="#1a0f0c"/>
+      <circle cx="55.5" cy="57.6" r="1.5" fill="#fff"/>
+      <circle cx="58.8" cy="61.6" r=".85" fill="#fff" opacity=".9"/>
+      <path d="M49 60.4 Q57 51.8 65 59.6" fill="none" stroke="#241016" stroke-width="3.1" stroke-linecap="round"/>
+      <path d="M49.4 59.4 L46.4 56.4" stroke="#241016" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M50.6 62.6 Q57 66.4 63.4 62.4" fill="none" stroke="#8a5a4a" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>
+      <path d="M52.5 64.6 l-1.2 2.2 M61.5 64.6 l1.2 2.2" stroke="#3a2020" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M50.2 54.6 Q57 50.6 63.8 54.2" fill="none" stroke="#c98a6a" stroke-width="1.1" opacity=".55"/>
+      <path d="M75.5 60 Q83 52.5 90.5 60 Q83 65.8 75.5 60 Z" fill="#fffdf8"/>
+      <circle cx="83" cy="59.6" r="4.4" fill="url(#bcIris)"/>
+      <circle cx="83" cy="59.6" r="2.1" fill="#1a0f0c"/>
+      <circle cx="81.5" cy="57.6" r="1.5" fill="#fff"/>
+      <circle cx="84.8" cy="61.6" r=".85" fill="#fff" opacity=".9"/>
+      <path d="M75 60.4 Q83 51.8 91 59.6" fill="none" stroke="#241016" stroke-width="3.1" stroke-linecap="round"/>
+      <path d="M90.6 59.4 L93.6 56.4" stroke="#241016" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M76.6 62.6 Q83 66.4 89.4 62.4" fill="none" stroke="#8a5a4a" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>
+      <path d="M78.5 64.6 l-1.2 2.2 M87.5 64.6 l1.2 2.2" stroke="#3a2020" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M76.2 54.6 Q83 50.6 89.8 54.2" fill="none" stroke="#c98a6a" stroke-width="1.1" opacity=".55"/>
+      
+      <path d="M61.4 80 Q66.6 75.8 70 78.8 Q73.4 75.8 78.6 80 Q74.6 86.4 70 86.6 Q65.4 86.4 61.4 80 Z" fill="url(#bcLip)"/>
+      <path d="M61.4 80 Q70 82.6 78.6 80" fill="none" stroke="#7e2436" stroke-width="1.4" stroke-linecap="round"/>
+      <ellipse cx="67.4" cy="83.6" rx="3" ry="1.3" fill="#fff" opacity=".5" transform="rotate(-8 67.4 83.6)"/>
+    </g><g id="faceHappy" style="display:none">
+      <path d="M49.5 47.6 Q57 43.4 64.4 46.8" fill="none" stroke="#7a4a12" stroke-width="3" stroke-linecap="round"/>
+      <path d="M90.5 47.6 Q83 43.4 75.6 46.8" fill="none" stroke="#7a4a12" stroke-width="3" stroke-linecap="round"/>
+      <path d="M49.4 61.4 Q57 52.6 64.6 61.4" fill="none" stroke="#241016" stroke-width="3.8" stroke-linecap="round"/>
+      <path d="M90.6 61.4 Q83 52.6 75.4 61.4" fill="none" stroke="#241016" stroke-width="3.8" stroke-linecap="round"/>
+      <path d="M49.4 61.4 l-2.8 1.8 M90.6 61.4 l2.8 1.8" stroke="#241016" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="52.5" cy="70.5" rx="7.4" ry="4.2" fill="#ff8fab" opacity=".75" transform="rotate(-8 52.5 70.5)"/>
+      <ellipse cx="87.5" cy="70.5" rx="7.4" ry="4.2" fill="#ff8fab" opacity=".75" transform="rotate(8 87.5 70.5)"/>
+      <path d="M61 78.4 Q70 92 79 78.4 Q70 83.4 61 78.4 Z" fill="#7e2436"/>
+      <path d="M62.4 78.8 Q70 82.6 77.6 78.8 Q70 84.6 62.4 78.8 Z" fill="#fffdf5"/>
+      <ellipse cx="70" cy="86.4" rx="4.4" ry="2.5" fill="#ff8fa5"/>
+      <path d="M61 78.4 Q70 92 79 78.4" fill="none" stroke="url(#bcLip)" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M39 34 l1.9 4.6 4.6 1.9 -4.6 1.9 -1.9 4.6 -1.9 -4.6 -4.6 -1.9 4.6 -1.9 Z" fill="#ffe97a"/>
+      <path d="M101 44 l1.5 3.7 3.7 1.5 -3.7 1.5 -1.5 3.7 -1.5 -3.7 -3.7 -1.5 3.7 -1.5 Z" fill="#ffe97a"/>
+    </g><g id="faceSad" style="display:none">
+      <path d="M49.5 46.8 Q57 49.6 64.4 52.6" fill="none" stroke="#7a4a12" stroke-width="3" stroke-linecap="round"/>
+      <path d="M90.5 46.8 Q83 49.6 75.6 52.6" fill="none" stroke="#7a4a12" stroke-width="3" stroke-linecap="round"/>
+      <path d="M49.6 61 Q57 55.4 64.4 61 Q57 65.6 49.6 61 Z" fill="#fff6ee"/>
+      <path d="M90.4 61 Q83 55.4 75.6 61 Q83 65.6 90.4 61 Z" fill="#fff6ee"/>
+      <circle cx="57" cy="61.6" r="3.7" fill="url(#bcIris)"/><circle cx="83" cy="61.6" r="3.7" fill="url(#bcIris)"/>
+      <circle cx="57" cy="61.6" r="1.8" fill="#1a0f0c"/><circle cx="83" cy="61.6" r="1.8" fill="#1a0f0c"/>
+      <circle cx="55.7" cy="59.8" r="1.2" fill="#fff"/><circle cx="81.7" cy="59.8" r="1.2" fill="#fff"/>
+      <path d="M49.2 60.6 Q57 54.6 64.8 60.8" fill="none" stroke="#241016" stroke-width="2.9" stroke-linecap="round"/>
+      <path d="M90.8 60.6 Q83 54.6 75.2 60.8" fill="none" stroke="#241016" stroke-width="2.9" stroke-linecap="round"/>
+      <path d="M47.5 64 C44.5 70.5 44.5 75 47.5 76.6 C50.5 75 50.5 70.5 47.5 64 Z" fill="#8fd0ee" opacity=".95"/>
+      <circle cx="46.6" cy="72.6" r="1.1" fill="#fff"/>
+      <path d="M63.2 85.4 Q70 80.6 76.8 85.4 Q70 88.6 63.2 85.4 Z" fill="url(#bcLip)" opacity=".82"/>
+    </g>
+    <!-- centre-part curtain fringe -->
+    <path d="M43 56 C40 26 52 11 70 11 C88 11 100 26 97 56 C94 40 85 31 74 31 C78 36 79 41 78 46 C74 37 66 37 62 46 C61 41 62 36 66 31 C55 31 46 40 43 56 Z" fill="url(#bcHair)"/>
+    <path d="M50 20 C58 15 68 14 76 17 M46 30 C54 22 66 20 74 23" fill="none" stroke="#fff3c0" stroke-width="2.8" stroke-linecap="round" opacity=".85"/>
+    <path d="M84 22 C90 27 94 35 95 44" fill="none" stroke="#a8741c" stroke-width="2.4" stroke-linecap="round"/>
+    <!-- side waves framing face -->
+    <path d="M44 36 C37 56 41 82 34 102 C43 107 50 99 49 85 C48 66 47 48 44 36 Z" fill="url(#bcHair)" stroke="#a8741c" stroke-width="1"/>
+    <path d="M96 36 C103 56 99 82 106 102 C97 107 90 99 91 85 C92 66 93 48 96 36 Z" fill="url(#bcHair)" stroke="#a8741c" stroke-width="1"/>
+    <path d="M42 50 C40 66 42 84 39 96 M98 50 C100 66 98 84 101 96" fill="none" stroke="#fff3c0" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
+    
+    <circle cx="44.5" cy="66" r="2.4" fill="url(#bcGold)" stroke="#8a6d1f" stroke-width=".7"/>
+    <path d="M44.5 68 v4.5" stroke="#d4af37" stroke-width="1.6"/>
+    <path d="M44.5 72 l3.4 4.6 L44.5 82 l-3.4 -5.4 Z" fill="#c8102e" stroke="#f3d97b" stroke-width="1.1"/>
+    <circle cx="43.5" cy="75.4" r="1" fill="#fff" opacity=".9"/>
+    <circle cx="95.5" cy="66" r="2.4" fill="url(#bcGold)" stroke="#8a6d1f" stroke-width=".7"/>
+    <path d="M95.5 68 v4.5" stroke="#d4af37" stroke-width="1.6"/>
+    <path d="M95.5 72 l3.4 4.6 L95.5 82 l-3.4 -5.4 Z" fill="#c8102e" stroke="#f3d97b" stroke-width="1.1"/>
+    <circle cx="94.5" cy="75.4" r="1" fill="#fff" opacity=".9"/>
+    <!-- jewelled bow hairpin -->
+    <path d="M100 24 L80 12 L83 34 Z" fill="#141419" stroke="url(#bcGold)" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M100 24 L120 12 L117 34 Z" fill="#1d1d28" stroke="url(#bcGold)" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="100" cy="23" r="5.5" fill="#c8102e" stroke="url(#bcGold)" stroke-width="1.6"/>
+    <circle cx="98.4" cy="21.4" r="1.4" fill="#fff"/>
+    
         </svg>
       </div>
       <div class="bubble">
@@ -805,12 +925,17 @@
       var equipped = save.equipped === item.id;
 
       var root = document.createElement("div");
-      root.className = "shop-item" + (equipped ? " equipped" : "");
+      var tier = item.price >= 100000 ? 5 : item.price >= 10000 ? 4 : item.price >= 5000 ? 3 : item.price >= 2000 ? 2 : item.price >= 500 ? 1 : 0;
+      root.className = "shop-item tier-" + tier + (equipped ? " equipped" : "");
 
       var preview = document.createElement("div");
       preview.className = "playing-card is-back theme-" + item.id;
       preview.setAttribute("aria-label", item.name + "のカード裏");
       root.appendChild(preview);
+      var stars = document.createElement("div");
+      stars.className = "shop-stars";
+      stars.textContent = ["★","★★","★★★","★★★★","★★★★★","♛ ★★★★★"][tier];
+      root.appendChild(stars);
 
       var name = document.createElement("div");
       name.className = "shop-name";
