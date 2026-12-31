@@ -150,7 +150,7 @@ footer{margin-top:4px;text-align:center;font-size:10.5px;color:#8d7f5e}
     <div class="action-row">
       <button type="button" class="big-btn" id="actionBtn"></button>
       <button type="button" class="sub-btn" id="subBtn" hidden></button>
-      <button type="button" class="reset-btn" id="resetBtn" hidden>1,000枚にリセット</button>
+      <button type="button" class="reset-btn" id="resetBtn" hidden>1,000枚を融資してもらう</button>
     </div>
     <p class="howto"><b>遊び方：</b>ベット額を決めて宝箱5個から1つ選びます。中身は<b>ハズレ60%（0倍）／小当たり25%（1.5倍）／中当たり12%（3倍）／大当たり3%（6倍）</b>で、払い戻しは切り捨てです。選ばなかった箱の中身も開けて見せます。</p>
     <footer>実際のお金は使いません。チップ・戦績・購入アイテムはお使いのブラウザに保存されます。</footer>
@@ -166,6 +166,245 @@ footer{margin-top:4px;text-align:center;font-size:10.5px;color:#8d7f5e}
     <p class="shop-msg" id="shopMsg" role="status" aria-live="polite"></p>
   </div>
 </div>
+<!-- CG-WALLET v1 : 共通財布＋融資＋ランキング送信（全ページ共通スニペット。luck と ../ranking/ を置換して埋め込む） -->
+<style>
+.cgw-bar{position:sticky;top:0;z-index:900;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:center;
+ background:linear-gradient(180deg,#2c0409,#14060a);border-bottom:2px solid #c9a227;color:#f3ead2;
+ font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:13px;padding:7px 10px;width:100%;box-sizing:border-box}
+.cgw-bar b{color:#f5d67b;font-variant-numeric:tabular-nums}
+.cgw-bar .cgw-debt b{color:#ff8296}
+.cgw-bar button,.cgw-bar a.cgw-rank{background:linear-gradient(180deg,#a30d24,#6d0a16);color:#fff;border:1.5px solid #c9a227;
+ border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none;font-family:inherit}
+.cgw-bar button.cgw-repay{background:linear-gradient(180deg,#3c3c47,#141419)}
+.cgw-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:1200;max-width:92vw;
+ background:rgba(20,6,10,.96);border:2px solid #c9a227;color:#fff6e8;border-radius:14px;padding:10px 16px;
+ font-size:14px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+ font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.cgw-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+<script>
+/* CG-WALLET v1 */
+var CG_FIREBASE = { apiKey: "AIzaSyAQfFEWVWw5zOhSM5hUQ0Xy3l7Rsaaiz2c", projectId: "crazy-gamble" };
+var CG_CATEGORY = "luck";
+var CGW = (function () {
+  var KEY = "crazy-gamble-wallet-v1";
+  var SAVE_KEYS = ["casino-blackjack-save-v1","crazy-gamble-auction-save-v1","crazy-gamble-baccarat-save-v1","crazy-gamble-cash-or-continue-save-v1","crazy-gamble-casino-war-save-v1","crazy-gamble-chinchiro-save-v1","crazy-gamble-cho-han-save-v1","crazy-gamble-coin-streak-save-v1","crazy-gamble-craps-save-v1","crazy-gamble-dai-sho-save-v1","crazy-gamble-door-tower-save-v1","crazy-gamble-high-low-save-v1","crazy-gamble-mind-janken-save-v1","crazy-gamble-number-guess-save-v1","crazy-gamble-red-or-black-save-v1","crazy-gamble-reflex-tap-save-v1","crazy-gamble-roulette-save-v1","crazy-gamble-sic-bo-save-v1","crazy-gamble-slot-machine-save-v1","crazy-gamble-three-card-poker-save-v1","crazy-gamble-tic-tac-toe-save-v1","crazy-gamble-total-21-save-v1","crazy-gamble-treasure-box-save-v1","crazy-gamble-video-poker-save-v1","dragon-tiger-save-v1","indian-poker-save-v1","three-hit-dice-save-v1"];
+  function weekKeyOf(d) {
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+    var y = t.getUTCFullYear();
+    var wk = Math.ceil((((t - Date.UTC(y, 0, 1)) / 86400000) + 1) / 7);
+    return y + "-W" + (wk < 10 ? "0" : "") + wk;
+  }
+  function newId() {
+    try { var a = new Uint8Array(12); (window.crypto || {}).getRandomValues && crypto.getRandomValues(a);
+      return "p" + Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    } catch (e) { return "p" + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36); }
+  }
+  function num(v, d) { return (typeof v === "number" && isFinite(v)) ? Math.floor(v) : d; }
+  function load() {
+    var w = null;
+    try { var raw = localStorage.getItem(KEY); if (raw) w = JSON.parse(raw); } catch (e) { w = null; }
+    if (!w || typeof w !== "object") {
+      var best = 0;
+      SAVE_KEYS.forEach(function (k) {
+        try { var d = JSON.parse(localStorage.getItem(k) || "null");
+          if (d && typeof d.chips === "number" && isFinite(d.chips)) best = Math.max(best, Math.floor(d.chips));
+        } catch (e) {}
+      });
+      w = { chips: Math.max(1000, best), debt: 0, nickname: "", playerId: newId(),
+            totalBorrowed: 0, repayCount: 0, stats: {}, weekKey: weekKeyOf(new Date()),
+            weekNet: 0, bestChips: Math.max(1000, best), bestStreak: 0, streak: 0 };
+    }
+    w.chips = Math.max(0, num(w.chips, 1000)); w.debt = Math.max(0, num(w.debt, 0));
+    w.nickname = typeof w.nickname === "string" ? w.nickname.slice(0, 12) : "";
+    if (!w.playerId) w.playerId = newId();
+    w.totalBorrowed = Math.max(0, num(w.totalBorrowed, 0));
+    w.repayCount = Math.max(0, num(w.repayCount, 0));
+    if (!w.stats || typeof w.stats !== "object") w.stats = {};
+    w.weekNet = num(w.weekNet, 0); w.bestChips = Math.max(w.chips, num(w.bestChips, w.chips));
+    w.bestStreak = Math.max(0, num(w.bestStreak, 0)); w.streak = num(w.streak, 0);
+    var wk = weekKeyOf(new Date());
+    if (w.weekKey !== wk) { w.weekKey = wk; w.weekNet = 0; }
+    return w;
+  }
+  var w = load();
+  var onChange = null;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(w)); } catch (e) {} }
+  save();
+  function fmt(n) { return Math.floor(n).toLocaleString("ja-JP"); }
+  function netWorth() { return w.chips - w.debt; }
+  function title() {
+    var nw = netWorth();
+    if (nw >= 100000) return "👑 カジノ王";
+    if (nw >= 50000) return "💎 ダイヤモンド";
+    if (nw >= 20000) return "🥇 ゴールド";
+    if (nw >= 10000) return "🥈 シルバー";
+    if (nw >= 5000) return "🥉 ブロンズ";
+    if (w.repayCount >= 3) return "🔥 不死鳥";
+    if (w.repayCount >= 1) return "💪 完済者";
+    if (w.debt > 0) return "💸 借金返済中";
+    return "🎲 ルーキー";
+  }
+  var bar = null, toastEl = null, toastTimer = null;
+  function toast(msg) {
+    if (!document.body) return;
+    if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "cgw-toast"; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 3400);
+  }
+  function render() {
+    if (!bar) return;
+    bar.querySelector(".cgw-chips b").textContent = fmt(w.chips);
+    bar.querySelector(".cgw-debt b").textContent = fmt(w.debt);
+    bar.querySelector(".cgw-net b").textContent = fmt(netWorth());
+    bar.querySelector(".cgw-title").textContent = title();
+    bar.querySelector(".cgw-borrow").style.display = w.chips < 1 ? "" : "none";
+    bar.querySelector(".cgw-repay").style.display = (w.debt > 0 && w.chips > 0) ? "" : "none";
+  }
+  function notify() { render(); if (onChange) { try { onChange(w); } catch (e) {} } }
+  function buildBar() {
+    if (bar || !document.body) return;
+    bar = document.createElement("div"); bar.className = "cgw-bar";
+    bar.innerHTML = '<span class="cgw-chips">💰 チップ <b></b> 枚</span>' +
+      '<span class="cgw-debt">借金 <b></b> 枚</span>' +
+      '<span class="cgw-net">純資産 <b></b> 枚</span>' +
+      '<span class="cgw-title"></span>' +
+      '<button type="button" class="cgw-borrow">1,000枚を融資してもらう</button>' +
+      '<button type="button" class="cgw-repay">返済する</button>' +
+      '<a class="cgw-rank" href="../ranking/">🏆 ランキング</a>';
+    document.body.insertBefore(bar, document.body.firstChild);
+    bar.querySelector(".cgw-borrow").addEventListener("click", function () { borrow(); });
+    bar.querySelector(".cgw-repay").addEventListener("click", function () {
+      var max = Math.min(w.chips, w.debt);
+      var v = window.prompt("返済する枚数（最大 " + fmt(max) + " 枚）", String(max));
+      if (v === null) return;
+      var amt = Math.floor(Number(String(v).replace(/[^0-9]/g, "")) || 0);
+      if (amt > 0) repay(amt);
+    });
+    render();
+  }
+  function addChips(delta) {
+    w.chips = Math.max(0, Math.floor(w.chips + (Number(delta) || 0)));
+    if (w.chips > w.bestChips) w.bestChips = w.chips;
+    save(); render(); return w.chips;
+  }
+  function borrow() {
+    if (w.chips >= 1) return false;
+    w.chips += 1000; w.debt += 1000; w.totalBorrowed += 1000;
+    save(); notify();
+    toast("💸 1,000枚を融資しました（借金 " + fmt(w.debt) + " 枚）。勝った利益の半分で自動返済されます");
+    submitScore(); return true;
+  }
+  function repay(amount) {
+    var amt = Math.min(Math.floor(Number(amount) || 0), w.chips, w.debt);
+    if (amt <= 0) return 0;
+    w.chips -= amt; w.debt -= amt;
+    if (w.debt === 0) { w.repayCount++; toast("🎉 借金を完済しました！称号「" + title() + "」（完済 " + w.repayCount + " 回目）"); }
+    else toast("返済しました（残りの借金 " + fmt(w.debt) + " 枚）");
+    save(); notify(); submitScore(); return amt;
+  }
+  function recordResult(net, won) {
+    net = Math.floor(Number(net) || 0);
+    var cat = CG_CATEGORY || "other";
+    if (!w.stats[cat]) w.stats[cat] = { net: 0, plays: 0, wins: 0 };
+    w.stats[cat].net += net; w.stats[cat].plays++; if (won) w.stats[cat].wins++;
+    var wk = weekKeyOf(new Date());
+    if (w.weekKey !== wk) { w.weekKey = wk; w.weekNet = 0; }
+    w.weekNet += net;
+    if (won) { w.streak = w.streak > 0 ? w.streak + 1 : 1; if (w.streak > w.bestStreak) w.bestStreak = w.streak; }
+    else if (net < 0) w.streak = 0;
+    var repaid = 0;
+    if (net > 0 && w.debt > 0) {
+      repaid = Math.min(w.debt, Math.floor(net / 2), w.chips);
+      if (repaid > 0) {
+        w.chips -= repaid; w.debt -= repaid;
+        if (w.debt === 0) { w.repayCount++; toast("🎉 利益の半分 " + fmt(repaid) + " 枚で借金を完済！称号「" + title() + "」"); }
+        else toast("利益の半分 " + fmt(repaid) + " 枚を自動返済（残りの借金 " + fmt(w.debt) + " 枚）");
+      }
+    }
+    save(); render(); submitScore();
+    return { repaid: repaid, netWorth: netWorth() };
+  }
+  function configured() { return !!(CG_FIREBASE.apiKey && CG_FIREBASE.projectId); }
+  function iv(n) { return { integerValue: String(Math.floor(Number(n) || 0)) }; }
+  function submitScore() {
+    if (!configured() || !w.nickname) return Promise.resolve(false);
+    var catFields = {};
+    Object.keys(w.stats).forEach(function (k) { catFields[k] = iv(w.stats[k].net); });
+    var body = { fields: {
+      nickname: { stringValue: w.nickname.slice(0, 12) },
+      netWorth: iv(netWorth()), chips: iv(w.chips), debt: iv(w.debt),
+      weekKey: { stringValue: w.weekKey }, weekNet: iv(w.weekNet),
+      repayCount: iv(w.repayCount), bestChips: iv(w.bestChips),
+      categoryNet: { mapValue: { fields: catFields } },
+      updatedAt: { timestampValue: new Date().toISOString() }
+    } };
+    var url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(CG_FIREBASE.projectId) +
+      "/databases/(default)/documents/scores/" + encodeURIComponent(w.playerId) +
+      "?key=" + encodeURIComponent(CG_FIREBASE.apiKey);
+    return fetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+  function fieldVal(f) {
+    if (!f) return null;
+    if (f.integerValue !== undefined) return Number(f.integerValue);
+    if (f.doubleValue !== undefined) return Number(f.doubleValue);
+    if (f.stringValue !== undefined) return f.stringValue;
+    if (f.mapValue) { var o = {}, m = f.mapValue.fields || {};
+      Object.keys(m).forEach(function (k) { o[k] = fieldVal(m[k]); }); return o; }
+    return null;
+  }
+  function fetchRanking(mode, category) {
+    if (!configured()) return Promise.resolve(null);
+    var q = { from: [{ collectionId: "scores" }], limit: mode === "week" ? 200 : 50 };
+    if (mode === "week") {
+      q.where = { fieldFilter: { field: { fieldPath: "weekKey" }, op: "EQUAL",
+        value: { stringValue: weekKeyOf(new Date()) } } };
+      /* 複合インデックス不要にするため週間はクライアント側で並べ替え */
+    } else if (mode === "category" && category) {
+      q.orderBy = [{ field: { fieldPath: "categoryNet." + category }, direction: "DESCENDING" }];
+    } else {
+      q.orderBy = [{ field: { fieldPath: "netWorth" }, direction: "DESCENDING" }];
+    }
+    var url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(CG_FIREBASE.projectId) +
+      "/databases/(default)/documents:runQuery?key=" + encodeURIComponent(CG_FIREBASE.apiKey);
+    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ structuredQuery: q }) })
+      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (rows) {
+        var out = [];
+        (rows || []).forEach(function (row) {
+          if (!row.document || !row.document.fields) return;
+          var f = row.document.fields, o = { id: row.document.name.split("/").pop() };
+          ["nickname","netWorth","chips","debt","weekKey","weekNet","repayCount","bestChips","categoryNet"]
+            .forEach(function (k) { o[k] = fieldVal(f[k]); });
+          out.push(o);
+        });
+        if (mode === "week") { out.sort(function (a, b) { return (b.weekNet || 0) - (a.weekNet || 0); }); out = out.slice(0, 50); }
+        return out;
+      });
+  }
+  function setNickname(name) {
+    w.nickname = String(name || "").trim().slice(0, 12); save(); render();
+    return submitScore();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", buildBar);
+  else buildBar();
+  return {
+    get wallet() { return w; },
+    get chips() { return w.chips; },
+    get debt() { return w.debt; },
+    set onChange(fn) { onChange = fn; },
+    netWorth: netWorth, title: title, fmt: fmt, addChips: addChips,
+    borrow: borrow, repay: repay, recordResult: recordResult,
+    setNickname: setNickname, submitScore: submitScore,
+    fetchRanking: fetchRanking, configured: configured, render: render, toast: toast,
+    weekKey: function () { return weekKeyOf(new Date()); }
+  };
+})();
+</script>
+<!-- /CG-WALLET v1 -->
 <script>
 (function(){
 "use strict";
@@ -217,8 +456,9 @@ els.betInput.addEventListener("change",function(){els.betInput.value=String(S.be
 els.betSlider.addEventListener("input",function(){setBet(els.betSlider.value);});
 quickBtns.forEach(function(b){b.addEventListener("click",function(){setBet(b.dataset.bet==="max"?S.chips:Number(b.dataset.bet));});});
 els.resetBtn.addEventListener("click",function(){
- if(S.phase==="busy")return;
- S.chips=INITIAL_CHIPS;S.bet=clampBet(S.bet);resetGame();
+ if(S.phase==="busy"||S.chips>0)return;
+ CGW.borrow();S.chips=CGW.chips;S.bet=clampBet(S.bet);resetGame();
+ setMessage("1,000枚を融資してもらいました。ベット額を決めてください♪");
  persist();render();
 });
 /* ---- SHOP ---- */
@@ -254,7 +494,7 @@ function buyOrEquip(id){
  var item=skinById(id),owned=S.owned.indexOf(id)>=0;
  if(!owned){
   if(S.chips<item.price){setShopMsg("チップが足りません（"+fmt(item.price)+"枚必要）",true);return;}
-  S.chips-=item.price;S.owned.push(id);S.equipped=id;S.bet=clampBet(S.bet);
+  S.chips=CGW.addChips(-item.price);S.owned.push(id);S.equipped=id;S.bet=clampBet(S.bet);
   persist();setShopMsg(item.name+"を購入して装備しました！");
  }else{S.equipped=id;persist();setShopMsg(item.name+"を装備しました。");}
  render();
@@ -339,6 +579,7 @@ var loaded=loadBase();
 var S={phase:"setup",chips:loaded.base.chips,bet:loaded.base.bet,stats:loaded.base.stats,
  owned:loaded.base.owned,equipped:loaded.base.equipped,mood:"normal",
  contents:[null,null,null,null,null],chosen:-1,roundBet:0,lastPayout:null};
+S.chips=CGW.chips; /* 共通財布 */
 S.bet=clampBet(S.bet);
 var boxesEl=document.getElementById("boxes"),infoPill=document.getElementById("infoPill");
 function saveExtra(){return{};}
@@ -376,7 +617,7 @@ function boxSVG(skin,open,uid,glow){
 function previewSVG(item){return boxSVG(item,false,"shop"+item.id,false);}
 function resetGame(){S.phase="setup";S.contents=[null,null,null,null,null];S.chosen=-1;S.roundBet=0;S.lastPayout=null;S.mood="normal";setupMsg();}
 function setupMsg(){
- if(S.chips<=0)setMessage("チップがなくなりました…リセットして続けられます。","lose");
+ if(S.chips<=0)setMessage("チップがなくなりました…1,000枚を融資してもらって続けられます。","lose");
  else setMessage("ベット額を決めて、宝箱を1つタップしてください♪ 大当たりは6倍です！");
 }
 function render(){
@@ -419,7 +660,7 @@ els.actionBtn.addEventListener("click",function(){
 });
 function pick(idx){
  if(!canChangeBet()||S.chips<=0)return;
- S.bet=clampBet(S.bet);S.roundBet=S.bet;S.chips-=S.bet;
+ S.bet=clampBet(S.bet);S.roundBet=S.bet;S.chips=CGW.addChips(-S.bet);
  S.chosen=idx;S.phase="busy";S.mood="normal";S.lastPayout=null;
  S.contents=[0,1,2,3,4].map(function(){return outcomeFor(Math.random());});
  persist();setMessage("その宝箱ですね…開けますよ〜！");render();
@@ -428,16 +669,17 @@ function pick(idx){
 function finish(){
  var out=S.contents[S.chosen];
  var pay=Math.floor(S.roundBet*out.mult);
- S.chips+=pay;S.lastPayout=pay;S.phase="finished";
+ S.chips=CGW.addChips(pay);CGW.recordResult(pay-S.roundBet,pay>S.roundBet);S.chips=CGW.chips;S.lastPayout=pay;S.phase="finished";
  if(out.mult>1){S.stats.wins++;S.mood="happy";
   setMessage(out.label+"！ "+out.mult+"倍で "+fmt(pay)+" 枚獲得です♪"+(out.id==="big"?" 大当たりおめでとうございます！":""),"win");
  }else{S.stats.losses++;S.mood="sad";
   setMessage("ハズレ…空っぽでした。"+fmt(S.roundBet)+" 枚没収です。次こそ宝を！","lose");
  }
  S.bet=clampBet(S.bet);
- if(S.chips<=0)setMessage("ハズレでチップがなくなりました…リセットできます。","lose");
+ if(S.chips<=0)setMessage("ハズレでチップがなくなりました…1,000枚を融資してもらえます。","lose");
  persist();render();
 }
+CGW.onChange=function(){S.chips=CGW.chips;S.bet=clampBet(S.bet);persist();render();};
 buildShop();setupMsg();render();
 window.__game={outcomeFor:outcomeFor,OUTCOMES:OUTCOMES,getState:function(){return{phase:S.phase,chips:S.chips,bet:S.bet,chosen:S.chosen,contents:S.contents.map(function(c){return c?c.id:null;}),lastPayout:S.lastPayout,stats:{wins:S.stats.wins,losses:S.stats.losses},owned:S.owned.slice(),equipped:S.equipped};}};
 

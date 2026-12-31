@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ランキング | CRAZY GAMBLE</title>
+<meta name="description" content="CRAZY GAMBLE全27種の共通チップ・純資産ランキング。ニックネームを登録して競おう。実際のお金は使いません。">
+<meta property="og:title" content="ランキング | CRAZY GAMBLE">
+<meta property="og:description" content="共通チップの純資産・週間収支・カテゴリ別収支で競うランキング。実際のお金は使いません。">
+<meta property="og:image" content="https://kanochi9-9.github.io/crazy-gamble/og.jpg">
+<meta property="og:url" content="https://kanochi9-9.github.io/crazy-gamble/ranking/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 22%,#5c1016 0%,#22060a 52%,#000 100%);color:#fff;
+ font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;display:flex;flex-direction:column;align-items:center}
+.wrap{width:min(672px,100%);padding:18px 16px 34px}
+.topbar{display:flex;align-items:center;min-height:40px}
+.back{display:inline-block;text-decoration:none;color:#f5d67b;border:1.5px solid #c9a227;border-radius:999px;
+ padding:7px 16px;font-size:14px;font-weight:700;background:rgba(0,0,0,.45)}
+.back:hover{background:rgba(201,162,39,.2)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(30px,8.5vw,48px);letter-spacing:.08em;color:#f5d67b;
+ text-shadow:0 2px 0 #8a6d1f,0 6px 24px rgba(0,0,0,.85);text-align:center;line-height:1.15;margin-top:6px}
+.sub{margin-top:8px;color:#e8dcc0;letter-spacing:.34em;text-indent:.34em;font-size:12px;text-align:center}
+.lead{margin:14px auto 0;max-width:520px;text-align:center;color:#f3ead2;font-size:14px;line-height:1.8}
+.panel{margin-top:20px;background:linear-gradient(165deg,#3a0a10,#1a0408);border:2px solid #c9a227;border-radius:18px;
+ padding:18px 16px;box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 0 1px rgba(245,214,123,.3)}
+.panel h2{text-align:center;font-size:16px;letter-spacing:.22em;text-indent:.22em;color:#f5d67b;font-weight:800}
+.note{margin-top:10px;font-size:12.5px;line-height:1.7;color:#d8c9a3;text-align:center}
+.nick-current{margin-top:12px;text-align:center;font-size:14px;color:#f3ead2}
+.nick-current b{color:#f5d67b;font-size:16px}
+.nick-row{margin-top:12px;display:flex;gap:10px}
+.nick-row input{flex:1 1 auto;min-width:0;background:rgba(0,0,0,.55);border:1.5px solid rgba(201,162,39,.8);
+ border-radius:999px;color:#fff;padding:11px 16px;font-size:16px;font-family:inherit;outline:none}
+.nick-row input:focus{border-color:#f5d67b;box-shadow:0 0 0 3px rgba(201,162,39,.35)}
+.nick-row input::placeholder{color:#9c8c68}
+.btn{flex:0 0 auto;background:linear-gradient(180deg,#ffe9a3,#c9a227);color:#241a02;border:none;font-weight:800;
+ padding:11px 20px;border-radius:999px;font-size:15px;cursor:pointer;font-family:inherit;box-shadow:0 5px 14px rgba(0,0,0,.5)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.55;cursor:default}
+.nick-msg{margin-top:10px;min-height:20px;text-align:center;font-size:13px;font-weight:700;color:#ffe9a3}
+.title-banner{margin-top:14px;text-align:center;background:rgba(0,0,0,.45);border:1.5px solid rgba(201,162,39,.7);
+ border-radius:14px;padding:12px 10px}
+.title-banner .label{font-size:11.5px;letter-spacing:.3em;text-indent:.3em;color:#cbbd93;font-weight:700}
+.title-banner .value{margin-top:4px;font-size:26px;font-weight:800;color:#f5d67b}
+.stats{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:rgba(0,0,0,.45);border:1px solid rgba(201,162,39,.45);border-radius:12px;padding:10px 12px}
+.stat .label{font-size:11.5px;color:#cbbd93;font-weight:700;letter-spacing:.06em}
+.stat .value{margin-top:3px;font-size:18px;font-weight:800;color:#fff6e8;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat .value small{font-size:12px;color:#d8c9a3;font-weight:700}
+.pos{color:#8fe6ae !important}
+.neg{color:#ff8296 !important}
+.cat-list{margin-top:14px}
+.cat-list h3{font-size:13px;letter-spacing:.18em;color:#f5d67b;text-align:center;font-weight:800}
+.cat-rows{margin-top:8px}
+.cat-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px dashed rgba(201,162,39,.35);font-size:13.5px}
+.cat-row:last-child{border-bottom:none}
+.cat-row .cname{flex:1 1 auto;min-width:0;color:#f3ead2;font-weight:700}
+.cat-row .cplays{flex:0 0 auto;font-size:11.5px;color:#b9a888;font-variant-numeric:tabular-nums}
+.cat-row .cnet{flex:0 0 auto;min-width:86px;text-align:right;font-weight:800;color:#fff6e8;font-variant-numeric:tabular-nums}
+.tabs{margin-top:14px;display:flex;gap:8px}
+.tabs button{flex:1 1 0;background:linear-gradient(180deg,#4d0510,#2c0409);color:#f3ead2;border:1.5px solid rgba(201,162,39,.75);
+ border-radius:999px;padding:10px 4px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+.tabs button.active{background:linear-gradient(180deg,#ffe9a3,#c9a227);color:#241a02;border-color:#f5d67b}
+.cat-select-row{margin-top:12px;display:none;align-items:center;justify-content:center;gap:10px;font-size:13.5px;color:#f3ead2;font-weight:700}
+.cat-select-row.show{display:flex}
+.cat-select-row select{background:rgba(0,0,0,.6);color:#fff6e8;border:1.5px solid rgba(201,162,39,.85);border-radius:999px;
+ padding:9px 14px;font-size:15px;font-family:inherit;font-weight:700;outline:none;max-width:70%}
+.rank-note{margin-top:10px;text-align:center;font-size:12px;color:#b9a888}
+.rank-list{margin-top:12px}
+.rank-row{display:flex;align-items:center;gap:10px;padding:10px 10px;border-bottom:1px dashed rgba(201,162,39,.35);font-size:14.5px}
+.rank-row:last-child{border-bottom:none}
+.rank-row.me{background:rgba(201,162,39,.22);border:1.5px solid #c9a227;border-radius:12px}
+.rank-row .rnum{flex:0 0 46px;text-align:center;font-weight:800;color:#f5d67b;font-size:16px;font-variant-numeric:tabular-nums}
+.rank-row .rname{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff6e8;font-weight:700}
+.rank-row .you{flex:0 0 auto;background:linear-gradient(180deg,#ffe9a3,#c9a227);color:#241a02;font-size:11px;
+ font-weight:800;border-radius:999px;padding:2px 9px}
+.rank-row .rvalue{flex:0 0 auto;font-weight:800;color:#fff6e8;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank-row .rvalue small{font-size:11.5px;color:#d8c9a3}
+.rank-status{padding:22px 8px;text-align:center;color:#f3ead2;font-size:14.5px;line-height:1.8}
+.rank-status .btn{margin-top:12px}
+footer{margin-top:30px;font-size:12px;color:#b9a888;text-align:center;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar"><a class="back" href="../">← トップ</a></div>
+<h1>🏆 RANKING</h1>
+<p class="sub">CRAZY GAMBLE</p>
+<p class="lead">チップは全27ゲーム共通。純資産・週間収支・カテゴリ別収支で競おう！</p>
+
+<section class="panel" aria-label="ニックネーム登録">
+<h2>ニックネーム登録</h2>
+<p class="nick-current" id="nick-current">まだ登録されていません</p>
+<div class="nick-row">
+<input id="nick-input" type="text" maxlength="12" placeholder="ニックネーム（最大12文字）" autocomplete="off">
+<button class="btn" id="nick-save" type="button">保存</button>
+</div>
+<p class="nick-msg" id="nick-msg" role="status"></p>
+<p class="note">ニックネームを登録すると全体ランキングに参加できます（あとから変更もできます）。</p>
+</section>
+
+<section class="panel" aria-label="自分の記録">
+<h2>自分の記録</h2>
+<div class="title-banner"><div class="label">称号</div><div class="value" id="my-title">-</div></div>
+<div class="stats">
+<div class="stat"><div class="label">💰 チップ</div><div class="value" id="my-chips">-</div></div>
+<div class="stat"><div class="label">借金</div><div class="value" id="my-debt">-</div></div>
+<div class="stat"><div class="label">純資産（チップ−借金）</div><div class="value" id="my-net">-</div></div>
+<div class="stat"><div class="label">週間net（今週の収支）</div><div class="value" id="my-week">-</div></div>
+<div class="stat"><div class="label">借金完済回数</div><div class="value" id="my-repay">-</div></div>
+<div class="stat"><div class="label">最高チップ</div><div class="value" id="my-best">-</div></div>
+<div class="stat"><div class="label">最大連勝</div><div class="value" id="my-streak">-</div></div>
+<div class="stat"><div class="label">現在の連勝</div><div class="value" id="my-cur-streak">-</div></div>
+</div>
+<div class="cat-list">
+<h3>カテゴリ別 net（差し引き）</h3>
+<div class="cat-rows" id="cat-rows"></div>
+</div>
+</section>
+
+<section class="panel" aria-label="全体ランキング">
+<h2>全体ランキング</h2>
+<div class="tabs" role="tablist">
+<button type="button" data-mode="total" class="active" aria-pressed="true">総合（純資産）</button>
+<button type="button" data-mode="week" aria-pressed="false">週間</button>
+<button type="button" data-mode="category" aria-pressed="false">カテゴリ別</button>
+</div>
+<div class="cat-select-row" id="cat-select-row">
+<label for="cat-select">カテゴリ</label>
+<select id="cat-select"></select>
+</div>
+<p class="rank-note" id="rank-note">純資産（チップ−借金）の多い順</p>
+<div class="rank-list" id="rank-list"></div>
+</section>
+
+<footer>実際のお金は使いません。チップは全ゲーム共通で、お使いのブラウザに保存されます。<br>チップが0になったら融資を受けられます。勝った利益の半分で自動返済され、完済すると称号がもらえます。</footer>
+</div>
+<!-- CG-WALLET v1 : 共通財布＋融資＋ランキング送信（全ページ共通スニペット。ranking と ./ を置換して埋め込む） -->
+<style>
+.cgw-bar{position:sticky;top:0;z-index:900;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:center;
+ background:linear-gradient(180deg,#2c0409,#14060a);border-bottom:2px solid #c9a227;color:#f3ead2;
+ font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:13px;padding:7px 10px;width:100%;box-sizing:border-box}
+.cgw-bar b{color:#f5d67b;font-variant-numeric:tabular-nums}
+.cgw-bar .cgw-debt b{color:#ff8296}
+.cgw-bar button,.cgw-bar a.cgw-rank{background:linear-gradient(180deg,#a30d24,#6d0a16);color:#fff;border:1.5px solid #c9a227;
+ border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none;font-family:inherit}
+.cgw-bar button.cgw-repay{background:linear-gradient(180deg,#3c3c47,#141419)}
+.cgw-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:1200;max-width:92vw;
+ background:rgba(20,6,10,.96);border:2px solid #c9a227;color:#fff6e8;border-radius:14px;padding:10px 16px;
+ font-size:14px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+ font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.cgw-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+<script>
+/* CG-WALLET v1 */
+var CG_FIREBASE = { apiKey: "AIzaSyAQfFEWVWw5zOhSM5hUQ0Xy3l7Rsaaiz2c", projectId: "crazy-gamble" };
+var CG_CATEGORY = "ranking";
+var CGW = (function () {
+  var KEY = "crazy-gamble-wallet-v1";
+  var SAVE_KEYS = ["casino-blackjack-save-v1","crazy-gamble-auction-save-v1","crazy-gamble-baccarat-save-v1","crazy-gamble-cash-or-continue-save-v1","crazy-gamble-casino-war-save-v1","crazy-gamble-chinchiro-save-v1","crazy-gamble-cho-han-save-v1","crazy-gamble-coin-streak-save-v1","crazy-gamble-craps-save-v1","crazy-gamble-dai-sho-save-v1","crazy-gamble-door-tower-save-v1","crazy-gamble-high-low-save-v1","crazy-gamble-mind-janken-save-v1","crazy-gamble-number-guess-save-v1","crazy-gamble-red-or-black-save-v1","crazy-gamble-reflex-tap-save-v1","crazy-gamble-roulette-save-v1","crazy-gamble-sic-bo-save-v1","crazy-gamble-slot-machine-save-v1","crazy-gamble-three-card-poker-save-v1","crazy-gamble-tic-tac-toe-save-v1","crazy-gamble-total-21-save-v1","crazy-gamble-treasure-box-save-v1","crazy-gamble-video-poker-save-v1","dragon-tiger-save-v1","indian-poker-save-v1","three-hit-dice-save-v1"];
+  function weekKeyOf(d) {
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+    var y = t.getUTCFullYear();
+    var wk = Math.ceil((((t - Date.UTC(y, 0, 1)) / 86400000) + 1) / 7);
+    return y + "-W" + (wk < 10 ? "0" : "") + wk;
+  }
+  function newId() {
+    try { var a = new Uint8Array(12); (window.crypto || {}).getRandomValues && crypto.getRandomValues(a);
+      return "p" + Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    } catch (e) { return "p" + Date.now().toString(36) + Math.floor(Math.random() * 1e9).toString(36); }
+  }
+  function num(v, d) { return (typeof v === "number" && isFinite(v)) ? Math.floor(v) : d; }
+  function load() {
+    var w = null;
+    try { var raw = localStorage.getItem(KEY); if (raw) w = JSON.parse(raw); } catch (e) { w = null; }
+    if (!w || typeof w !== "object") {
+      var best = 0;
+      SAVE_KEYS.forEach(function (k) {
+        try { var d = JSON.parse(localStorage.getItem(k) || "null");
+          if (d && typeof d.chips === "number" && isFinite(d.chips)) best = Math.max(best, Math.floor(d.chips));
+        } catch (e) {}
+      });
+      w = { chips: Math.max(1000, best), debt: 0, nickname: "", playerId: newId(),
+            totalBorrowed: 0, repayCount: 0, stats: {}, weekKey: weekKeyOf(new Date()),
+            weekNet: 0, bestChips: Math.max(1000, best), bestStreak: 0, streak: 0 };
+    }
+    w.chips = Math.max(0, num(w.chips, 1000)); w.debt = Math.max(0, num(w.debt, 0));
+    w.nickname = typeof w.nickname === "string" ? w.nickname.slice(0, 12) : "";
+    if (!w.playerId) w.playerId = newId();
+    w.totalBorrowed = Math.max(0, num(w.totalBorrowed, 0));
+    w.repayCount = Math.max(0, num(w.repayCount, 0));
+    if (!w.stats || typeof w.stats !== "object") w.stats = {};
+    w.weekNet = num(w.weekNet, 0); w.bestChips = Math.max(w.chips, num(w.bestChips, w.chips));
+    w.bestStreak = Math.max(0, num(w.bestStreak, 0)); w.streak = num(w.streak, 0);
+    var wk = weekKeyOf(new Date());
+    if (w.weekKey !== wk) { w.weekKey = wk; w.weekNet = 0; }
+    return w;
+  }
+  var w = load();
+  var onChange = null;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(w)); } catch (e) {} }
+  save();
+  function fmt(n) { return Math.floor(n).toLocaleString("ja-JP"); }
+  function netWorth() { return w.chips - w.debt; }
+  function title() {
+    var nw = netWorth();
+    if (nw >= 100000) return "👑 カジノ王";
+    if (nw >= 50000) return "💎 ダイヤモンド";
+    if (nw >= 20000) return "🥇 ゴールド";
+    if (nw >= 10000) return "🥈 シルバー";
+    if (nw >= 5000) return "🥉 ブロンズ";
+    if (w.repayCount >= 3) return "🔥 不死鳥";
+    if (w.repayCount >= 1) return "💪 完済者";
+    if (w.debt > 0) return "💸 借金返済中";
+    return "🎲 ルーキー";
+  }
+  var bar = null, toastEl = null, toastTimer = null;
+  function toast(msg) {
+    if (!document.body) return;
+    if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "cgw-toast"; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 3400);
+  }
+  function render() {
+    if (!bar) return;
+    bar.querySelector(".cgw-chips b").textContent = fmt(w.chips);
+    bar.querySelector(".cgw-debt b").textContent = fmt(w.debt);
+    bar.querySelector(".cgw-net b").textContent = fmt(netWorth());
+    bar.querySelector(".cgw-title").textContent = title();
+    bar.querySelector(".cgw-borrow").style.display = w.chips < 1 ? "" : "none";
+    bar.querySelector(".cgw-repay").style.display = (w.debt > 0 && w.chips > 0) ? "" : "none";
+  }
+  function notify() { render(); if (onChange) { try { onChange(w); } catch (e) {} } }
+  function buildBar() {
+    if (bar || !document.body) return;
+    bar = document.createElement("div"); bar.className = "cgw-bar";
+    bar.innerHTML = '<span class="cgw-chips">💰 チップ <b></b> 枚</span>' +
+      '<span class="cgw-debt">借金 <b></b> 枚</span>' +
+      '<span class="cgw-net">純資産 <b></b> 枚</span>' +
+      '<span class="cgw-title"></span>' +
+      '<button type="button" class="cgw-borrow">1,000枚を融資してもらう</button>' +
+      '<button type="button" class="cgw-repay">返済する</button>' +
+      '<a class="cgw-rank" href="./">🏆 ランキング</a>';
+    document.body.insertBefore(bar, document.body.firstChild);
+    bar.querySelector(".cgw-borrow").addEventListener("click", function () { borrow(); });
+    bar.querySelector(".cgw-repay").addEventListener("click", function () {
+      var max = Math.min(w.chips, w.debt);
+      var v = window.prompt("返済する枚数（最大 " + fmt(max) + " 枚）", String(max));
+      if (v === null) return;
+      var amt = Math.floor(Number(String(v).replace(/[^0-9]/g, "")) || 0);
+      if (amt > 0) repay(amt);
+    });
+    render();
+  }
+  function addChips(delta) {
+    w.chips = Math.max(0, Math.floor(w.chips + (Number(delta) || 0)));
+    if (w.chips > w.bestChips) w.bestChips = w.chips;
+    save(); render(); return w.chips;
+  }
+  function borrow() {
+    if (w.chips >= 1) return false;
+    w.chips += 1000; w.debt += 1000; w.totalBorrowed += 1000;
+    save(); notify();
+    toast("💸 1,000枚を融資しました（借金 " + fmt(w.debt) + " 枚）。勝った利益の半分で自動返済されます");
+    submitScore(); return true;
+  }
+  function repay(amount) {
+    var amt = Math.min(Math.floor(Number(amount) || 0), w.chips, w.debt);
+    if (amt <= 0) return 0;
+    w.chips -= amt; w.debt -= amt;
+    if (w.debt === 0) { w.repayCount++; toast("🎉 借金を完済しました！称号「" + title() + "」（完済 " + w.repayCount + " 回目）"); }
+    else toast("返済しました（残りの借金 " + fmt(w.debt) + " 枚）");
+    save(); notify(); submitScore(); return amt;
+  }
+  function recordResult(net, won) {
+    net = Math.floor(Number(net) || 0);
+    var cat = CG_CATEGORY || "other";
+    if (!w.stats[cat]) w.stats[cat] = { net: 0, plays: 0, wins: 0 };
+    w.stats[cat].net += net; w.stats[cat].plays++; if (won) w.stats[cat].wins++;
+    var wk = weekKeyOf(new Date());
+    if (w.weekKey !== wk) { w.weekKey = wk; w.weekNet = 0; }
+    w.weekNet += net;
+    if (won) { w.streak = w.streak > 0 ? w.streak + 1 : 1; if (w.streak > w.bestStreak) w.bestStreak = w.streak; }
+    else if (net < 0) w.streak = 0;
+    var repaid = 0;
+    if (net > 0 && w.debt > 0) {
+      repaid = Math.min(w.debt, Math.floor(net / 2), w.chips);
+      if (repaid > 0) {
+        w.chips -= repaid; w.debt -= repaid;
+        if (w.debt === 0) { w.repayCount++; toast("🎉 利益の半分 " + fmt(repaid) + " 枚で借金を完済！称号「" + title() + "」"); }
+        else toast("利益の半分 " + fmt(repaid) + " 枚を自動返済（残りの借金 " + fmt(w.debt) + " 枚）");
+      }
+    }
+    save(); render(); submitScore();
+    return { repaid: repaid, netWorth: netWorth() };
+  }
+  function configured() { return !!(CG_FIREBASE.apiKey && CG_FIREBASE.projectId); }
+  function iv(n) { return { integerValue: String(Math.floor(Number(n) || 0)) }; }
+  function submitScore() {
+    if (!configured() || !w.nickname) return Promise.resolve(false);
+    var catFields = {};
+    Object.keys(w.stats).forEach(function (k) { catFields[k] = iv(w.stats[k].net); });
+    var body = { fields: {
+      nickname: { stringValue: w.nickname.slice(0, 12) },
+      netWorth: iv(netWorth()), chips: iv(w.chips), debt: iv(w.debt),
+      weekKey: { stringValue: w.weekKey }, weekNet: iv(w.weekNet),
+      repayCount: iv(w.repayCount), bestChips: iv(w.bestChips),
+      categoryNet: { mapValue: { fields: catFields } },
+      updatedAt: { timestampValue: new Date().toISOString() }
+    } };
+    var url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(CG_FIREBASE.projectId) +
+      "/databases/(default)/documents/scores/" + encodeURIComponent(w.playerId) +
+      "?key=" + encodeURIComponent(CG_FIREBASE.apiKey);
+    return fetch(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.ok; }).catch(function () { return false; });
+  }
+  function fieldVal(f) {
+    if (!f) return null;
+    if (f.integerValue !== undefined) return Number(f.integerValue);
+    if (f.doubleValue !== undefined) return Number(f.doubleValue);
+    if (f.stringValue !== undefined) return f.stringValue;
+    if (f.mapValue) { var o = {}, m = f.mapValue.fields || {};
+      Object.keys(m).forEach(function (k) { o[k] = fieldVal(m[k]); }); return o; }
+    return null;
+  }
+  function fetchRanking(mode, category) {
+    if (!configured()) return Promise.resolve(null);
+    var q = { from: [{ collectionId: "scores" }], limit: mode === "week" ? 200 : 50 };
+    if (mode === "week") {
+      q.where = { fieldFilter: { field: { fieldPath: "weekKey" }, op: "EQUAL",
+        value: { stringValue: weekKeyOf(new Date()) } } };
+      /* 複合インデックス不要にするため週間はクライアント側で並べ替え */
+    } else if (mode === "category" && category) {
+      q.orderBy = [{ field: { fieldPath: "categoryNet." + category }, direction: "DESCENDING" }];
+    } else {
+      q.orderBy = [{ field: { fieldPath: "netWorth" }, direction: "DESCENDING" }];
+    }
+    var url = "https://firestore.googleapis.com/v1/projects/" + encodeURIComponent(CG_FIREBASE.projectId) +
+      "/databases/(default)/documents:runQuery?key=" + encodeURIComponent(CG_FIREBASE.apiKey);
+    return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ structuredQuery: q }) })
+      .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+      .then(function (rows) {
+        var out = [];
+        (rows || []).forEach(function (row) {
+          if (!row.document || !row.document.fields) return;
+          var f = row.document.fields, o = { id: row.document.name.split("/").pop() };
+          ["nickname","netWorth","chips","debt","weekKey","weekNet","repayCount","bestChips","categoryNet"]
+            .forEach(function (k) { o[k] = fieldVal(f[k]); });
+          out.push(o);
+        });
+        if (mode === "week") { out.sort(function (a, b) { return (b.weekNet || 0) - (a.weekNet || 0); }); out = out.slice(0, 50); }
+        return out;
+      });
+  }
+  function setNickname(name) {
+    w.nickname = String(name || "").trim().slice(0, 12); save(); render();
+    return submitScore();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", buildBar);
+  else buildBar();
+  return {
+    get wallet() { return w; },
+    get chips() { return w.chips; },
+    get debt() { return w.debt; },
+    set onChange(fn) { onChange = fn; },
+    netWorth: netWorth, title: title, fmt: fmt, addChips: addChips,
+    borrow: borrow, repay: repay, recordResult: recordResult,
+    setNickname: setNickname, submitScore: submitScore,
+    fetchRanking: fetchRanking, configured: configured, render: render, toast: toast,
+    weekKey: function () { return weekKeyOf(new Date()); }
+  };
+})();
+</script>
+<!-- /CG-WALLET v1 -->
+
+<script>
+(function () {
+  "use strict";
+  var CATEGORIES = [
+    ["dice", "ダイス"], ["card", "トランプ"], ["table", "テーブル"], ["mind", "心理戦"],
+    ["coin", "コイン"], ["luck", "運試し・確率"], ["number", "数字・計算"], ["janken", "じゃんけん"],
+    ["explore", "探索・謎解き"], ["strategy", "選択・戦略"], ["reflex", "アクション・反射神経"],
+    ["board", "ボード・盤上"], ["economy", "交渉・経済"]
+  ];
+  var mode = "total";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function signed(n) { n = Math.floor(Number(n) || 0); return (n > 0 ? "+" : "") + CGW.fmt(n); }
+  function signClass(n) { return n > 0 ? " pos" : (n < 0 ? " neg" : ""); }
+  function setStat(id, html, cls) {
+    var el = $(id); el.innerHTML = html; el.className = "value" + (cls || "");
+  }
+
+  function renderMine() {
+    var w = CGW.wallet;
+    $("my-title").textContent = CGW.title();
+    setStat("my-chips", CGW.fmt(CGW.chips) + " <small>枚</small>");
+    setStat("my-debt", CGW.fmt(CGW.debt) + " <small>枚</small>", CGW.debt > 0 ? " neg" : "");
+    setStat("my-net", CGW.fmt(CGW.netWorth()) + " <small>枚</small>", signClass(CGW.netWorth()));
+    setStat("my-week", signed(w.weekNet) + " <small>枚</small>", signClass(w.weekNet));
+    setStat("my-repay", CGW.fmt(w.repayCount) + " <small>回</small>");
+    setStat("my-best", CGW.fmt(w.bestChips) + " <small>枚</small>");
+    setStat("my-streak", CGW.fmt(w.bestStreak) + " <small>連勝</small>");
+    setStat("my-cur-streak", CGW.fmt(Math.max(0, w.streak)) + " <small>連勝</small>");
+
+    var html = "";
+    CATEGORIES.forEach(function (c) {
+      var st = (w.stats && w.stats[c[0]]) || { net: 0, plays: 0, wins: 0 };
+      html += '<div class="cat-row"><span class="cname">' + esc(c[1]) + '</span>' +
+        '<span class="cplays">' + CGW.fmt(st.plays || 0) + '戦 ' + CGW.fmt(st.wins || 0) + '勝</span>' +
+        '<span class="cnet' + signClass(st.net) + '">' + signed(st.net) + ' 枚</span></div>';
+    });
+    $("cat-rows").innerHTML = html;
+
+    var cur = $("nick-current");
+    if (w.nickname) cur.innerHTML = "登録中：<b>" + esc(w.nickname) + "</b>";
+    else cur.textContent = "まだ登録されていません";
+    var input = $("nick-input");
+    if (document.activeElement !== input) input.value = w.nickname || "";
+  }
+
+  function rankValue(row, category) {
+    if (mode === "week") return Math.floor(Number(row.weekNet) || 0);
+    if (mode === "category") {
+      var cn = row.categoryNet || {};
+      return Math.floor(Number(cn[category]) || 0);
+    }
+    return Math.floor(Number(row.netWorth) || 0);
+  }
+
+  function showStatus(html, withRetry) {
+    var list = $("rank-list");
+    list.innerHTML = '<div class="rank-status">' + html + "</div>";
+    if (withRetry) {
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "btn"; btn.textContent = "もう一度読み込む";
+      btn.addEventListener("click", loadRanking);
+      list.firstChild.appendChild(document.createElement("br"));
+      list.firstChild.appendChild(btn);
+    }
+  }
+
+  function loadRanking() {
+    var category = $("cat-select").value || "dice";
+    $("rank-note").textContent =
+      mode === "week" ? "今週の収支（週間net）の多い順" :
+      mode === "category" ? "カテゴリ別 net（差し引き）の多い順" :
+      "純資産（チップ−借金）の多い順";
+    if (!CGW.configured()) {
+      showStatus("🏆 全体ランキングは準備中です<br>ニックネームを登録して遊んでおくと、開始時にそのまま参加できます。");
+      return;
+    }
+    showStatus("読み込み中…");
+    CGW.fetchRanking(mode, category).then(function (rows) {
+      if (!rows) {
+        showStatus("🏆 全体ランキングは準備中です<br>ニックネームを登録して遊んでおくと、開始時にそのまま参加できます。");
+        return;
+      }
+      if (!rows.length) {
+        showStatus("まだランキングに登録がありません。<br>ニックネームを登録して、最初の1人になろう！");
+        return;
+      }
+      var medals = ["🥇", "🥈", "🥉"];
+      var html = "";
+      rows.forEach(function (row, i) {
+        var v = rankValue(row, category);
+        var me = row.id === CGW.wallet.playerId;
+        var shown = mode === "total" ? CGW.fmt(v) : signed(v);
+        html += '<div class="rank-row' + (me ? " me" : "") + '">' +
+          '<span class="rnum">' + (medals[i] || (i + 1) + "位") + "</span>" +
+          '<span class="rname">' + esc(row.nickname || "名無し") + "</span>" +
+          (me ? '<span class="you">あなた</span>' : "") +
+          '<span class="rvalue' + signClass(v) + '">' + shown + " <small>枚</small></span></div>";
+      });
+      $("rank-list").innerHTML = html;
+    }).catch(function () {
+      showStatus("ランキングを取得できませんでした。<br>通信環境を確認して、少し待ってからもう一度お試しください。", true);
+    });
+  }
+
+  // カテゴリ選択肢
+  var sel = $("cat-select");
+  CATEGORIES.forEach(function (c) {
+    var opt = document.createElement("option");
+    opt.value = c[0]; opt.textContent = c[1];
+    sel.appendChild(opt);
+  });
+  sel.addEventListener("change", loadRanking);
+
+  // タブ切替
+  var tabBtns = document.querySelectorAll(".tabs button");
+  Array.prototype.forEach.call(tabBtns, function (btn) {
+    btn.addEventListener("click", function () {
+      mode = btn.getAttribute("data-mode");
+      Array.prototype.forEach.call(tabBtns, function (b) {
+        var on = b === btn;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      $("cat-select-row").classList.toggle("show", mode === "category");
+      loadRanking();
+    });
+  });
+
+  // ニックネーム保存
+  function saveNickname() {
+    var name = $("nick-input").value.trim().slice(0, 12);
+    var msg = $("nick-msg");
+    if (!name) { msg.textContent = "ニックネームを入力してください。"; return; }
+    var btn = $("nick-save");
+    btn.disabled = true;
+    Promise.resolve(CGW.setNickname(name)).then(function () {
+      btn.disabled = false;
+      msg.textContent = "「" + name + "」で保存しました！";
+      renderMine();
+      loadRanking();
+    }).catch(function () {
+      btn.disabled = false;
+      msg.textContent = "「" + name + "」で保存しました！";
+      renderMine();
+    });
+  }
+  $("nick-save").addEventListener("click", saveNickname);
+  $("nick-input").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") saveNickname();
+  });
+
+  // 融資・返済などで財布が変わったら自分の記録を再描画
+  CGW.onChange = function () { renderMine(); };
+
+  renderMine();
+  // ページ表示時にスコア送信（ニックネーム登録済み＆設定済みの場合のみ内部で送信）
+  Promise.resolve(CGW.submitScore()).then(loadRanking, loadRanking);
+})();
+</script>
+</body>
+</html>
