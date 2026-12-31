@@ -146,18 +146,20 @@
   .last-result{font-size:13px;font-weight:700;letter-spacing:.18em;color:#f3ead2;min-height:18px;text-shadow:0 1px 3px rgba(0,0,0,.8);}
   .last-result .d{color:#fff;} .last-result .u{color:#ff8296;}
 
-  /* ---------- die & skins ---------- */
+  /* ---------- die & skins (isometric illustration) ---------- */
   .die{
-    width:clamp(84px,24vw,118px);aspect-ratio:1;border-radius:26%;position:relative;overflow:hidden;
-    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
-    padding:15%;flex:0 0 auto;
-    box-shadow:0 10px 20px rgba(0,0,0,.55),inset 0 -6px 12px rgba(0,0,0,.14),inset 0 3px 6px rgba(255,255,255,.65);
+    width:clamp(62px,17vw,86px);aspect-ratio:1;position:relative;flex:0 0 auto;display:block;
+    filter:drop-shadow(0 7px 9px rgba(0,0,0,.5));
   }
-  .die .pip{border-radius:50%;align-self:center;justify-self:center;width:74%;aspect-ratio:1;position:relative;}
-  .die .pip.on::after{content:"";position:absolute;left:18%;top:12%;width:34%;height:26%;
-    border-radius:50%;background:rgba(255,255,255,.75);transform:rotate(-18deg);}
-  .die .q{grid-column:1/4;grid-row:1/4;display:flex;align-items:center;justify-content:center;
-    font-family:Georgia,serif;font-weight:700;font-size:clamp(40px,12vw,58px);}
+  .die svg{width:100%;height:100%;display:block;overflow:visible;}
+  .die .face{stroke:var(--edge);stroke-width:3;stroke-linejoin:round;}
+  .die .face-top{fill:var(--f-top);}
+  .die .face-left{fill:var(--f-left);}
+  .die .face-right{fill:var(--f-right);}
+  .die .pip{fill:var(--pip);}
+  .die .pip-red{fill:var(--pip-red);}
+  .die .pip-side{opacity:.78;}
+  .die .die-q{fill:var(--q);font-family:Georgia,serif;font-weight:700;font-size:27px;}
   .die.rolling{animation:roll .62s cubic-bezier(.3,.7,.4,1);}
   @keyframes roll{
     0%{transform:rotate(0deg) translate(0,0) scale(1);}
@@ -166,46 +168,20 @@
     80%{transform:rotate(335deg) translate(3px,-3px) scale(1.03);}
     100%{transform:rotate(360deg) translate(0,0) scale(1);}
   }
-  .die.skin-default{background:linear-gradient(145deg,#ffffff,#f6ecd9);}
-  .die.skin-default .pip.on{background:radial-gradient(circle at 35% 30%,#55555f,#26262e 70%);
-    box-shadow:0 2px 4px rgba(0,0,0,.25),inset 0 -2px 3px rgba(0,0,0,.35);}
-  .die.skin-default .pip.on.red{width:88%;
-    background:radial-gradient(circle at 35% 30%,#ff8fa3,#e63950 65%,#b3122e);
-    box-shadow:0 3px 6px rgba(179,18,46,.35),inset 0 -3px 5px rgba(120,0,25,.35);}
-  .die.skin-default .q{color:#8a6d1f;}
-
-  .die.skin-gold{background:linear-gradient(145deg,#fff3b0,#f3d97b 30%,#d4af37 58%,#9a7b24 85%,#e8c95c);
-    box-shadow:0 8px 18px rgba(0,0,0,.7),0 0 22px rgba(212,175,55,.5),inset 0 -5px 10px rgba(90,64,5,.45),inset 0 2px 4px rgba(255,255,255,.7);}
-  .die.skin-gold .pip.on{background:#3d2c05;box-shadow:inset 0 1px 3px rgba(0,0,0,.8);}
-  .die.skin-gold .q{color:#5c4408;}
-
-  .die.skin-blackgold{background:linear-gradient(145deg,#3a3a42,#101014 55%,#000);
-    border:2px solid rgba(212,175,55,.9);
-    box-shadow:0 8px 18px rgba(0,0,0,.8),0 0 22px rgba(212,175,55,.45),inset 0 0 18px rgba(212,175,55,.15);}
-  .die.skin-blackgold .pip.on{background:radial-gradient(circle at 35% 30%,#ffe9a3,#d4af37 60%,#8a6d1f);
-    box-shadow:0 0 6px rgba(212,175,55,.8);}
-  .die.skin-blackgold .q{color:var(--gold-light);}
-
-  .die.skin-diamond{background:linear-gradient(145deg,#ffffff,#dff6ff 35%,#a8dcf5 65%,#eafaff);
-    border:2px solid rgba(190,235,255,.95);
-    box-shadow:0 8px 18px rgba(0,0,0,.6),0 0 26px rgba(150,220,255,.75),inset 0 2px 6px rgba(255,255,255,.95),inset 0 -6px 12px rgba(90,170,220,.4);}
-  .die.skin-diamond::after{content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.85) 46%,transparent 60%),
-               radial-gradient(circle at 78% 18%,rgba(255,255,255,.95) 0 3px,transparent 7px),
-               radial-gradient(circle at 18% 82%,rgba(255,255,255,.9) 0 2px,transparent 6px);}
-  .die.skin-diamond .pip.on{background:radial-gradient(circle at 35% 30%,#bfeaff,#2f9fd8 65%,#146a9e);
-    box-shadow:0 0 7px rgba(80,190,245,.9);}
-  .die.skin-diamond .q{color:#146a9e;}
-
-  .die.skin-rosepink{background:linear-gradient(145deg,#ffe3ef,#ffb7d1 35%,#f77fae 65%,#e14e87);
-    border:2px solid rgba(255,214,230,.95);
-    box-shadow:0 8px 18px rgba(0,0,0,.6),0 0 26px rgba(247,127,174,.7),inset 0 2px 6px rgba(255,255,255,.8),inset 0 -6px 12px rgba(160,30,80,.4);}
-  .die.skin-rosepink::after{content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.7) 47%,transparent 60%),
-               radial-gradient(circle at 80% 16%,rgba(255,255,255,.95) 0 3px,transparent 7px);}
-  .die.skin-rosepink .pip.on{background:radial-gradient(circle at 35% 30%,#fff,#ffe9a3 45%,#c9962a);
-    box-shadow:0 0 6px rgba(255,233,163,.9);}
-  .die.skin-rosepink .q{color:#a1124a;}
+  .die.skin-default{--f-top:#ffffff;--f-left:#eae7de;--f-right:#f7f4ec;--edge:#9aa0a6;
+    --pip:#2b2b33;--pip-red:#d81f36;--q:#8a6d1f;}
+  .die.skin-gold{--f-top:#fff0b3;--f-left:#dfb84c;--f-right:#f3d97b;--edge:#9a7b24;
+    --pip:#4a3405;--pip-red:#c8102e;--q:#5c4408;
+    filter:drop-shadow(0 7px 10px rgba(0,0,0,.55)) drop-shadow(0 0 12px rgba(212,175,55,.55));}
+  .die.skin-blackgold{--f-top:#33333d;--f-left:#0e0e12;--f-right:#1e1e26;--edge:#d4af37;
+    --pip:#f3d97b;--pip-red:#ff5b6e;--q:#f3d97b;
+    filter:drop-shadow(0 7px 10px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(212,175,55,.5));}
+  .die.skin-diamond{--f-top:#ffffff;--f-left:#c9ecfb;--f-right:#e8f8ff;--edge:#8fd0ee;
+    --pip:#1b86c4;--pip-red:#e63950;--q:#146a9e;
+    filter:drop-shadow(0 7px 10px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(150,220,255,.8));}
+  .die.skin-rosepink{--f-top:#ffe6f1;--f-left:#f78fb8;--f-right:#ffb7d1;--edge:#e14e87;
+    --pip:#9c6d12;--pip-red:#d81f5e;--q:#a1124a;
+    filter:drop-shadow(0 7px 10px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(247,127,174,.75));}
 
   /* ---------- controls ---------- */
   .controls{padding-top:12px;}
@@ -280,7 +256,7 @@
     display:flex;flex-direction:column;align-items:center;gap:6px;
   }
   .shop-item.equipped{border-color:var(--gold-light);box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(212,175,55,.5);}
-  .shop-item .die{width:72px;}
+  .shop-item .die{width:58px;}
   .shop-item .die .q{font-size:34px;}
   .shop-name{font-weight:800;font-size:14px;letter-spacing:.06em;}
   .shop-price{font-size:13px;color:#e8d9a0;font-variant-numeric:tabular-nums;}
@@ -307,7 +283,7 @@
     .board{gap:6px;padding:10px;}
     .slot{width:clamp(42px,13vw,58px);height:clamp(48px,15vw,64px);font-size:clamp(26px,8vw,36px);}
     .plate{width:min(290px,76vw);}
-    .die{width:clamp(68px,20vw,92px);}
+    .die{width:clamp(54px,15vw,72px);}
     .big-btn{min-height:50px;padding:11px 28px;font-size:16px;}
     .howto{display:none;}
   }
@@ -562,20 +538,48 @@
     return 0;
   }
 
+  // 立体イラスト風サイコロ（SVG）。上面が出目、側面は装飾の目。
+  function topPip(i, red){
+    var r = Math.floor(i/3), c = i%3;
+    var x = 50 + ((c-1) - (r-1)) * 12.7;
+    var y = 30 + ((c-1) + (r-1)) * 7.3;
+    return '<ellipse class="pip' + (red ? " pip-red" : "") + '" cx="' + x.toFixed(1) +
+      '" cy="' + y.toFixed(1) + '" rx="' + (red ? 8.2 : 5.2) + '" ry="' + (red ? 5 : 3.4) + '"/>';
+  }
+  function sidePips(){
+    var out = "";
+    // 左面（装飾: 4つ）
+    [[0.28,0.26],[0.72,0.26],[0.28,0.74],[0.72,0.74]].forEach(function(uv){
+      var x = 12 + uv[0]*38, y = 30 + uv[0]*22 + uv[1]*40;
+      out += '<ellipse class="pip pip-side" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) +
+        '" rx="3.4" ry="4.6" transform="rotate(16 ' + x.toFixed(1) + " " + y.toFixed(1) + ')"/>';
+    });
+    // 右面（装飾: 3つ）
+    [[0.26,0.24],[0.5,0.5],[0.74,0.76]].forEach(function(uv){
+      var x = 50 + uv[0]*38, y = 52 - uv[0]*22 + uv[1]*40;
+      out += '<ellipse class="pip pip-side" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) +
+        '" rx="3.4" ry="4.6" transform="rotate(-16 ' + x.toFixed(1) + " " + y.toFixed(1) + ')"/>';
+    });
+    return out;
+  }
   function renderDie(dieEl, value, skinId){
-    dieEl.className = "die skin-" + skinId;
-    dieEl.innerHTML = "";
+    var rolling = dieEl.classList && dieEl.classList.contains("rolling");
+    dieEl.className = "die skin-" + skinId + (rolling ? " rolling" : "");
+    var top = "";
     if(!value){
-      var q = document.createElement("span");
-      q.className = "q"; q.textContent = "?";
-      dieEl.appendChild(q);
-      return;
+      top = '<text class="die-q" x="50" y="40" text-anchor="middle">?</text>';
+    }else{
+      PIP_MAP[value].forEach(function(i){ top += topPip(i, value === 1); });
     }
-    var on = PIP_MAP[value];
-    for(var i=0;i<9;i++){
-      var pip = document.createElement("span");
-      pip.className = "pip" + (on.indexOf(i) >= 0 ? " on" + (value === 1 ? " red" : "") : "");
-      dieEl.appendChild(pip);
+    dieEl.innerHTML =
+      '<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<polygon class="face face-left" points="12,30 50,52 50,92 12,70"/>' +
+      '<polygon class="face face-right" points="50,52 88,30 88,70 50,92"/>' +
+      '<polygon class="face face-top" points="50,8 88,30 50,52 12,30"/>' +
+      sidePips() + top +
+      "</svg>";
+    if(dieEl.setAttribute){
+      dieEl.setAttribute("aria-label", value ? "サイコロの出目 " + value : "サイコロ");
     }
   }
 
@@ -836,9 +840,7 @@
     var timer = setInterval(function(){
       spins++;
       var v = 1 + Math.floor(Math.random()*6);
-      var rolling = els.die.classList.contains("rolling");
       renderDie(els.die, v, state.equippedDice);
-      if(rolling) els.die.classList.add("rolling");
       if(spins >= 8){
         clearInterval(timer);
         finishRoll();
