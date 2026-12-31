@@ -135,9 +135,10 @@
   .reach-tag.you{color:var(--green);}
   .reach-tag.cpu{color:#ff5b6e;}
 
-  .plate-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;z-index:1;}
+  .plate-row{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;position:relative;z-index:1;}
+  .plate-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;}
   .plate{
-    width:min(308px,80vw);aspect-ratio:1.38;border-radius:50%;
+    width:min(308px,64vw);aspect-ratio:1.38;border-radius:50%;
     display:flex;align-items:center;justify-content:center;
     background:radial-gradient(ellipse at 50% 38%, #4c4c56 0%, #232329 55%, #0c0c0f 100%);
     border:3px solid rgba(212,175,55,.85);
@@ -145,6 +146,40 @@
   }
   .last-result{font-size:18px;font-weight:700;letter-spacing:.14em;color:#f3ead2;min-height:24px;text-shadow:0 1px 3px rgba(0,0,0,.8);}
   .last-result .d{color:#fff;} .last-result .u{color:#ff8296;}
+
+  /* ---------- dealer girl (CPU) ---------- */
+  .dealer{
+    flex:0 0 auto;width:clamp(86px,25vw,118px);
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+  }
+  .dealer-bubble{
+    position:relative;max-width:100%;min-height:30px;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    background:#fffdf5;color:#4a1020;border:2px solid var(--gold);border-radius:12px;
+    padding:3px 7px;font-size:10.5px;font-weight:800;line-height:1.35;
+    box-shadow:0 4px 10px rgba(0,0,0,.45);
+  }
+  .dealer-bubble::after{
+    content:"";position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
+    border:4px solid transparent;border-top:5px solid var(--gold);border-bottom:none;
+  }
+  .dealer svg{width:100%;height:auto;display:block;filter:drop-shadow(0 5px 7px rgba(0,0,0,.5));
+    transition:transform .3s;}
+  .dealer-name{
+    font-size:10px;font-weight:800;letter-spacing:.28em;text-indent:.28em;color:#ffd7e6;
+    text-shadow:0 1px 3px rgba(0,0,0,.85);
+  }
+  .dealer .face-happy,.dealer .face-sad{display:none;}
+  .dealer[data-mood="happy"] .face-happy{display:block;}
+  .dealer[data-mood="happy"] .face-normal{display:none;}
+  .dealer[data-mood="sad"] .face-sad{display:block;}
+  .dealer[data-mood="sad"] .face-normal{display:none;}
+  .dealer .blush{opacity:.4;transition:opacity .25s;}
+  .dealer[data-mood="happy"] .blush{opacity:.9;}
+  .dealer[data-mood="sad"] .blush{opacity:.15;}
+  .dealer[data-mood="happy"] svg{animation:dealerBounce .42s ease-in-out 4 alternate;}
+  @keyframes dealerBounce{from{transform:translateY(0);}to{transform:translateY(-6px);}}
+  .dealer[data-mood="sad"] svg{transform:translateY(4px) rotate(-2deg);}
 
   /* ---------- die & skins (isometric illustration) ---------- */
   .die{
@@ -168,20 +203,24 @@
     80%{transform:rotate(335deg) translate(3px,-3px) scale(1.03);}
     100%{transform:rotate(360deg) translate(0,0) scale(1);}
   }
+  .die .sparkle{fill:#ffffff;opacity:.95;}
   .die.skin-default{--f-top:#ffffff;--f-left:#eae7de;--f-right:#f7f4ec;--edge:#9aa0a6;
     --pip:#2b2b33;--pip-red:#d81f36;--q:#8a6d1f;}
-  .die.skin-gold{--f-top:#fff0b3;--f-left:#dfb84c;--f-right:#f3d97b;--edge:#9a7b24;
-    --pip:#4a3405;--pip-red:#c8102e;--q:#5c4408;
-    filter:drop-shadow(0 7px 10px rgba(0,0,0,.55)) drop-shadow(0 0 12px rgba(212,175,55,.55));}
+  .die.skin-black{--f-top:#3a3a44;--f-left:#101014;--f-right:#22222a;--edge:#55555f;
+    --pip:#ffffff;--pip-red:#ff5b6e;--q:#f3d97b;
+    filter:drop-shadow(0 7px 10px rgba(0,0,0,.65));}
+  .die.skin-silver{--f-top:#ffffff;--f-left:#b9bec9;--f-right:#dde1e8;--edge:#7d8494;
+    --pip:#2b2f3a;--pip-red:#c8102e;--q:#4a5064;
+    filter:drop-shadow(0 7px 10px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(220,228,240,.65));}
+  .die.skin-sparklepink{--f-top:#ffe0ef;--f-left:#f77fb0;--f-right:#ffb7d4;--edge:#e14e87;
+    --pip:#ffffff;--pip-red:#c40e5c;--q:#a1124a;
+    filter:drop-shadow(0 7px 10px rgba(0,0,0,.5)) drop-shadow(0 0 15px rgba(247,127,174,.85));}
   .die.skin-blackgold{--f-top:#33333d;--f-left:#0e0e12;--f-right:#1e1e26;--edge:#d4af37;
     --pip:#f3d97b;--pip-red:#ff5b6e;--q:#f3d97b;
     filter:drop-shadow(0 7px 10px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(212,175,55,.5));}
-  .die.skin-diamond{--f-top:#ffffff;--f-left:#c9ecfb;--f-right:#e8f8ff;--edge:#8fd0ee;
-    --pip:#1b86c4;--pip-red:#e63950;--q:#146a9e;
-    filter:drop-shadow(0 7px 10px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(150,220,255,.8));}
-  .die.skin-rosepink{--f-top:#ffe6f1;--f-left:#f78fb8;--f-right:#ffb7d1;--edge:#e14e87;
-    --pip:#9c6d12;--pip-red:#d81f5e;--q:#a1124a;
-    filter:drop-shadow(0 7px 10px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(247,127,174,.75));}
+  .die.skin-ruby{--f-top:#ff5b74;--f-left:#8f0f2b;--f-right:#c8103c;--edge:#f3d97b;
+    --pip:#ffffff;--pip-red:#ffe9a3;--q:#ffffff;
+    filter:drop-shadow(0 7px 10px rgba(0,0,0,.55)) drop-shadow(0 0 16px rgba(230,30,70,.8));}
 
   /* ---------- controls ---------- */
   .controls{padding-top:12px;}
@@ -197,7 +236,7 @@
   .bet-input-wrap{display:inline-flex;align-items:center;gap:5px;background:var(--panel);
     border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:4px 8px 4px 16px;}
   #betInput{
-    width:62px;background:transparent;border:none;outline:none;color:#fff;
+    width:80px;background:transparent;border:none;outline:none;color:#fff;
     font-size:18px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;font-family:inherit;
   }
   .bet-input-wrap small{color:#e8d9a0;font-size:12px;padding-right:6px;}
@@ -265,7 +304,7 @@
   .shop-state.owned{color:#cbb26a;}
   .shop-btn{
     appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;margin-top:auto;
-    min-height:42px;padding:9px 20px;font-size:14px;font-weight:800;letter-spacing:.08em;
+    min-height:42px;padding:9px 20px;font-size:14px;font-weight:800;letter-spacing:.08em;white-space:nowrap;
     color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 55%,#a8821f);
     border:2px solid #ffe9a3;box-shadow:0 5px 14px rgba(0,0,0,.55);
   }
@@ -284,7 +323,7 @@
     .message{font-size:14px;min-height:20px;margin-bottom:5px;}
     .board{gap:7px;padding:11px 8px;}
     .slot{max-width:57px;}
-    .plate{width:min(272px,74vw);}
+    .plate{width:min(252px,63vw);}
     .die{width:clamp(100px,27vw,114px);}
     .controls{padding-top:8px;}
     .slider-row{padding:3px 6px 0;}
@@ -302,10 +341,19 @@
     .message{margin-bottom:6px;font-size:14px;min-height:19px;}
     .board{gap:6px;padding:10px;}
     .slot{max-width:56px;font-size:clamp(22px,7.5vw,34px);}
-    .plate{width:min(272px,76vw);}
+    .plate{width:min(252px,63vw);}
     .die{width:clamp(92px,26vw,112px);}
     .big-btn{min-height:50px;padding:11px 28px;font-size:16px;}
     .howto{display:none;}
+  }
+  @media (max-width:600px){
+    .shop-modal{padding:14px 12px 12px;}
+    .shop-grid{gap:8px;}
+    .shop-item{padding:10px 8px 10px;gap:4px;}
+    .shop-item .die{width:58px;}
+    .shop-name{font-size:13px;}
+    .shop-btn{min-height:38px;padding:8px 16px;}
+    .shop-note{margin-bottom:9px;}
   }
   @media (max-width:420px){
     .stat{padding:5px 8px;}
@@ -332,8 +380,8 @@
   </header>
 
   <div class="statusbar">
-    <div class="stat"><span class="label">YOUR CHIPS</span><span class="value" id="chipsValue">100<small> 枚</small></span></div>
-    <div class="stat"><span class="label">YOUR BET</span><span class="value" id="betValue">10<small> 枚</small></span></div>
+    <div class="stat"><span class="label">YOUR CHIPS</span><span class="value" id="chipsValue">1,000<small> 枚</small></span></div>
+    <div class="stat"><span class="label">YOUR BET</span><span class="value" id="betValue">100<small> 枚</small></span></div>
   </div>
 
   <div class="history" id="history" aria-label="出目履歴"></div>
@@ -362,9 +410,90 @@
       </section>
     </div>
 
-    <div class="plate-wrap">
-      <div class="plate"><span class="die skin-default" id="die" aria-label="サイコロ"></span></div>
-      <div class="last-result" id="lastResult"></div>
+    <div class="plate-row">
+      <div class="plate-wrap">
+        <div class="plate"><span class="die skin-default" id="die" aria-label="サイコロ"></span></div>
+        <div class="last-result" id="lastResult"></div>
+      </div>
+      <div class="dealer" id="dealer" data-mood="normal" aria-label="CPUディーラー ミミ">
+        <div class="dealer-bubble" id="dealerBubble" aria-live="polite">予想してね♪</div>
+        <svg viewBox="0 0 120 128" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffc2da"/>
+              <stop offset=".55" stop-color="#f77fb0"/>
+              <stop offset="1" stop-color="#e14e87"/>
+            </linearGradient>
+          </defs>
+          <!-- ツインテール -->
+          <path d="M36,32 C15,42 9,76 15,103 C18,117 33,117 34,103 C35,82 33,56 40,42 Z" fill="url(#hairGrad)"/>
+          <path d="M84,32 C105,42 111,76 105,103 C102,117 87,117 86,103 C85,82 87,56 80,42 Z" fill="url(#hairGrad)"/>
+          <circle cx="24" cy="106" r="8" fill="#f77fb0"/>
+          <circle cx="96" cy="106" r="8" fill="#f77fb0"/>
+          <!-- 体（カジノ衣装） -->
+          <rect x="54" y="82" width="12" height="16" rx="5" fill="#ffd9c4"/>
+          <path d="M32,128 C34,107 45,97 60,97 C75,97 86,107 88,128 Z" fill="#191920"/>
+          <path d="M48,99 L60,118 L72,99 C66,96 54,96 48,99 Z" fill="#fffdf5"/>
+          <path d="M60,104 L47,97 L47,111 Z" fill="#c8102e"/>
+          <path d="M60,104 L73,97 L73,111 Z" fill="#c8102e"/>
+          <circle cx="60" cy="104" r="3.6" fill="#d4af37"/>
+          <!-- 顔 -->
+          <circle cx="31" cy="58" r="6" fill="#ffe3d3"/>
+          <circle cx="89" cy="58" r="6" fill="#ffe3d3"/>
+          <ellipse cx="60" cy="57" rx="29" ry="31" fill="#ffe3d3"/>
+          <!-- 前髪・横髪 -->
+          <path d="M31,56 C28,28 43,17 60,17 C77,17 92,28 89,56 C84,41 79,45 75,34 C71,46 65,39 60,32 C55,39 49,46 45,34 C41,45 36,41 31,56 Z" fill="url(#hairGrad)"/>
+          <path d="M32,48 C29,66 30,80 35,90 C38,78 38,62 37,50 Z" fill="url(#hairGrad)"/>
+          <path d="M88,48 C91,66 90,80 85,90 C82,78 82,62 83,50 Z" fill="url(#hairGrad)"/>
+          <path d="M60,17 C57,7 67,4 72,9" fill="none" stroke="#f06292" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- サイコロ髪飾り -->
+          <g transform="translate(90,27) rotate(18)">
+            <path d="M-13,-4 L-4,0 L-13,5 Z" fill="#d4af37"/>
+            <rect x="-10" y="-10" width="20" height="20" rx="5" fill="#fffdf5" stroke="#d4af37" stroke-width="2.2"/>
+            <circle cx="-4.6" cy="-4.6" r="2.3" fill="#d81f36"/>
+            <circle cx="4.6" cy="-4.6" r="2.3" fill="#2b2b33"/>
+            <circle cx="0" cy="0" r="2.3" fill="#2b2b33"/>
+            <circle cx="-4.6" cy="4.6" r="2.3" fill="#2b2b33"/>
+            <circle cx="4.6" cy="4.6" r="2.3" fill="#d81f36"/>
+          </g>
+          <!-- 頬染め -->
+          <ellipse class="blush" cx="41" cy="68" rx="6.5" ry="3.6" fill="#ff9eb8"/>
+          <ellipse class="blush" cx="79" cy="68" rx="6.5" ry="3.6" fill="#ff9eb8"/>
+          <!-- 通常顔 -->
+          <g class="face-normal">
+            <path d="M42,50 Q48,47 54,50" fill="none" stroke="#a04a63" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M66,50 Q72,47 78,50" fill="none" stroke="#a04a63" stroke-width="2.2" stroke-linecap="round"/>
+            <ellipse cx="48" cy="59" rx="3.7" ry="5.2" fill="#3a1c28"/>
+            <ellipse cx="72" cy="59" rx="3.7" ry="5.2" fill="#3a1c28"/>
+            <circle cx="49.4" cy="57" r="1.35" fill="#ffffff"/>
+            <circle cx="73.4" cy="57" r="1.35" fill="#ffffff"/>
+            <path d="M43.5,55 Q48,51.5 52.5,55" fill="none" stroke="#3a1c28" stroke-width="2" stroke-linecap="round"/>
+            <path d="M67.5,55 Q72,51.5 76.5,55" fill="none" stroke="#3a1c28" stroke-width="2" stroke-linecap="round"/>
+            <path d="M55,72 Q60,76.5 65,72" fill="none" stroke="#c24a63" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <!-- 喜び顔 -->
+          <g class="face-happy">
+            <path d="M42,48 Q48,44.5 54,48" fill="none" stroke="#a04a63" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M66,48 Q72,44.5 78,48" fill="none" stroke="#a04a63" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M42,61 Q48,52.5 54,61" fill="none" stroke="#3a1c28" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M66,61 Q72,52.5 78,61" fill="none" stroke="#3a1c28" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M51,70 Q60,84 69,70 Q60,75 51,70 Z" fill="#a12c44"/>
+            <ellipse cx="60" cy="76.5" rx="4.6" ry="2.4" fill="#ff8fab"/>
+            <path d="M24,44 l1.8,4.2 4.2,1.8 -4.2,1.8 -1.8,4.2 -1.8,-4.2 -4.2,-1.8 4.2,-1.8 Z" fill="#f3d97b"/>
+            <path d="M97,58 l1.5,3.5 3.5,1.5 -3.5,1.5 -1.5,3.5 -1.5,-3.5 -3.5,-1.5 3.5,-1.5 Z" fill="#f3d97b"/>
+          </g>
+          <!-- 落ち込み顔 -->
+          <g class="face-sad">
+            <path d="M42,53 L54,47.5" fill="none" stroke="#a04a63" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M78,53 L66,47.5" fill="none" stroke="#a04a63" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M42,58 Q48,63.5 54,58" fill="none" stroke="#3a1c28" stroke-width="3" stroke-linecap="round"/>
+            <path d="M66,58 Q72,63.5 78,58" fill="none" stroke="#3a1c28" stroke-width="3" stroke-linecap="round"/>
+            <path d="M53,77 Q60,70.5 67,77" fill="none" stroke="#c24a63" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M84,64 C87,69 87,72.5 84,74.5 C81,72.5 81,69 84,64 Z" fill="#9fd8f5" opacity=".9"/>
+          </g>
+        </svg>
+        <div class="dealer-name">ミミ</div>
+      </div>
     </div>
   </main>
 
@@ -373,21 +502,21 @@
       <div class="bet-row">
         <span class="bet-label">ベット</span>
         <button type="button" class="quick-btn" data-bet="10">10</button>
-        <button type="button" class="quick-btn" data-bet="50">50</button>
         <button type="button" class="quick-btn" data-bet="100">100</button>
+        <button type="button" class="quick-btn" data-bet="500">500</button>
         <button type="button" class="quick-btn" data-bet="max">MAX</button>
         <span class="bet-input-wrap">
-          <input id="betInput" type="number" inputmode="numeric" min="1" max="100" step="1" value="10" aria-label="ベット額">
+          <input id="betInput" type="number" inputmode="numeric" min="1" max="1000" step="1" value="100" aria-label="ベット額">
           <small>枚</small>
         </span>
       </div>
       <div class="slider-row">
-        <input id="betSlider" type="range" min="1" max="100" step="1" value="10" aria-label="ベット額スライダー">
+        <input id="betSlider" type="range" min="1" max="1000" step="1" value="100" aria-label="ベット額スライダー">
       </div>
     </div>
     <div class="action-row">
       <button type="button" class="big-btn" id="actionBtn">ゲーム開始</button>
-      <button type="button" class="reset-btn" id="resetBtn" hidden>100枚にリセット</button>
+      <button type="button" class="reset-btn" id="resetBtn" hidden>1,000枚にリセット</button>
     </div>
     <p class="howto">出目1〜3はD、4〜6はU。3つのスロットをタップして予想を組み立て、直近3文字が一致したら勝ち、賭け金の2倍が戻ります。CPUの予想はゲーム開始で公開されます。</p>
     <footer>実際のお金は使いません。チップ・戦績・購入ダイスはお使いのブラウザに保存されます。</footer>
@@ -400,43 +529,50 @@
       <h2 class="shop-title">SHOP</h2>
       <button type="button" class="shop-close" id="shopClose" aria-label="閉じる">×</button>
     </div>
-    <p class="shop-chips">所持チップ <b id="shopChips">100</b> 枚</p>
+    <p class="shop-chips">所持チップ <b id="shopChips">1,000</b> 枚</p>
     <p class="shop-note">豪華なダイスを購入して装備できます。購入したダイスは次回も残ります。</p>
     <div class="shop-grid" id="shopGrid">
       <div class="shop-item" data-item="default">
         <span class="die skin-default" data-preview="default"></span>
-        <div class="shop-name">クラシック</div>
+        <div class="shop-name">クラシックホワイト</div>
         <div class="shop-price">最初から所有</div>
         <div class="shop-state" data-state="default"></div>
         <button type="button" class="shop-btn" data-shop-btn="default">装備する</button>
       </div>
-      <div class="shop-item" data-item="gold">
-        <span class="die skin-gold" data-preview="gold"></span>
-        <div class="shop-name">ゴールドダイス</div>
-        <div class="shop-price">1,000 枚</div>
-        <div class="shop-state" data-state="gold"></div>
-        <button type="button" class="shop-btn" data-shop-btn="gold">購入する</button>
+      <div class="shop-item" data-item="black">
+        <span class="die skin-black" data-preview="black"></span>
+        <div class="shop-name">ミッドナイトブラック</div>
+        <div class="shop-price">500 枚</div>
+        <div class="shop-state" data-state="black"></div>
+        <button type="button" class="shop-btn" data-shop-btn="black">購入する</button>
+      </div>
+      <div class="shop-item" data-item="silver">
+        <span class="die skin-silver" data-preview="silver"></span>
+        <div class="shop-name">プラチナシルバー</div>
+        <div class="shop-price">2,000 枚</div>
+        <div class="shop-state" data-state="silver"></div>
+        <button type="button" class="shop-btn" data-shop-btn="silver">購入する</button>
+      </div>
+      <div class="shop-item" data-item="sparklepink">
+        <span class="die skin-sparklepink" data-preview="sparklepink"></span>
+        <div class="shop-name">キラキラピンク</div>
+        <div class="shop-price">5,000 枚</div>
+        <div class="shop-state" data-state="sparklepink"></div>
+        <button type="button" class="shop-btn" data-shop-btn="sparklepink">購入する</button>
       </div>
       <div class="shop-item" data-item="blackgold">
         <span class="die skin-blackgold" data-preview="blackgold"></span>
         <div class="shop-name">ブラックゴールド</div>
-        <div class="shop-price">5,000 枚</div>
+        <div class="shop-price">10,000 枚</div>
         <div class="shop-state" data-state="blackgold"></div>
         <button type="button" class="shop-btn" data-shop-btn="blackgold">購入する</button>
       </div>
-      <div class="shop-item" data-item="diamond">
-        <span class="die skin-diamond" data-preview="diamond"></span>
-        <div class="shop-name">ダイヤモンド</div>
-        <div class="shop-price">10,000 枚</div>
-        <div class="shop-state" data-state="diamond"></div>
-        <button type="button" class="shop-btn" data-shop-btn="diamond">購入する</button>
-      </div>
-      <div class="shop-item" data-item="rosepink">
-        <span class="die skin-rosepink" data-preview="rosepink"></span>
-        <div class="shop-name">ロイヤル・ローズピンク</div>
+      <div class="shop-item" data-item="ruby">
+        <span class="die skin-ruby" data-preview="ruby"></span>
+        <div class="shop-name">ロイヤルルビー</div>
         <div class="shop-price">100,000 枚</div>
-        <div class="shop-state" data-state="rosepink"></div>
-        <button type="button" class="shop-btn" data-shop-btn="rosepink">購入する</button>
+        <div class="shop-state" data-state="ruby"></div>
+        <button type="button" class="shop-btn" data-shop-btn="ruby">購入する</button>
       </div>
     </div>
     <p class="shop-msg" id="shopMsg" role="status" aria-live="polite"></p>
@@ -452,18 +588,30 @@
     1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]
   };
   var DICE_ITEMS = {
-    "default":   { name:"クラシック",             price:0 },
-    "gold":      { name:"ゴールドダイス",         price:1000 },
-    "blackgold": { name:"ブラックゴールド",       price:5000 },
-    "diamond":   { name:"ダイヤモンド",           price:10000 },
-    "rosepink":  { name:"ロイヤル・ローズピンク", price:100000 }
+    "default":     { name:"クラシックホワイト",   price:0 },
+    "black":       { name:"ミッドナイトブラック", price:500 },
+    "silver":      { name:"プラチナシルバー",     price:2000 },
+    "sparklepink": { name:"キラキラピンク",       price:5000 },
+    "blackgold":   { name:"ブラックゴールド",     price:10000 },
+    "ruby":        { name:"ロイヤルルビー",       price:100000 }
   };
-  var DICE_IDS = ["default","gold","blackgold","diamond","rosepink"];
+  var DICE_IDS = ["default","black","silver","sparklepink","blackgold","ruby"];
+  // 旧SHOPアイテム → 新アイテムへの引き継ぎ（価格帯の近いものへ）
+  var LEGACY_DICE_MAP = {
+    "gold": "silver",        // 旧ゴールド(1,000) → 銀(2,000)
+    "diamond": "sparklepink",// 旧ダイヤモンド(10,000) → キラキラピンク(5,000)
+    "rosepink": "ruby"       // 旧ロイヤル・ローズピンク(100,000) → ルビー(100,000)
+    // 旧ブラックゴールドは同名の新ブラックゴールドとしてそのまま引き継ぐ
+  };
+  function migrateDiceId(id){
+    if(DICE_ITEMS[id]) return id;
+    return LEGACY_DICE_MAP[id] || null;
+  }
 
   var els = {};
   ["history","message","chipsValue","betValue","recordValue",
    "betControls","betInput","betSlider","actionBtn","resetBtn",
-   "youPanel","cpuPanel","youHint","cpuHint","die","lastResult",
+   "youPanel","cpuPanel","youHint","cpuHint","die","lastResult","dealer","dealerBubble",
    "shopBtn","shopModal","shopClose","shopChips","shopMsg"].forEach(function(id){
     els[id] = document.getElementById(id);
   });
@@ -483,8 +631,9 @@
   var save = loadSave();
   var state = {
     phase: "setup",           // setup | playing | rolling | finished
+    mood: "normal",           // normal | happy | sad（ディーラー ミミの表情）
     chips: save.chips,
-    bet: save.bet || 10,
+    bet: save.bet || 100,
     playerPick: ["D","D","D"],
     cpuPattern: randomPattern(),
     cpuRevealed: false,
@@ -497,7 +646,7 @@
 
   function loadSave(){
     var fallback = {
-      chips:100, bet:10, stats:{wins:0,losses:0,draws:0},
+      chips:1000, bet:100, stats:{wins:0,losses:0,draws:0},
       ownedDice:["default"], equippedDice:"default"
     };
     try{
@@ -509,14 +658,16 @@
       var owned = ["default"];
       if(Array.isArray(data.ownedDice)){
         data.ownedDice.forEach(function(id){
-          if(DICE_ITEMS[id] && owned.indexOf(id) < 0) owned.push(id);
+          var migrated = migrateDiceId(id);
+          if(migrated && owned.indexOf(migrated) < 0) owned.push(migrated);
         });
       }
-      var equipped = (DICE_ITEMS[data.equippedDice] && owned.indexOf(data.equippedDice) >= 0)
-        ? data.equippedDice : "default";
+      var migratedEquipped = migrateDiceId(data.equippedDice);
+      var equipped = (migratedEquipped && owned.indexOf(migratedEquipped) >= 0)
+        ? migratedEquipped : "default";
       return {
         chips: Math.floor(data.chips),
-        bet: (typeof data.bet === "number") ? Math.floor(data.bet) : 10,
+        bet: (typeof data.bet === "number") ? Math.floor(data.bet) : 100,
         stats: {
           wins: Math.max(0, Math.floor(s.wins||0)),
           losses: Math.max(0, Math.floor(s.losses||0)),
@@ -535,7 +686,7 @@
       }));
     }catch(e){ /* 保存できなくてもゲームは続行 */ }
   }
-  function maxBet(){ return Math.max(0, Math.min(100, state.chips)); }
+  function maxBet(){ return Math.max(0, state.chips); }
   function clampBet(v){
     v = Math.floor(Number(v) || 1);
     var hi = Math.max(1, maxBet());
@@ -586,12 +737,19 @@
     }else{
       PIP_MAP[value].forEach(function(i){ front += frontPip(i, value === 1); });
     }
+    var sparkles = "";
+    if(skinId === "sparklepink" || skinId === "ruby" || skinId === "silver"){
+      sparkles =
+        '<path class="sparkle" d="M30,44 l2,5 5,2 -5,2 -2,5 -2,-5 -5,-2 5,-2 Z"/>' +
+        '<path class="sparkle" d="M82,88 l1.6,4 4,1.6 -4,1.6 -1.6,4 -1.6,-4 -4,-1.6 4,-1.6 Z"/>' +
+        '<path class="sparkle" d="M98,22 l1.4,3.4 3.4,1.4 -3.4,1.4 -1.4,3.4 -1.4,-3.4 -3.4,-1.4 3.4,-1.4 Z"/>';
+    }
     dieEl.innerHTML =
       '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
       '<polygon class="face face-top" points="20,34 38,13 110,13 92,34"/>' +
       '<polygon class="face face-right" points="92,34 110,13 110,85 92,106"/>' +
       '<rect class="face face-left" x="20" y="34" width="72" height="72" rx="13"/>' +
-      sidePips() + front +
+      sidePips() + front + sparkles +
       "</svg>";
     if(dieEl.setAttribute){
       dieEl.setAttribute("aria-label", value ? "サイコロの出目 " + value : "サイコロ");
@@ -610,6 +768,7 @@
     els.betInput.disabled = !setup || state.chips <= 0;
     els.betSlider.disabled = !setup || state.chips <= 0;
     els.betSlider.max = String(Math.max(1, maxBet()));
+    els.betInput.max = String(Math.max(1, maxBet()));
     if(document.activeElement !== els.betInput) els.betInput.value = String(state.bet);
     els.betSlider.value = String(state.bet);
     quickBtns.forEach(function(b){ b.disabled = !setup || state.chips <= 0; });
@@ -703,6 +862,14 @@
     }
     els.resetBtn.hidden = !(state.chips <= 0 && state.phase !== "playing" && state.phase !== "rolling");
 
+    // ディーラー ミミの表情・セリフ
+    els.dealer.dataset.mood = state.mood;
+    els.dealerBubble.textContent =
+      state.mood === "happy" ? "やったね！おめでとう♪" :
+      state.mood === "sad" ? "ざんねん…次こそ！" :
+      state.phase === "playing" || state.phase === "rolling" ? "どきどき…！" :
+      state.phase === "finished" ? "引き分けだね" : "予想してね♪";
+
     renderShop();
   }
 
@@ -722,7 +889,7 @@
         ui.btn.className = "shop-btn equip";
         ui.btn.disabled = true;
       }else if(owned){
-        ui.state.textContent = "購入済み";
+        ui.state.textContent = id === "default" ? "所有中" : "購入済み";
         ui.state.className = "shop-state owned";
         ui.btn.textContent = "装備する";
         ui.btn.className = "shop-btn equip";
@@ -730,7 +897,7 @@
       }else{
         ui.state.textContent = "";
         ui.state.className = "shop-state";
-        ui.btn.textContent = item.price.toLocaleString("ja-JP") + "枚で購入";
+        ui.btn.textContent = "購入する";
         ui.btn.className = "shop-btn";
         ui.btn.disabled = state.chips < item.price;
       }
@@ -781,8 +948,9 @@
   });
   els.resetBtn.addEventListener("click", function(){
     if(state.phase === "playing" || state.phase === "rolling") return;
-    state.chips = 100;
+    state.chips = 1000;
     state.bet = clampBet(state.bet);
+    state.mood = "normal";
     state.phase = "setup";
     state.history = [];
     state.cpuPattern = randomPattern();
@@ -838,6 +1006,7 @@
     state.chips -= state.bet;
     state.history = [];
     state.cpuRevealed = true;
+    state.mood = "normal";
     state.phase = "playing";
     persist();
     setMessage("CPUの予想は " + state.cpuPattern + " ― YOU " + playerPattern() + "、サイコロを振ろう！");
@@ -878,15 +1047,18 @@
       state.phase = "finished";
       state.chips += state.bet;
       state.stats.draws++;
+      state.mood = "normal";
       setMessage("引き分け！ " + last3 + " 完成 ― 賭け金 " + state.bet + " 枚を返金", "draw");
     }else if(youWin){
       state.phase = "finished";
       state.chips += state.bet * 2;
       state.stats.wins++;
+      state.mood = "happy";
       setMessage("勝利！ " + last3 + " 完成 ― " + (state.bet*2) + " 枚払い戻し", "win");
     }else if(cpuWin){
       state.phase = "finished";
       state.stats.losses++;
+      state.mood = "sad";
       setMessage("敗北… CPUの " + last3 + " が先に完成", "lose");
     }else{
       state.phase = "playing";
@@ -902,6 +1074,7 @@
   }
 
   function nextGame(){
+    state.mood = "normal";
     state.phase = "setup";
     state.history = [];
     state.cpuPattern = randomPattern();

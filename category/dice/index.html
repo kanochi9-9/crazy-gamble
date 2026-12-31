@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ダイスゲーム | CRAZY GAMBLE</title>
+<meta name="description" content="サイコロの出目で勝負するゲーム">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 22%,#5c1016 0%,#22060a 52%,#000 100%);color:#fff;
+ font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;padding:26px 16px 34px}
+.wrap{width:min(640px,100%)}
+.topbar{display:flex;align-items:center;min-height:40px}
+.back{display:inline-block;text-decoration:none;color:#f5d67b;border:1.5px solid #c9a227;border-radius:999px;
+ padding:7px 16px;font-size:14px;font-weight:700;background:rgba(0,0,0,.45)}
+.back:hover{background:rgba(201,162,39,.2)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,9vw,58px);letter-spacing:.1em;color:#f5d67b;
+ text-shadow:0 2px 0 #8a6d1f,0 6px 24px rgba(0,0,0,.85);text-align:center;line-height:1.15}
+.sub{margin-top:8px;color:#e8dcc0;letter-spacing:.34em;text-indent:.34em;font-size:12px;text-align:center}
+.lead{margin:16px auto 0;max-width:520px;text-align:center;color:#f3ead2;font-size:14px;line-height:1.8}
+.cat-head{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:2px}
+.cat-head .icon{width:118px;height:92px}
+.cat-head h1{font-size:clamp(28px,8vw,42px);margin-top:4px}
+.grid{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+a.card{display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#fff;
+ background:linear-gradient(165deg,#7a121c,#2c0409);border:2px solid #c9a227;border-radius:18px;padding:18px 10px 16px;
+ box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 0 1px rgba(245,214,123,.3);transition:transform .15s,box-shadow .15s}
+a.card:hover,a.card:focus{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 18px rgba(201,162,39,.5)}
+.card .icon{width:104px;height:80px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.card .name{margin-top:10px;font-size:19px;font-weight:800;letter-spacing:.06em;color:#f5d67b}
+.card .count{margin-top:5px;font-size:12.5px;color:#e8dcc0;letter-spacing:.12em}
+.card .names{margin-top:7px;font-size:11.5px;line-height:1.65;color:#d8c9a3}
+.all{margin-top:30px}
+.all h2{text-align:center;font-size:14px;letter-spacing:.3em;text-indent:.3em;color:#f5d67b;font-weight:800}
+.all .chips{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.all a{color:#f3ead2;text-decoration:none;font-size:13px;font-weight:700;border:1.5px solid rgba(201,162,39,.75);
+ border-radius:999px;padding:8px 15px;background:rgba(0,0,0,.45)}
+.all a:hover{background:rgba(201,162,39,.22)}
+.games{margin-top:24px;display:grid;gap:14px}
+a.game{display:flex;align-items:center;gap:15px;text-decoration:none;color:#fff;
+ background:linear-gradient(160deg,#7a121c,#33050b);border:2px solid #c9a227;border-radius:18px;padding:15px 16px;
+ box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 0 1px rgba(245,214,123,.3);transition:transform .15s,box-shadow .15s}
+a.game:hover,a.game:focus{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 18px rgba(201,162,39,.5)}
+.game .icon{flex:0 0 auto;width:92px;height:72px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.game .body{flex:1 1 auto;min-width:0}
+.game .name{font-family:Georgia,serif;font-size:clamp(17px,5vw,23px);white-space:nowrap;letter-spacing:.05em;color:#f5d67b;font-weight:700}
+.game .desc{margin-top:5px;font-size:13px;line-height:1.65;color:#f3ead2}
+.game .play{flex:0 0 auto;background:linear-gradient(180deg,#ffe9a3,#c9a227);color:#241a02;font-weight:800;
+ padding:9px 17px;border-radius:999px;font-size:14px;box-shadow:0 5px 14px rgba(0,0,0,.5)}
+@media(max-width:400px){.game{gap:11px;padding:13px 12px}.game .icon{width:76px;height:60px}.game .play{padding:8px 13px}}
+footer{margin-top:36px;font-size:12px;color:#b9a888;text-align:center;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar"><a class="back" href="../../">← トップ</a></div>
+<header class="cat-head"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><polygon points="26,26 60,43.68 60,74.96000000000001 26,57.28" fill="#e7e2d4" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="60,43.68 94,26 94,57.28 60,74.96000000000001" fill="#f6f2e7" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="60,8.32 94,26 60,43.68 26,26" fill="#ffffff" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="41.3" cy="36.9" rx="3.1" ry="4.4" fill="#26262e" opacity=".8"/><ellipse cx="50.5" cy="45.4" rx="3.1" ry="4.4" fill="#26262e" opacity=".8"/><ellipse cx="71.9" cy="35.4" rx="3.1" ry="4.4" fill="#26262e" opacity=".65"/><ellipse cx="80.4" cy="43.2" rx="3.1" ry="4.4" fill="#26262e" opacity=".65"/><ellipse cx="41.0" cy="26.0" rx="3.9" ry="2.3" fill="#26262e"/><ellipse cx="60.0" cy="16.1" rx="3.9" ry="2.3" fill="#26262e"/><ellipse cx="60.0" cy="26.0" rx="3.9" ry="2.3" fill="#26262e"/><ellipse cx="60.0" cy="35.9" rx="3.9" ry="2.3" fill="#26262e"/><ellipse cx="79.0" cy="26.0" rx="3.9" ry="2.3" fill="#26262e"/></svg><h1>ダイスゲーム</h1><p class="lead">サイコロの出目で勝負するゲーム（全3ゲーム）</p></header>
+<main class="games">
+<a class="game" href="../../three-hit-dice/"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><polygon points="22,24 52,39.6 52,67.2 22,51.6" fill="#e7e2d4" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="52,39.6 82,24 82,51.6 52,67.2" fill="#f6f2e7" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="52,8.399999999999999 82,24 52,39.6 22,24" fill="#ffffff" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="35.5" cy="33.7" rx="2.7" ry="3.9" fill="#26262e" opacity=".8"/><ellipse cx="43.6" cy="41.1" rx="2.7" ry="3.9" fill="#26262e" opacity=".8"/><ellipse cx="62.5" cy="32.3" rx="2.7" ry="3.9" fill="#26262e" opacity=".65"/><ellipse cx="70.0" cy="39.2" rx="2.7" ry="3.9" fill="#26262e" opacity=".65"/><ellipse cx="35.3" cy="24.0" rx="3.5" ry="2.0" fill="#26262e"/><ellipse cx="52.0" cy="24.0" rx="3.5" ry="2.0" fill="#26262e"/><ellipse cx="68.7" cy="24.0" rx="3.5" ry="2.0" fill="#26262e"/><rect x="76" y="34" width="30" height="30" rx="8" fill="#17171c" stroke="#c9a227" stroke-width="2.4"/><text x="91" y="57" text-anchor="middle" font-family="Georgia,serif" font-size="19" font-weight="700" fill="#fff">D</text><rect x="82" y="58" width="30" height="30" rx="8" fill="#a11224" stroke="#f5d67b" stroke-width="2.4"/><text x="97" y="81" text-anchor="middle" font-family="Georgia,serif" font-size="19" font-weight="700" fill="#fff">U</text></svg><span class="body"><span class="name">THREE HIT DICE</span><span class="desc" style="display:block">出目をDとUに変換し、3文字の予想をCPUより先に完成させよう。</span></span><span class="play">遊ぶ</span></a>
+<a class="game" href="../../chinchiro/"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><polygon points="13,30 36,41.96 36,63.120000000000005 13,51.16" fill="#e7e2d4" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="36,41.96 59,30 59,51.16 36,63.120000000000005" fill="#f6f2e7" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="36,18.04 59,30 36,41.96 13,30" fill="#ffffff" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="23.4" cy="37.4" rx="2.1" ry="3.0" fill="#26262e" opacity=".8"/><ellipse cx="29.6" cy="43.1" rx="2.1" ry="3.0" fill="#26262e" opacity=".8"/><ellipse cx="44.0" cy="36.3" rx="2.1" ry="3.0" fill="#26262e" opacity=".65"/><ellipse cx="49.8" cy="41.6" rx="2.1" ry="3.0" fill="#26262e" opacity=".65"/><ellipse cx="36.0" cy="30.0" rx="3.9" ry="2.3" fill="#d81f36"/><polygon points="61,30 84,41.96 84,63.120000000000005 61,51.16" fill="#e7e2d4" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="84,41.96 107,30 107,51.16 84,63.120000000000005" fill="#f6f2e7" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="84,18.04 107,30 84,41.96 61,30" fill="#ffffff" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="71.3" cy="37.4" rx="2.1" ry="3.0" fill="#26262e" opacity=".8"/><ellipse cx="77.6" cy="43.1" rx="2.1" ry="3.0" fill="#26262e" opacity=".8"/><ellipse cx="92.0" cy="36.3" rx="2.1" ry="3.0" fill="#26262e" opacity=".65"/><ellipse cx="97.8" cy="41.6" rx="2.1" ry="3.0" fill="#26262e" opacity=".65"/><ellipse cx="84.0" cy="30.0" rx="3.9" ry="2.3" fill="#d81f36"/><polygon points="35,16 60,29.0 60,52.0 35,39.0" fill="#e7e2d4" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="60,29.0 85,16 85,39.0 60,52.0" fill="#f6f2e7" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="60,3.0 85,16 60,29.0 35,16" fill="#ffffff" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="46.2" cy="24.0" rx="2.2" ry="3.2" fill="#26262e" opacity=".8"/><ellipse cx="53.0" cy="30.3" rx="2.2" ry="3.2" fill="#26262e" opacity=".8"/><ellipse cx="68.8" cy="22.9" rx="2.2" ry="3.2" fill="#26262e" opacity=".65"/><ellipse cx="75.0" cy="28.6" rx="2.2" ry="3.2" fill="#26262e" opacity=".65"/><ellipse cx="60.0" cy="16.0" rx="4.2" ry="2.5" fill="#d81f36"/></svg><span class="body"><span class="name">チンチロリン</span><span class="desc" style="display:block">サイコロ3個の役でCPUと勝負。ピンゾロは5倍配当。</span></span><span class="play">遊ぶ</span></a>
+<a class="game" href="../../dai-sho/"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><polygon points="12,26 38,39.519999999999996 38,63.44 12,49.92" fill="#e7e2d4" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="38,39.519999999999996 64,26 64,49.92 38,63.44" fill="#f6f2e7" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="38,12.48 64,26 38,39.519999999999996 12,26" fill="#ffffff" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="23.7" cy="34.4" rx="2.3" ry="3.4" fill="#26262e" opacity=".8"/><ellipse cx="30.7" cy="40.8" rx="2.3" ry="3.4" fill="#26262e" opacity=".8"/><ellipse cx="47.1" cy="33.2" rx="2.3" ry="3.4" fill="#26262e" opacity=".65"/><ellipse cx="53.6" cy="39.2" rx="2.3" ry="3.4" fill="#26262e" opacity=".65"/><ellipse cx="23.2" cy="25.3" rx="3.0" ry="1.7" fill="#26262e"/><ellipse cx="36.7" cy="18.3" rx="3.0" ry="1.7" fill="#26262e"/><ellipse cx="31.2" cy="29.5" rx="3.0" ry="1.7" fill="#26262e"/><ellipse cx="44.8" cy="22.5" rx="3.0" ry="1.7" fill="#26262e"/><ellipse cx="39.3" cy="33.7" rx="3.0" ry="1.7" fill="#26262e"/><ellipse cx="52.8" cy="26.7" rx="3.0" ry="1.7" fill="#26262e"/><polygon points="58,26 84,39.519999999999996 84,63.44 58,49.92" fill="#e7e2d4" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="84,39.519999999999996 110,26 110,49.92 84,63.44" fill="#f6f2e7" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="84,12.48 110,26 84,39.519999999999996 58,26" fill="#ffffff" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="69.7" cy="34.4" rx="2.3" ry="3.4" fill="#26262e" opacity=".8"/><ellipse cx="76.7" cy="40.8" rx="2.3" ry="3.4" fill="#26262e" opacity=".8"/><ellipse cx="93.1" cy="33.2" rx="2.3" ry="3.4" fill="#26262e" opacity=".65"/><ellipse cx="99.6" cy="39.2" rx="2.3" ry="3.4" fill="#26262e" opacity=".65"/><ellipse cx="70.5" cy="26.0" rx="3.0" ry="1.7" fill="#26262e"/><ellipse cx="97.5" cy="26.0" rx="3.0" ry="1.7" fill="#26262e"/><text x="26" y="86" font-size="17" font-weight="800" fill="#f5d67b">大</text><text x="82" y="86" font-size="17" font-weight="800" fill="#ff8296">小</text></svg><span class="body"><span class="name">大小</span><span class="desc" style="display:block">サイコロ3個の合計が大か小かを予想するシンプル勝負。</span></span><span class="play">遊ぶ</span></a>
+</main>
+<footer>実際のお金は使いません。チップや購入アイテムはお使いのブラウザに保存されます。</footer>
+</div>
+</body>
+</html>

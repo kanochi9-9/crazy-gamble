@@ -4,57 +4,72 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CRAZY GAMBLE</title>
-<meta name="description" content="赤・黒・金・白のカジノ風ミニゲーム集。実際のお金は使いません。">
+<meta name="description" content="赤・黒・金のカジノ風ミニゲーム全10種。実際のお金は使いません。">
+<meta property="og:title" content="CRAZY GAMBLE | 全10種 カジノミニゲーム">
+<meta property="og:description" content="ブラックジャック、バカラ、ルーレット、チンチロリンほか全10種。スマホで遊べる赤・黒・金のカジノ風ミニゲーム。実際のお金は使いません。">
+<meta property="og:image" content="https://kanochi9-9.github.io/crazy-gamble/og.png">
+<meta property="og:url" content="https://kanochi9-9.github.io/crazy-gamble/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    min-height: 100vh;
-    background: radial-gradient(ellipse at 50% 30%, #4a0d12 0%, #1a0507 55%, #000 100%);
-    color: #fff;
-    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-    display: flex; flex-direction: column; align-items: center;
-    padding: 48px 20px;
-  }
-  h1 {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(34px, 8vw, 64px);
-    letter-spacing: .12em;
-    color: #f5d67b;
-    text-shadow: 0 2px 0 #8a6d1f, 0 6px 24px rgba(0,0,0,.8);
-    text-align: center;
-  }
-  .sub { margin-top: 10px; color: #e8dcc0; letter-spacing: .3em; font-size: 13px; text-align: center; }
-  .games { margin-top: 44px; width: min(560px, 100%); display: grid; gap: 18px; }
-  a.game {
-    display: block; text-decoration: none; color: #fff;
-    background: linear-gradient(160deg, #7a121c, #3d060c);
-    border: 2px solid #c9a227; border-radius: 16px;
-    padding: 26px 28px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.6), inset 0 0 0 1px rgba(245,214,123,.35);
-    transition: transform .15s ease, box-shadow .15s ease;
-  }
-  a.game:hover, a.game:focus { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(0,0,0,.7), 0 0 18px rgba(201,162,39,.45); }
-  .game .name { font-family: Georgia, serif; font-size: 28px; letter-spacing: .08em; color: #f5d67b; }
-  .game .desc { margin-top: 8px; font-size: 14px; line-height: 1.7; color: #f3ead2; }
-  .game .play { margin-top: 14px; display: inline-block; background: #c9a227; color: #1a0507; font-weight: 700; padding: 8px 22px; border-radius: 999px; font-size: 14px; }
-  footer { margin-top: 48px; font-size: 12px; color: #b9a888; text-align: center; line-height: 1.8; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 22%,#5c1016 0%,#22060a 52%,#000 100%);color:#fff;
+ font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;padding:26px 16px 34px}
+.wrap{width:min(640px,100%)}
+.topbar{display:flex;align-items:center;min-height:40px}
+.back{display:inline-block;text-decoration:none;color:#f5d67b;border:1.5px solid #c9a227;border-radius:999px;
+ padding:7px 16px;font-size:14px;font-weight:700;background:rgba(0,0,0,.45)}
+.back:hover{background:rgba(201,162,39,.2)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,9vw,58px);letter-spacing:.1em;color:#f5d67b;
+ text-shadow:0 2px 0 #8a6d1f,0 6px 24px rgba(0,0,0,.85);text-align:center;line-height:1.15}
+.sub{margin-top:8px;color:#e8dcc0;letter-spacing:.34em;text-indent:.34em;font-size:12px;text-align:center}
+.lead{margin:16px auto 0;max-width:520px;text-align:center;color:#f3ead2;font-size:14px;line-height:1.8}
+.cat-head{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:2px}
+.cat-head .icon{width:118px;height:92px}
+.cat-head h1{font-size:clamp(28px,8vw,42px);margin-top:4px}
+.grid{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+a.card{display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#fff;
+ background:linear-gradient(165deg,#7a121c,#2c0409);border:2px solid #c9a227;border-radius:18px;padding:18px 10px 16px;
+ box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 0 1px rgba(245,214,123,.3);transition:transform .15s,box-shadow .15s}
+a.card:hover,a.card:focus{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 18px rgba(201,162,39,.5)}
+.card .icon{width:104px;height:80px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.card .name{margin-top:10px;font-size:19px;font-weight:800;letter-spacing:.06em;color:#f5d67b}
+.card .count{margin-top:5px;font-size:12.5px;color:#e8dcc0;letter-spacing:.12em}
+.card .names{margin-top:7px;font-size:11.5px;line-height:1.65;color:#d8c9a3}
+.all{margin-top:30px}
+.all h2{text-align:center;font-size:14px;letter-spacing:.3em;text-indent:.3em;color:#f5d67b;font-weight:800}
+.all .chips{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.all a{color:#f3ead2;text-decoration:none;font-size:13px;font-weight:700;border:1.5px solid rgba(201,162,39,.75);
+ border-radius:999px;padding:8px 15px;background:rgba(0,0,0,.45)}
+.all a:hover{background:rgba(201,162,39,.22)}
+.games{margin-top:24px;display:grid;gap:14px}
+a.game{display:flex;align-items:center;gap:15px;text-decoration:none;color:#fff;
+ background:linear-gradient(160deg,#7a121c,#33050b);border:2px solid #c9a227;border-radius:18px;padding:15px 16px;
+ box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 0 1px rgba(245,214,123,.3);transition:transform .15s,box-shadow .15s}
+a.game:hover,a.game:focus{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 18px rgba(201,162,39,.5)}
+.game .icon{flex:0 0 auto;width:92px;height:72px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.game .body{flex:1 1 auto;min-width:0}
+.game .name{font-family:Georgia,serif;font-size:clamp(17px,5vw,23px);white-space:nowrap;letter-spacing:.05em;color:#f5d67b;font-weight:700}
+.game .desc{margin-top:5px;font-size:13px;line-height:1.65;color:#f3ead2}
+.game .play{flex:0 0 auto;background:linear-gradient(180deg,#ffe9a3,#c9a227);color:#241a02;font-weight:800;
+ padding:9px 17px;border-radius:999px;font-size:14px;box-shadow:0 5px 14px rgba(0,0,0,.5)}
+@media(max-width:400px){.game{gap:11px;padding:13px 12px}.game .icon{width:76px;height:60px}.game .play{padding:8px 13px}}
+footer{margin-top:36px;font-size:12px;color:#b9a888;text-align:center;line-height:1.8}
 </style>
 </head>
 <body>
-  <h1>CRAZY GAMBLE</h1>
-  <p class="sub">CASINO MINI GAMES</p>
-  <main class="games">
-    <a class="game" href="blackjack/">
-      <div class="name">BLACKJACK</div>
-      <p class="desc">ディーラーと21を競うカード勝負。ベット額は自由に選べて、貯めたチップで豪華なカードを買えるSHOP付き。</p>
-      <span class="play">遊ぶ</span>
-    </a>
-    <a class="game" href="three-hit-dice/">
-      <div class="name">THREE HIT DICE</div>
-      <p class="desc">サイコロの出目をDとUに変換し、3文字のパターンを予想してCPUと競う予測ゲーム。先に予想を完成させた方が勝ち。</p>
-      <span class="play">遊ぶ</span>
-    </a>
-  </main>
-  <footer>実際のお金は使いません。チップや購入カードはお使いのブラウザに保存されます。</footer>
+<div class="wrap">
+<h1>CRAZY GAMBLE</h1>
+<p class="sub">CASINO MINI GAMES</p>
+<p class="lead">赤・黒・金のカジノ風ミニゲーム全10種。<br>遊びたいカテゴリを選んでください。</p>
+<main class="grid">
+<a class="card" href="category/dice/"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><polygon points="26,26 60,43.68 60,74.96000000000001 26,57.28" fill="#e7e2d4" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="60,43.68 94,26 94,57.28 60,74.96000000000001" fill="#f6f2e7" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><polygon points="60,8.32 94,26 60,43.68 26,26" fill="#ffffff" stroke="#9aa0a6" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="41.3" cy="36.9" rx="3.1" ry="4.4" fill="#26262e" opacity=".8"/><ellipse cx="50.5" cy="45.4" rx="3.1" ry="4.4" fill="#26262e" opacity=".8"/><ellipse cx="71.9" cy="35.4" rx="3.1" ry="4.4" fill="#26262e" opacity=".65"/><ellipse cx="80.4" cy="43.2" rx="3.1" ry="4.4" fill="#26262e" opacity=".65"/><ellipse cx="41.0" cy="26.0" rx="3.9" ry="2.3" fill="#26262e"/><ellipse cx="60.0" cy="16.1" rx="3.9" ry="2.3" fill="#26262e"/><ellipse cx="60.0" cy="26.0" rx="3.9" ry="2.3" fill="#26262e"/><ellipse cx="60.0" cy="35.9" rx="3.9" ry="2.3" fill="#26262e"/><ellipse cx="79.0" cy="26.0" rx="3.9" ry="2.3" fill="#26262e"/></svg><span class="name">ダイスゲーム</span><span class="count">全3ゲーム</span><span class="names">THREE HIT DICE・チンチロリン・大小</span></a>
+<a class="card" href="category/card/"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><g transform="rotate(-14 43 47)"><rect x="24" y="20" width="38" height="54" rx="6" fill="#fffdf5" stroke="#c9a227" stroke-width="2"/><text x="31" y="37" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#26262e">A</text><text x="43" y="62" text-anchor="middle" font-size="21" fill="#26262e">♠</text></g><g transform="rotate(12 77 43)"><rect x="58" y="16" width="38" height="54" rx="6" fill="#fffdf5" stroke="#c9a227" stroke-width="2"/><text x="65" y="33" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#c8102e">K</text><text x="77" y="58" text-anchor="middle" font-size="21" fill="#c8102e">♥</text></g></svg><span class="name">トランプゲーム</span><span class="count">全4ゲーム</span><span class="names">BLACKJACK・バカラ・ドラゴンタイガー・ビデオポーカー</span></a>
+<a class="card" href="category/table/"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><path d="M60,46 L60.0,8.0 A38,38 0 0 1 79.0,13.1 Z" fill="#17171c" stroke="#c9a227" stroke-width="1.2"/><path d="M60,46 L79.0,13.1 A38,38 0 0 1 92.9,27.0 Z" fill="#c8102e" stroke="#c9a227" stroke-width="1.2"/><path d="M60,46 L92.9,27.0 A38,38 0 0 1 98.0,46.0 Z" fill="#17171c" stroke="#c9a227" stroke-width="1.2"/><path d="M60,46 L98.0,46.0 A38,38 0 0 1 92.9,65.0 Z" fill="#c8102e" stroke="#c9a227" stroke-width="1.2"/><path d="M60,46 L92.9,65.0 A38,38 0 0 1 79.0,78.9 Z" fill="#17171c" stroke="#c9a227" stroke-width="1.2"/><path d="M60,46 L79.0,78.9 A38,38 0 0 1 60.0,84.0 Z" fill="#c8102e" stroke="#c9a227" stroke-width="1.2"/><path d="M60,46 L60.0,84.0 A38,38 0 0 1 41.0,78.9 Z" fill="#17171c" stroke="#c9a227" stroke-width="1.2"/><path d="M60,46 L41.0,78.9 A38,38 0 0 1 27.1,65.0 Z" fill="#c8102e" stroke="#c9a227" stroke-width="1.2"/><path d="M60,46 L27.1,65.0 A38,38 0 0 1 22.0,46.0 Z" fill="#17171c" stroke="#c9a227" stroke-width="1.2"/><path d="M60,46 L22.0,46.0 A38,38 0 0 1 27.1,27.0 Z" fill="#c8102e" stroke="#c9a227" stroke-width="1.2"/><path d="M60,46 L27.1,27.0 A38,38 0 0 1 41.0,13.1 Z" fill="#17171c" stroke="#c9a227" stroke-width="1.2"/><path d="M60,46 L41.0,13.1 A38,38 0 0 1 60.0,8.0 Z" fill="#c8102e" stroke="#c9a227" stroke-width="1.2"/><circle cx="60" cy="46" r="38" fill="none" stroke="#f5d67b" stroke-width="3.5"/><circle cx="60" cy="46" r="16.0" fill="#2c0409" stroke="#c9a227" stroke-width="2.5"/><circle cx="60" cy="46" r="5.3" fill="#f5d67b"/><circle cx="89.6" cy="25.1" r="5" fill="#fff" stroke="#999" stroke-width="1"/></svg><span class="name">テーブルゲーム</span><span class="count">全1ゲーム</span><span class="names">ルーレット</span></a>
+<a class="card" href="category/mind/"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><path d="M14,30 Q60,8 106,30 Q104,58 78,64 Q60,68 42,64 Q16,58 14,30 Z" fill="#17171c" stroke="#c9a227" stroke-width="3"/><ellipse cx="40" cy="40" rx="13" ry="7.5" fill="#f5d67b"/><ellipse cx="80" cy="40" rx="13" ry="7.5" fill="#f5d67b"/><circle cx="40" cy="40" r="3.6" fill="#17171c"/><circle cx="80" cy="40" r="3.6" fill="#17171c"/><path d="M46,74 Q60,82 74,74" fill="none" stroke="#c8102e" stroke-width="3.4" stroke-linecap="round"/></svg><span class="name">心理戦</span><span class="count">全2ゲーム</span><span class="names">ハイ＆ロー・インディアンポーカー</span></a>
+</main>
+<section class="all"><h2>ALL GAMES</h2><div class="chips"><a href="three-hit-dice/">THREE HIT DICE</a><a href="chinchiro/">チンチロリン</a><a href="dai-sho/">大小</a><a href="blackjack/">BLACKJACK</a><a href="baccarat/">バカラ</a><a href="dragon-tiger/">ドラゴンタイガー</a><a href="video-poker/">ビデオポーカー</a><a href="roulette/">ルーレット</a><a href="high-low/">ハイ＆ロー</a><a href="indian-poker/">インディアンポーカー</a></div></section>
+<footer>実際のお金は使いません。チップや購入アイテムはお使いのブラウザに保存されます。</footer>
+</div>
 </body>
 </html>

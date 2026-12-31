@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>BLACKJACK | カジノ風ブラックジャック</title>
-<meta name="description" content="赤・黒・金・白のカジノ風ブラックジャック。ベット額自由選択、豪華カードSHOP、ブラウザ保存対応。実際のお金は使いません。">
+<meta name="description" content="赤・黒・金・白のカジノ風ブラックジャック。ベット額自由選択、500〜100,000枚の豪華カードSHOP、ブラウザ保存対応。実際のお金は使いません。">
 <style>
   :root{
     --gold:#d4af37; --gold-light:#f3d97b; --gold-dark:#8a6d1f;
@@ -109,6 +109,26 @@
     width:76px;height:108px;border:2px dashed rgba(255,238,192,.45);border-radius:10px;
     display:flex;align-items:center;justify-content:center;color:rgba(255,238,192,.65);font-size:22px;
   }
+
+  /* ---------- dealer girl ---------- */
+  .dealer-row{display:flex;align-items:center;justify-content:center;}
+  .dealer-row .hand{flex:1 1 auto;min-width:0;}
+  .dealer-spacer{flex:0 0 92px;}
+  .dealer-girl{
+    flex:0 0 92px;width:92px;text-align:center;line-height:0;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,.55));
+  }
+  .dealer-girl svg{width:92px;height:auto;display:block;margin:0 auto;}
+  .dealer-girl .face-normal{display:block;}
+  .dealer-girl .face-happy,.dealer-girl .face-sad{display:none;}
+  .dealer-girl[data-mood="happy"] .face-normal,
+  .dealer-girl[data-mood="sad"] .face-normal{display:none;}
+  .dealer-girl[data-mood="happy"] .face-happy{display:block;}
+  .dealer-girl[data-mood="sad"] .face-sad{display:block;}
+  .dealer-girl[data-mood="happy"] svg{animation:girl-bounce .55s ease-in-out 3;}
+  .dealer-girl[data-mood="sad"] svg{transform:translateY(3px) rotate(-1.5deg);}
+  @keyframes girl-bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+
   .divider{
     display:flex;align-items:center;gap:12px;margin:8px auto;max-width:520px;
     color:#ffeec0;font-size:11px;letter-spacing:.3em;text-indent:.3em;
@@ -161,22 +181,39 @@
     font-size:34px;color:rgba(243,217,123,.95);text-shadow:0 1px 3px rgba(0,0,0,.7);
   }
 
-  /* --- luxurious themes: front --- */
-  .playing-card.theme-golden{
-    background:linear-gradient(155deg,#fff3b0 0%,#e9c44c 38%,#b8860b 72%,#f3d97b 100%);
-    border:2px solid #8a6d1f;color:#3a2703;
-    box-shadow:inset 0 0 0 2px rgba(255,248,200,.75),0 5px 14px rgba(0,0,0,.6);
+  /* --- shop themes: front --- */
+  /* 500: simple black */
+  .playing-card.theme-noir{
+    background:linear-gradient(155deg,#2e2e35 0%,#101014 60%,#1d1d23 100%);
+    border:2px solid #55565e;color:#f2f2f2;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.14),0 5px 12px rgba(0,0,0,.6);
   }
-  .playing-card.theme-golden .suit-red{color:#8f0f1d;}
-  .playing-card.theme-golden .suit-black{color:#2c1e02;}
+  .playing-card.theme-noir .suit-red{color:#ff5d73;}
+  .playing-card.theme-noir .suit-black{color:#ffffff;}
 
-  .playing-card.theme-ruby{
-    background:linear-gradient(155deg,#3a0a12 0%,#7a0a1e 45%,#1c0509 100%);
-    border:2px solid #e0526b;color:#ffe9ec;
-    box-shadow:inset 0 0 0 2px rgba(255,150,170,.35),0 5px 14px rgba(0,0,0,.65);
+  /* 2,000: pretty silver */
+  .playing-card.theme-silver{
+    background:
+      linear-gradient(115deg,transparent 30%,rgba(255,255,255,.85) 45%,transparent 60%),
+      linear-gradient(155deg,#fdfefe 0%,#cfd6dd 38%,#8e99a5 72%,#e8edf1 100%);
+    border:2px solid #7d8894;color:#232a31;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.8),0 5px 14px rgba(0,0,0,.55);
   }
-  .playing-card.theme-ruby .suit-red{color:#ff8296;}
-  .playing-card.theme-ruby .suit-black{color:#ffffff;}
+  .playing-card.theme-silver .suit-red{color:#c8102e;}
+  .playing-card.theme-silver .suit-black{color:#232a31;}
+
+  /* 100,000: top-tier royal ruby */
+  .playing-card.theme-ruby{
+    background:
+      radial-gradient(circle at 22% 18%,rgba(255,190,200,.55) 0 3px,transparent 4px),
+      radial-gradient(circle at 78% 30%,rgba(255,230,160,.7) 0 2px,transparent 3px),
+      radial-gradient(circle at 62% 82%,rgba(255,150,170,.5) 0 3px,transparent 4px),
+      linear-gradient(155deg,#5d0a1a 0%,#a3122e 42%,#4a0512 78%,#7a0a1e 100%);
+    border:2px solid var(--gold);color:#fff0f2;
+    box-shadow:inset 0 0 0 2px rgba(255,170,185,.5),inset 0 0 18px rgba(255,80,110,.35),0 5px 16px rgba(0,0,0,.7);
+  }
+  .playing-card.theme-ruby .suit-red{color:#ffb3c0;}
+  .playing-card.theme-ruby .suit-black{color:#ffe9a3;}
 
   .playing-card.theme-emperor{
     background:linear-gradient(155deg,#2b2b31 0%,#050506 55%,#1d1a10 100%);
@@ -186,31 +223,48 @@
   .playing-card.theme-emperor .suit-red{color:#ff5d73;}
   .playing-card.theme-emperor .suit-black{color:#f3d97b;}
 
+  /* 5,000: sparkly pink */
   .playing-card.theme-pink{
-    background:linear-gradient(155deg,#fff0f6 0%,#ffb7d5 40%,#ff7eb6 75%,#ffd3e8 100%);
+    background:
+      radial-gradient(circle at 20% 22%,rgba(255,255,255,.95) 0 2px,transparent 3px),
+      radial-gradient(circle at 80% 16%,rgba(255,255,255,.9) 0 2px,transparent 3px),
+      radial-gradient(circle at 68% 78%,rgba(255,255,255,.95) 0 2px,transparent 3px),
+      radial-gradient(circle at 30% 86%,rgba(255,240,170,.9) 0 2px,transparent 3px),
+      linear-gradient(155deg,#fff0f6 0%,#ffb7d5 40%,#ff7eb6 75%,#ffd3e8 100%);
     border:2px solid #e7549b;color:#7a1145;
     box-shadow:inset 0 0 0 2px rgba(255,255,255,.8),0 5px 16px rgba(150,20,90,.5);
   }
   .playing-card.theme-pink .suit-red{color:#d81b74;}
   .playing-card.theme-pink .suit-black{color:#8e2459;}
 
-  /* --- luxurious themes: back --- */
-  .playing-card.is-back.theme-golden{
+  /* --- shop themes: back --- */
+  .playing-card.is-back.theme-noir{
     background:
-      repeating-linear-gradient(45deg,rgba(90,62,4,.35) 0 2px,transparent 2px 9px),
-      repeating-linear-gradient(-45deg,rgba(90,62,4,.35) 0 2px,transparent 2px 9px),
-      linear-gradient(155deg,#f3d97b,#a8821f);
-    border:2px solid #fff3b0;box-shadow:inset 0 0 0 3px #8a6d1f,0 5px 14px rgba(0,0,0,.6);
+      repeating-linear-gradient(45deg,rgba(255,255,255,.13) 0 2px,transparent 2px 9px),
+      repeating-linear-gradient(-45deg,rgba(255,255,255,.13) 0 2px,transparent 2px 9px),
+      linear-gradient(155deg,#26262e,#050506);
+    border:2px solid #6b6c75;box-shadow:inset 0 0 0 3px #101014,0 5px 12px rgba(0,0,0,.65);
   }
-  .playing-card.is-back.theme-golden::after{color:#5c4303;}
+  .playing-card.is-back.theme-noir::after{color:#d7dae0;}
+  .playing-card.is-back.theme-silver{
+    background:
+      repeating-linear-gradient(45deg,rgba(90,105,120,.30) 0 2px,transparent 2px 9px),
+      repeating-linear-gradient(-45deg,rgba(90,105,120,.30) 0 2px,transparent 2px 9px),
+      linear-gradient(115deg,transparent 32%,rgba(255,255,255,.8) 47%,transparent 62%),
+      linear-gradient(155deg,#eef2f5,#9aa6b2);
+    border:2px solid #ffffff;box-shadow:inset 0 0 0 3px #8e99a5,0 5px 14px rgba(0,0,0,.55);
+  }
+  .playing-card.is-back.theme-silver::after{color:#3d4752;}
   .playing-card.is-back.theme-ruby{
     background:
       repeating-linear-gradient(45deg,rgba(255,130,150,.30) 0 2px,transparent 2px 9px),
       repeating-linear-gradient(-45deg,rgba(255,130,150,.30) 0 2px,transparent 2px 9px),
-      linear-gradient(155deg,#8f0f28,#2a040c);
-    border:2px solid #ffb3c0;box-shadow:inset 0 0 0 3px #5d0813,0 5px 14px rgba(0,0,0,.65);
+      radial-gradient(circle at 24% 20%,rgba(255,220,150,.8) 0 2px,transparent 3px),
+      radial-gradient(circle at 76% 80%,rgba(255,190,200,.8) 0 2px,transparent 3px),
+      linear-gradient(155deg,#b3122e,#2a040c);
+    border:2px solid var(--gold);box-shadow:inset 0 0 0 3px #5d0813,inset 0 0 16px rgba(255,80,110,.4),0 5px 16px rgba(0,0,0,.7);
   }
-  .playing-card.is-back.theme-ruby::after{content:"♦";color:#ffd7de;}
+  .playing-card.is-back.theme-ruby::after{content:"♦";color:#ffe9a3;text-shadow:0 0 8px rgba(255,120,150,.9),0 1px 3px rgba(0,0,0,.7);}
   .playing-card.is-back.theme-emperor{
     background:
       repeating-linear-gradient(45deg,rgba(212,175,55,.34) 0 2px,transparent 2px 9px),
@@ -221,6 +275,9 @@
   .playing-card.is-back.theme-emperor::after{content:"♛";color:var(--gold-light);}
   .playing-card.is-back.theme-pink{
     background:
+      radial-gradient(circle at 22% 18%,rgba(255,255,255,.95) 0 2px,transparent 3px),
+      radial-gradient(circle at 78% 34%,rgba(255,255,255,.9) 0 2px,transparent 3px),
+      radial-gradient(circle at 60% 84%,rgba(255,240,170,.95) 0 2px,transparent 3px),
       repeating-linear-gradient(45deg,rgba(255,255,255,.45) 0 2px,transparent 2px 9px),
       repeating-linear-gradient(-45deg,rgba(255,255,255,.45) 0 2px,transparent 2px 9px),
       linear-gradient(155deg,#ff9ec7,#e7549b);
@@ -359,6 +416,15 @@
     .chip-btn{width:58px;height:58px;font-size:13px;}
     .big-btn{min-width:128px;padding:14px 20px;font-size:16px;}
     #betInput{width:96px;}
+    .dealer-girl{flex-basis:84px;width:84px;}
+    .dealer-girl svg{width:84px;}
+    .dealer-spacer{flex-basis:48px;}
+    header{padding-top:36px;}
+    .statusbar{margin:8px 0;}
+    .toolbar{margin-bottom:8px;}
+    .table{padding:12px 10px 14px;}
+    .message{font-size:15px;}
+    .dealer-row .hand{min-height:96px;}
   }
 </style>
 </head>
@@ -387,7 +453,72 @@
   <main class="table" aria-label="ブラックジャックのテーブル">
     <section class="seat" aria-label="ディーラー">
       <div class="seat-name">DEALER <span class="score" id="dealerScore">-</span></div>
-      <div class="hand" id="dealerHand"><div class="empty-slot">♠</div></div>
+      <div class="dealer-row">
+        <div class="dealer-girl" id="dealerGirl" data-mood="normal" role="img" aria-label="カジノの女の子ディーラー">
+          <svg viewBox="0 0 120 132" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <!-- ponytail -->
+            <path d="M84 16 C108 24 114 60 104 98 C100 112 88 114 85 102 C94 74 92 42 76 24 Z" fill="#17171d"/>
+            <path d="M95 34 C103 52 103 76 97 96" fill="none" stroke="#3d3d4a" stroke-width="3" stroke-linecap="round"/>
+            <!-- body: shirt + vest -->
+            <path d="M28 132 C30 112 42 102 60 102 C78 102 90 112 92 132 Z" fill="#fffdf5"/>
+            <path d="M28 132 C30 114 40 104 52 101 L60 118 L68 101 C80 104 90 114 92 132 Z" fill="#141419"/>
+            <path d="M52 101 L60 118 L68 101" fill="none" stroke="#d4af37" stroke-width="2.5"/>
+            <!-- neck & face -->
+            <rect x="53" y="86" width="14" height="16" rx="5" fill="#ffd9bd"/>
+            <ellipse cx="60" cy="58" rx="31" ry="34" fill="#ffe3c8"/>
+            <!-- ears / earrings -->
+            <circle cx="29" cy="62" r="6" fill="#ffe3c8"/><circle cx="91" cy="62" r="6" fill="#ffe3c8"/>
+            <circle cx="29" cy="71" r="3" fill="#d4af37"/><circle cx="91" cy="71" r="3" fill="#d4af37"/>
+            <!-- hair: top + fringe + sides -->
+            <path d="M27 58 C24 28 40 14 60 14 C80 14 96 28 93 58 C90 44 84 34 74 30 C78 38 78 42 76 46 C68 36 52 36 44 46 C42 42 42 38 46 30 C36 34 30 44 27 58 Z" fill="#1c1c24"/>
+            <path d="M27 52 C25 72 28 88 34 96 L40 92 C35 80 34 64 36 50 Z" fill="#1c1c24"/>
+            <path d="M93 52 C95 72 92 88 86 96 L80 92 C85 80 86 64 84 50 Z" fill="#1c1c24"/>
+            <path d="M40 24 C48 18 62 17 72 22" fill="none" stroke="#454556" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- hair tie + spade clip -->
+            <circle cx="85" cy="19" r="7" fill="#c8102e"/>
+            <circle cx="85" cy="19" r="2.8" fill="#f3d97b"/>
+            <text x="34" y="40" font-size="13" fill="#f3d97b" text-anchor="middle">♠</text>
+            <!-- bowtie -->
+            <path d="M60 106 L44 98 L44 114 Z" fill="#c8102e"/>
+            <path d="M60 106 L76 98 L76 114 Z" fill="#c8102e"/>
+            <circle cx="60" cy="106" r="4.5" fill="#8f0f1d"/>
+            <!-- normal face -->
+            <g class="face-normal">
+              <path d="M40 52 Q47 49 53 52" fill="none" stroke="#4a3428" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M67 52 Q73 49 80 52" fill="none" stroke="#4a3428" stroke-width="2.6" stroke-linecap="round"/>
+              <ellipse cx="47" cy="62" rx="4.6" ry="6.4" fill="#2a1c16"/>
+              <ellipse cx="73" cy="62" rx="4.6" ry="6.4" fill="#2a1c16"/>
+              <circle cx="48.6" cy="59.4" r="1.7" fill="#fff"/><circle cx="74.6" cy="59.4" r="1.7" fill="#fff"/>
+              <ellipse cx="38" cy="73" rx="6" ry="3.4" fill="#ffb7c5" opacity=".55"/>
+              <ellipse cx="82" cy="73" rx="6" ry="3.4" fill="#ffb7c5" opacity=".55"/>
+              <path d="M54 78 Q60 82 66 78" fill="none" stroke="#b04a5a" stroke-width="2.8" stroke-linecap="round"/>
+            </g>
+            <!-- happy face (player wins) -->
+            <g class="face-happy">
+              <path d="M40 50 Q47 46 53 50" fill="none" stroke="#4a3428" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M67 50 Q73 46 80 50" fill="none" stroke="#4a3428" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M40 63 Q47 55 54 63" fill="none" stroke="#2a1c16" stroke-width="3.6" stroke-linecap="round"/>
+              <path d="M66 63 Q73 55 80 63" fill="none" stroke="#2a1c16" stroke-width="3.6" stroke-linecap="round"/>
+              <ellipse cx="37" cy="73" rx="7" ry="4.2" fill="#ff8fab" opacity=".85"/>
+              <ellipse cx="83" cy="73" rx="7" ry="4.2" fill="#ff8fab" opacity=".85"/>
+              <path d="M51 76 Q60 88 69 76 Q60 81 51 76 Z" fill="#8f3040"/>
+              <path d="M55 82 Q60 86 65 82 Q60 84 55 82 Z" fill="#ff9eb0"/>
+            </g>
+            <!-- sad face (player loses) -->
+            <g class="face-sad">
+              <path d="M40 49 Q47 54 53 55" fill="none" stroke="#4a3428" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M80 49 Q73 54 67 55" fill="none" stroke="#4a3428" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M41 64 Q47 60 53 64" fill="none" stroke="#2a1c16" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M67 64 Q73 60 79 64" fill="none" stroke="#2a1c16" stroke-width="3.2" stroke-linecap="round"/>
+              <ellipse cx="38" cy="74" rx="5.4" ry="3" fill="#ffb7c5" opacity=".35"/>
+              <ellipse cx="82" cy="74" rx="5.4" ry="3" fill="#ffb7c5" opacity=".35"/>
+              <path d="M53 83 Q60 77 67 83" fill="none" stroke="#b04a5a" stroke-width="2.8" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+        <div class="hand" id="dealerHand"><div class="empty-slot">♠</div></div>
+        <div class="dealer-spacer" aria-hidden="true"></div>
+      </div>
     </section>
 
     <div class="divider">BLACKJACK PAYS 3 TO 2</div>
@@ -450,7 +581,7 @@
 <div class="modal-backdrop hidden" id="shopModal" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
   <div class="modal">
     <h2 id="shopTitle">SHOP</h2>
-    <p class="modal-sub">所持チップで豪華なカードを購入・装備できます（所持：<span id="shopChips">1,000</span>枚）</p>
+    <p class="modal-sub">所持チップで豪華なカード（500〜100,000枚）を購入・装備できます（所持：<span id="shopChips">1,000</span>枚）</p>
     <div class="shop-grid" id="shopGrid"></div>
     <div class="close-row"><button type="button" class="tool-btn" data-close="shopModal">閉じる</button></div>
   </div>
@@ -468,7 +599,7 @@
         <li>合計が<b>21を超えたらバースト</b>で負け。Aは1にも11にもなります。</li>
         <li>ディーラーは合計<b>17以上で止まります</b>。</li>
         <li>最初の2枚で21（<b>ブラックジャック</b>）なら配当は賭け金の<b>2.5倍</b>、通常の勝ちは<b>2倍</b>、引き分けは返金です。</li>
-        <li>貯めたチップで<b>SHOP</b>の豪華カードを買って着せ替えできます。チップ・購入カード・戦績はこのブラウザに保存され、次回も続きから遊べます。</li>
+        <li>貯めたチップで<b>SHOP</b>の豪華カード（500／2,000／5,000／10,000／100,000枚の5段階）を買って着せ替えできます。チップ・購入カード・戦績はこのブラウザに保存され、次回も続きから遊べます。</li>
       </ul>
     </div>
     <div class="close-row"><button type="button" class="tool-btn" data-close="helpModal">閉じる</button></div>
@@ -487,13 +618,25 @@ var SUITS = [
   { mark: "♣", red: false }
 ];
 var RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+/* SHOP共通価格帯: 初期装備 + 500 / 2,000 / 5,000 / 10,000 / 100,000枚の5段階 */
 var DESIGNS = [
-  { id: "classic",  name: "クラシック",             price: 0 },
-  { id: "golden",   name: "ゴールデン・ロワイヤル", price: 1000 },
-  { id: "ruby",     name: "ルビー・ノワール",       price: 5000 },
+  { id: "classic",  name: "クラシック・レッド",           price: 0 },
+  { id: "noir",     name: "ミッドナイト・ノワール",       price: 500 },
+  { id: "silver",   name: "シルバー・ムーンライト",       price: 2000 },
+  { id: "pink",     name: "スパークル・ローズピンク",     price: 5000 },
   { id: "emperor",  name: "エンペラー・ブラックゴールド", price: 10000 },
-  { id: "pink",     name: "ロイヤル・ローズピンク", price: 100000 }
+  { id: "ruby",     name: "ロイヤル・ルビー",             price: 100000 }
 ];
+/* 旧SHOP（golden 1,000 / ruby 5,000 / emperor 10,000 / pink 100,000）からの移行先。
+   価格帯が近い（支払額以上の）新アイテム所有扱いとし、それより安い段階も併せて所有扱いにする。
+   チップ・戦績・音設定はそのまま引き継ぐ。 */
+var LEGACY_DESIGN_MAP = {
+  classic: "classic",
+  golden: "silver",
+  ruby: "pink",
+  emperor: "emperor",
+  pink: "ruby"
+};
 
 /* ================= state ================= */
 function defaultSave() {
@@ -502,9 +645,11 @@ function defaultSave() {
     owned: ["classic"],
     equipped: "classic",
     wins: 0, losses: 0, pushes: 0, blackjacks: 0,
-    soundOn: true
+    soundOn: true,
+    shopVersion: 2
   };
 }
+var saveNeedsPersist = false;
 function loadSave() {
   try {
     var raw = localStorage.getItem(SAVE_KEY);
@@ -512,13 +657,37 @@ function loadSave() {
     var data = JSON.parse(raw);
     var save = defaultSave();
     if (typeof data.chips === "number" && isFinite(data.chips) && data.chips >= 0) save.chips = data.chips;
+    var legacy = !(typeof data.shopVersion === "number" && data.shopVersion >= 2);
     if (Array.isArray(data.owned)) {
-      save.owned = data.owned.filter(function (id) {
-        return DESIGNS.some(function (d) { return d.id === id; });
-      });
-      if (save.owned.indexOf("classic") < 0) save.owned.push("classic");
+      if (legacy) {
+        // 旧セーブ移行: 旧IDを価格帯の近い新IDへ変換し、その段階以下も所有扱いにする
+        var ownedSet = { classic: true };
+        data.owned.forEach(function (oldId) {
+          var newId = LEGACY_DESIGN_MAP[oldId];
+          if (!newId) return;
+          var tier = DESIGNS.findIndex(function (d) { return d.id === newId; });
+          for (var i = 0; i <= tier; i++) ownedSet[DESIGNS[i].id] = true;
+          if (oldId === "pink") ownedSet.pink = true; // 旧ピンク所有者はピンクもそのまま使える
+        });
+        save.owned = DESIGNS.filter(function (d) { return ownedSet[d.id]; })
+                           .map(function (d) { return d.id; });
+        saveNeedsPersist = true; // 移行結果を即保存しないと次回ロードで再変換されてしまう
+      } else {
+        save.owned = data.owned.filter(function (id) {
+          return DESIGNS.some(function (d) { return d.id === id; });
+        });
+        if (save.owned.indexOf("classic") < 0) save.owned.push("classic");
+      }
+    } else if (legacy) {
+      saveNeedsPersist = true;
     }
-    if (save.owned.indexOf(data.equipped) >= 0) save.equipped = data.equipped;
+    if (legacy && LEGACY_DESIGN_MAP[data.equipped]) {
+      // 装備中だった旧デザインは移行先を装備（旧ピンクは見た目維持のためピンクのまま）
+      save.equipped = data.equipped === "pink" ? "pink" : LEGACY_DESIGN_MAP[data.equipped];
+    } else if (save.owned.indexOf(data.equipped) >= 0) {
+      save.equipped = data.equipped;
+    }
+    if (save.owned.indexOf(save.equipped) < 0) save.equipped = "classic";
     ["wins","losses","pushes","blackjacks"].forEach(function (k) {
       if (typeof data[k] === "number" && data[k] >= 0) save[k] = Math.floor(data[k]);
     });
@@ -532,6 +701,7 @@ var save = loadSave();
 function persist() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* 保存できない環境ではそのまま遊べる */ }
 }
+if (saveNeedsPersist) persist();
 
 var phase = "betting"; // betting | dealing | player | dealer | settled
 var bet = 50;
@@ -552,7 +722,8 @@ var els = {
   refillBox: $("refillBox"), refillBtn: $("refillBtn"),
   shopBtn: $("shopBtn"), soundBtn: $("soundBtn"), helpBtn: $("helpBtn"), resetBtn: $("resetBtn"),
   shopModal: $("shopModal"), helpModal: $("helpModal"),
-  shopGrid: $("shopGrid"), shopChips: $("shopChips")
+  shopGrid: $("shopGrid"), shopChips: $("shopChips"),
+  dealerGirl: $("dealerGirl")
 };
 
 /* ================= helpers ================= */
@@ -560,6 +731,13 @@ function fmt(n) {
   return Number(n).toLocaleString("ja-JP", { maximumFractionDigits: 1 });
 }
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function setDealerMood(mood) {
+  // mood: normal | happy（プレイヤー勝利） | sad（プレイヤー敗北）
+  els.dealerGirl.setAttribute("data-mood", mood);
+  els.dealerGirl.setAttribute("aria-label",
+    mood === "happy" ? "喜ぶ女の子ディーラー" :
+    mood === "sad" ? "落ち込む女の子ディーラー" : "カジノの女の子ディーラー");
+}
 function setMessage(text, kind) {
   els.message.textContent = text;
   els.message.className = "message" + (kind ? " " + kind : "");
@@ -722,6 +900,7 @@ async function deal() {
   phase = "dealing";
   playerHand = []; dealerHand = []; holeHidden = true;
   buildDeck();
+  setDealerMood("normal");
   setMessage("カードを配っています…");
   syncAll();
 
@@ -834,6 +1013,7 @@ function settle() {
   save.chips += payout;
   persist();
   phase = "settled";
+  setDealerMood(kind === "win" ? "happy" : kind === "lose" ? "sad" : "normal");
   setMessage(text, kind);
   syncAll();
 }
@@ -842,6 +1022,7 @@ function nextGame() {
   if (phase !== "settled") return;
   phase = "betting";
   playerHand = []; dealerHand = []; holeHidden = true;
+  setDealerMood("normal");
   if (save.chips < 1) setMessage("チップを補充して、もう一度遊びましょう");
   else setMessage("ベット額を決めて「配る」を押してください");
   syncAll();
@@ -982,6 +1163,7 @@ els.resetBtn.addEventListener("click", function () {
   bet = 50;
   phase = "betting";
   playerHand = []; dealerHand = []; holeHidden = true;
+  setDealerMood("normal");
   persist();
   setMessage("リセットしました。ベット額を決めて「配る」を押してください");
   syncAll();

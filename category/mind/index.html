@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心理戦 | CRAZY GAMBLE</title>
+<meta name="description" content="読み合いと度胸のゲーム">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 22%,#5c1016 0%,#22060a 52%,#000 100%);color:#fff;
+ font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;padding:26px 16px 34px}
+.wrap{width:min(640px,100%)}
+.topbar{display:flex;align-items:center;min-height:40px}
+.back{display:inline-block;text-decoration:none;color:#f5d67b;border:1.5px solid #c9a227;border-radius:999px;
+ padding:7px 16px;font-size:14px;font-weight:700;background:rgba(0,0,0,.45)}
+.back:hover{background:rgba(201,162,39,.2)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,9vw,58px);letter-spacing:.1em;color:#f5d67b;
+ text-shadow:0 2px 0 #8a6d1f,0 6px 24px rgba(0,0,0,.85);text-align:center;line-height:1.15}
+.sub{margin-top:8px;color:#e8dcc0;letter-spacing:.34em;text-indent:.34em;font-size:12px;text-align:center}
+.lead{margin:16px auto 0;max-width:520px;text-align:center;color:#f3ead2;font-size:14px;line-height:1.8}
+.cat-head{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:2px}
+.cat-head .icon{width:118px;height:92px}
+.cat-head h1{font-size:clamp(28px,8vw,42px);margin-top:4px}
+.grid{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+a.card{display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:#fff;
+ background:linear-gradient(165deg,#7a121c,#2c0409);border:2px solid #c9a227;border-radius:18px;padding:18px 10px 16px;
+ box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 0 1px rgba(245,214,123,.3);transition:transform .15s,box-shadow .15s}
+a.card:hover,a.card:focus{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 18px rgba(201,162,39,.5)}
+.card .icon{width:104px;height:80px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.card .name{margin-top:10px;font-size:19px;font-weight:800;letter-spacing:.06em;color:#f5d67b}
+.card .count{margin-top:5px;font-size:12.5px;color:#e8dcc0;letter-spacing:.12em}
+.card .names{margin-top:7px;font-size:11.5px;line-height:1.65;color:#d8c9a3}
+.all{margin-top:30px}
+.all h2{text-align:center;font-size:14px;letter-spacing:.3em;text-indent:.3em;color:#f5d67b;font-weight:800}
+.all .chips{margin-top:14px;display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.all a{color:#f3ead2;text-decoration:none;font-size:13px;font-weight:700;border:1.5px solid rgba(201,162,39,.75);
+ border-radius:999px;padding:8px 15px;background:rgba(0,0,0,.45)}
+.all a:hover{background:rgba(201,162,39,.22)}
+.games{margin-top:24px;display:grid;gap:14px}
+a.game{display:flex;align-items:center;gap:15px;text-decoration:none;color:#fff;
+ background:linear-gradient(160deg,#7a121c,#33050b);border:2px solid #c9a227;border-radius:18px;padding:15px 16px;
+ box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 0 1px rgba(245,214,123,.3);transition:transform .15s,box-shadow .15s}
+a.game:hover,a.game:focus{transform:translateY(-2px);box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 18px rgba(201,162,39,.5)}
+.game .icon{flex:0 0 auto;width:92px;height:72px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.game .body{flex:1 1 auto;min-width:0}
+.game .name{font-family:Georgia,serif;font-size:clamp(17px,5vw,23px);white-space:nowrap;letter-spacing:.05em;color:#f5d67b;font-weight:700}
+.game .desc{margin-top:5px;font-size:13px;line-height:1.65;color:#f3ead2}
+.game .play{flex:0 0 auto;background:linear-gradient(180deg,#ffe9a3,#c9a227);color:#241a02;font-weight:800;
+ padding:9px 17px;border-radius:999px;font-size:14px;box-shadow:0 5px 14px rgba(0,0,0,.5)}
+@media(max-width:400px){.game{gap:11px;padding:13px 12px}.game .icon{width:76px;height:60px}.game .play{padding:8px 13px}}
+footer{margin-top:36px;font-size:12px;color:#b9a888;text-align:center;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="topbar"><a class="back" href="../../">← トップ</a></div>
+<header class="cat-head"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><path d="M14,30 Q60,8 106,30 Q104,58 78,64 Q60,68 42,64 Q16,58 14,30 Z" fill="#17171c" stroke="#c9a227" stroke-width="3"/><ellipse cx="40" cy="40" rx="13" ry="7.5" fill="#f5d67b"/><ellipse cx="80" cy="40" rx="13" ry="7.5" fill="#f5d67b"/><circle cx="40" cy="40" r="3.6" fill="#17171c"/><circle cx="80" cy="40" r="3.6" fill="#17171c"/><path d="M46,74 Q60,82 74,74" fill="none" stroke="#c8102e" stroke-width="3.4" stroke-linecap="round"/></svg><h1>心理戦</h1><p class="lead">読み合いと度胸のゲーム（全2ゲーム）</p></header>
+<main class="games">
+<a class="game" href="../../high-low/"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><g transform="rotate(-8 33 47)"><rect x="14" y="20" width="38" height="54" rx="6" fill="#fffdf5" stroke="#c9a227" stroke-width="2"/><text x="21" y="37" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#c8102e">7</text><text x="33" y="62" text-anchor="middle" font-size="21" fill="#c8102e">♥</text></g><path d="M84,66 L84,30 M72,42 L84,28 L96,42" fill="none" stroke="#3fae6a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M104,26 L104,62 M94,50 L104,64 L114,50" fill="none" stroke="#ff5b6e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="body"><span class="name">ハイ＆ロー</span><span class="desc" style="display:block">次のカードの大小を連続で当てて倍率アップ。降り時が肝心。</span></span><span class="play">遊ぶ</span></a>
+<a class="game" href="../../indian-poker/"><svg class="icon" viewBox="0 0 120 92" aria-hidden="true"><g transform="rotate(-9 42 46)"><rect x="22" y="18" width="40" height="56" rx="6" fill="#7a121c" stroke="#f5d67b" stroke-width="2.4"/><rect x="28" y="24" width="28" height="44" rx="4" fill="none" stroke="#f5d67b" stroke-width="1.6"/><text x="42" y="56" text-anchor="middle" font-family="Georgia,serif" font-size="24" font-weight="700" fill="#f5d67b">?</text></g><g transform="rotate(10 83 45)"><rect x="64" y="18" width="38" height="54" rx="6" fill="#fffdf5" stroke="#c9a227" stroke-width="2"/><text x="71" y="35" font-family="Georgia,serif" font-size="15" font-weight="700" fill="#c8102e">Q</text><text x="83" y="60" text-anchor="middle" font-size="21" fill="#c8102e">♦</text></g></svg><span class="body"><span class="name">インディアンポーカー</span><span class="desc" style="display:block">自分のカードが見えない心理戦。CPUの表情ならぬカードを読め。</span></span><span class="play">遊ぶ</span></a>
+</main>
+<footer>実際のお金は使いません。チップや購入アイテムはお使いのブラウザに保存されます。</footer>
+</div>
+</body>
+</html>

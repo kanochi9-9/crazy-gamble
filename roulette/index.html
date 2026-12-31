@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ROULETTE | EUROPEAN ROULETTE</title>
+<meta name="description" content="ヨーロピアンルーレット（0〜36）。赤・黒・奇数・偶数・大小・数字1点に賭けるカジノ風ゲーム。実際のお金は使いません。">
+<style>
+  :root{
+    --gold:#d4af37; --gold-light:#f3d97b; --gold-dark:#8a6d1f;
+    --red:#6d0a16; --red-deep:#3d060c; --red-bright:#c8102e;
+    --black:#070708; --panel:rgba(14,13,16,.94); --white:#fffdf5;
+    --green:#2ecc71;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{
+    min-height:100svh;color:var(--white);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+    background:
+      radial-gradient(ellipse 95% 50% at 50% -8%, rgba(143,15,29,.5), transparent 62%),
+      radial-gradient(ellipse 75% 45% at 50% 112%, rgba(212,175,55,.14), transparent 60%),
+      linear-gradient(180deg,#141318 0%,#050506 100%);
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:8px 10px 10px;display:flex;flex-direction:column;min-height:100svh;}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .back-btn,.shop-open-btn{
+    display:inline-flex;align-items:center;gap:4px;text-decoration:none;cursor:pointer;
+    border:1px solid rgba(212,175,55,.7);border-radius:999px;font-family:inherit;
+    background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;
+    padding:7px 15px;font-size:13px;font-weight:700;letter-spacing:.1em;white-space:nowrap;
+  }
+  .back-btn:hover,.shop-open-btn:hover:not(:disabled){box-shadow:0 0 0 1px var(--gold),0 0 14px rgba(212,175,55,.35);}
+  .shop-open-btn{color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 60%,#a8821f);border-color:#ffe9a3;}
+  .shop-open-btn:disabled{opacity:.4;cursor:not-allowed;}
+  .record{font-size:12px;color:#cbb26a;letter-spacing:.06em;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .record b{color:#fff;font-size:13px;}
+
+  header{text-align:center;padding:2px 0 0;}
+  h1{
+    margin:0;font-family:Georgia,"Times New Roman","Hiragino Mincho ProN",serif;
+    font-size:clamp(27px,7vw,46px);letter-spacing:.2em;text-indent:.2em;font-weight:700;line-height:1.15;
+    background:linear-gradient(180deg,#fff6c9 0%,var(--gold-light) 35%,var(--gold) 55%,#9a7b24 80%,var(--gold-light) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.85));
+  }
+  .subtitle{margin:0;font-size:10px;letter-spacing:.42em;text-indent:.42em;color:#e8d9a0;}
+
+  /* ---------- status ---------- */
+  .statusbar{display:flex;gap:8px;justify-content:center;margin:7px 0 5px;}
+  .stat{
+    background:var(--panel);border:1px solid rgba(212,175,55,.55);border-radius:12px;
+    padding:4px 10px;text-align:center;flex:1 1 0;min-width:0;max-width:200px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 3px 10px rgba(0,0,0,.5);
+  }
+  .stat .label{display:block;font-size:9px;letter-spacing:.26em;text-indent:.26em;color:#cbb26a;}
+  .stat .value{display:block;font-size:19px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .stat .value small{font-size:11px;color:#e8d9a0;font-weight:600;}
+
+  .message{
+    margin:1px 0 7px;text-align:center;font-size:14px;font-weight:700;min-height:20px;line-height:1.4;
+    color:#f3ead2;text-shadow:0 1px 3px rgba(0,0,0,.8);
+  }
+  .message.win{color:var(--green);font-size:16px;}
+  .message.lose{color:#ff5b6e;font-size:16px;}
+
+  /* ---------- board ---------- */
+  .board{
+    border-radius:24px;position:relative;padding:10px 8px 8px;
+    background:radial-gradient(ellipse 88% 72% at 50% 38%, #8f0f1d 0%, var(--red) 52%, #42050d 100%);
+    border:3px solid var(--gold);
+    box-shadow:inset 0 0 0 2px #3d2c05,inset 0 0 60px rgba(0,0,0,.55),0 14px 34px rgba(0,0,0,.65);
+  }
+  .board::before{content:"";position:absolute;inset:7px;border:1px solid rgba(243,217,123,.45);border-radius:17px;pointer-events:none;}
+  .board-main{display:flex;align-items:center;gap:6px;position:relative;z-index:1;}
+
+  /* ---------- wheel & themes ---------- */
+  .wheel-wrap{flex:1 1 auto;min-width:0;display:flex;justify-content:center;}
+  .wheel-wrap svg{width:min(258px,66vw);height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.65)) drop-shadow(0 0 14px var(--glow));}
+  .theme-default{--rim-light:#7a2a1e;--rim:#4a140d;--rim-dark:#260806;--trim:#d4af37;
+    --hub-light:#3a3a42;--hub:#17171c;--hub-dark:#0a0a0d;
+    --ball-light:#ffffff;--ball:#e8e4d8;--ball-dark:#a9a294;--ball-stroke:#8a6d1f;--glow:rgba(212,175,55,.35);}
+  .theme-black{--rim-light:#3c3c46;--rim:#141419;--rim-dark:#050506;--trim:#c9cedb;
+    --hub-light:#2c2c34;--hub:#0d0d11;--hub-dark:#050506;
+    --ball-light:#5a5a66;--ball:#17171c;--ball-dark:#000000;--ball-stroke:#e8ecf5;--glow:rgba(200,208,225,.4);}
+  .theme-silver{--rim-light:#ffffff;--rim:#c9cedb;--rim-dark:#7d8598;--trim:#f3d97b;
+    --hub-light:#eef1f7;--hub:#aeb6c6;--hub-dark:#6e7688;
+    --ball-light:#ffffff;--ball:#dfe4ee;--ball-dark:#98a1b3;--ball-stroke:#6e7688;--glow:rgba(220,228,245,.55);}
+  .theme-pink{--rim-light:#ffd3e8;--rim:#f78fb8;--rim-dark:#d14e87;--trim:#fff0f6;
+    --hub-light:#ffe6f1;--hub:#ffb7d1;--hub-dark:#e7549b;
+    --ball-light:#fff5fa;--ball:#ff9ec7;--ball-dark:#e7549b;--ball-stroke:#fff0f6;--glow:rgba(247,143,184,.65);}
+  .theme-blackgold{--rim-light:#33333d;--rim:#0e0e12;--rim-dark:#000000;--trim:#f3d97b;
+    --hub-light:#2b2b31;--hub:#050506;--hub-dark:#000000;
+    --ball-light:#fff3b0;--ball:#e9c44c;--ball-dark:#9a7b24;--ball-stroke:#fff3b0;--glow:rgba(212,175,55,.65);}
+  .theme-ruby{--rim-light:#e0526b;--rim:#8f0f28;--rim-dark:#3a0a12;--trim:#ffb3c0;
+    --hub-light:#7a0a1e;--hub:#4a0812;--hub-dark:#1c0509;
+    --ball-light:#ffb3c0;--ball:#d81f3c;--ball-dark:#7a0a1e;--ball-stroke:#ffd7de;--glow:rgba(224,82,107,.6);}
+
+  .rim-stop-a{stop-color:var(--rim-light);} .rim-stop-b{stop-color:var(--rim);} .rim-stop-c{stop-color:var(--rim-dark);}
+  .hub-stop-a{stop-color:var(--hub-light);} .hub-stop-b{stop-color:var(--hub);} .hub-stop-c{stop-color:var(--hub-dark);}
+  .ball-stop-a{stop-color:var(--ball-light);} .ball-stop-b{stop-color:var(--ball);} .ball-stop-c{stop-color:var(--ball-dark);}
+  .rim-ring{fill:url(#rimGrad);stroke:var(--trim);stroke-width:2.5;}
+  .trim-ring{fill:none;stroke:var(--trim);stroke-width:1.6;opacity:.9;}
+  .hub-disc{fill:url(#hubGrad);stroke:var(--trim);stroke-width:2;}
+  .hub-core{fill:url(#rimGrad);stroke:var(--trim);stroke-width:2;}
+  .spoke{stroke:var(--trim);stroke-width:3;stroke-linecap:round;opacity:.75;}
+  .pocket{stroke:rgba(212,175,55,.85);stroke-width:.9;stroke-linejoin:round;}
+  .pocket-red{fill:#b30f27;} .pocket-black{fill:#17171c;} .pocket-green{fill:#0a7a3d;}
+  .pocket.win-pocket{stroke:#ffe97a;stroke-width:3.2;filter:drop-shadow(0 0 6px rgba(255,233,122,.95));}
+  .pocket-num{fill:#fff;font-size:12.5px;font-weight:800;font-family:Georgia,"Times New Roman",serif;text-anchor:middle;}
+  .ball{fill:url(#ballGrad);stroke:var(--ball-stroke);stroke-width:1.4;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65));}
+  .ball-hl{fill:rgba(255,255,255,.9);}
+  .pointer{fill:var(--gold-light);stroke:#8a6d1f;stroke-width:1.4;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));}
+  .hub-mark{fill:var(--gold-light);font-size:26px;text-anchor:middle;font-family:Georgia,serif;}
+
+  /* ---------- dealer ---------- */
+  .dealer-col{
+    flex:0 0 92px;display:flex;flex-direction:column;align-items:center;gap:3px;
+    background:linear-gradient(165deg,rgba(26,24,30,.92),rgba(8,8,10,.92));
+    border:2px solid rgba(212,175,55,.55);border-radius:16px;padding:6px 4px 7px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.8),0 6px 16px rgba(0,0,0,.55);
+  }
+  .dealer{width:78px;height:auto;display:block;}
+  .dealer .mood-group{display:none;}
+  .dealer[data-mood="normal"] .mood-normal,
+  .dealer[data-mood="draw"] .mood-normal{display:block;}
+  .dealer[data-mood="win"] .mood-win{display:block;}
+  .dealer[data-mood="lose"] .mood-lose{display:block;}
+  .dealer .blush{opacity:.5;}
+  .dealer[data-mood="win"] .blush{opacity:.9;}
+  .dealer[data-mood="lose"] .blush{opacity:.25;}
+  .dealer-name{font-size:10px;font-weight:800;letter-spacing:.14em;color:#f3e5b8;white-space:nowrap;}
+  .result-badge{
+    width:52px;height:52px;border-radius:50%;margin-top:2px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,"Times New Roman",serif;font-size:23px;font-weight:800;color:#fff;
+    background:radial-gradient(circle at 35% 30%,#3a3a42,#101014);
+    border:3px dashed rgba(255,255,255,.55);
+    box-shadow:0 5px 12px rgba(0,0,0,.55);
+  }
+  .result-badge.red{background:radial-gradient(circle at 35% 30%,#e0344e,#7a0a1a);}
+  .result-badge.black{background:radial-gradient(circle at 35% 30%,#3a3a42,#050506);}
+  .result-badge.green{background:radial-gradient(circle at 35% 30%,#27c46a,#065c2c);}
+  .result-label{font-size:11px;font-weight:800;letter-spacing:.2em;text-indent:.2em;color:#ffeec0;min-height:15px;}
+
+  /* ---------- history ---------- */
+  .history{
+    display:flex;align-items:center;gap:5px;overflow-x:auto;min-height:32px;
+    padding:5px 4px 1px;scrollbar-width:none;position:relative;z-index:1;
+  }
+  .history::-webkit-scrollbar{display:none;}
+  .history .hist-label{flex:0 0 auto;font-size:10px;letter-spacing:.18em;color:#e8d9a0;font-weight:700;}
+  .history .empty{font-size:11px;color:#e6d3a3;letter-spacing:.1em;}
+  .hist-chip{
+    flex:0 0 auto;width:27px;height:27px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:12px;color:#fff;font-variant-numeric:tabular-nums;
+    border:2px dashed rgba(255,255,255,.55);
+  }
+  .hist-chip.red{background:radial-gradient(circle at 35% 30%,#e0344e,#7a0a1a);}
+  .hist-chip.black{background:radial-gradient(circle at 35% 30%,#3a3a42,#050506);}
+  .hist-chip.green{background:radial-gradient(circle at 35% 30%,#27c46a,#065c2c);}
+  .hist-chip.recent{border-style:solid;border-color:var(--gold-light);box-shadow:0 0 10px rgba(212,175,55,.75);}
+
+  /* ---------- bet type ---------- */
+  .bet-panel{padding-top:9px;}
+  .bet-panel-label{font-size:11px;font-weight:800;letter-spacing:.28em;color:#cbb26a;text-align:center;margin-bottom:6px;}
+  .bet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+  .bet-type-btn{
+    appearance:none;cursor:pointer;font-family:inherit;border-radius:12px;min-height:40px;
+    border:2px solid rgba(212,175,55,.5);color:#f5f1e3;
+    background:linear-gradient(165deg,#26262e,#101014);
+    font-size:15px;font-weight:800;letter-spacing:.06em;padding:5px 4px;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    transition:transform .08s,box-shadow .15s,border-color .15s,opacity .15s;
+  }
+  .bet-type-btn small{font-size:10px;color:#e8d9a0;font-weight:700;}
+  .bet-type-btn.type-red{background:linear-gradient(165deg,#c8102e,#6d0a16);}
+  .bet-type-btn.type-black{background:linear-gradient(165deg,#33333d,#050506);}
+  .bet-type-btn:hover:not(:disabled){box-shadow:0 0 0 1px var(--gold);}
+  .bet-type-btn:active:not(:disabled){transform:translateY(1px) scale(.98);}
+  .bet-type-btn.selected{border-color:var(--gold-light);box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(212,175,55,.6);}
+  .bet-type-btn:disabled{opacity:.38;cursor:not-allowed;}
+  .straight-row{display:flex;gap:6px;margin-top:6px;}
+  .straight-row .bet-type-btn{flex:1 1 auto;}
+  .straight-dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto;border:2px dashed rgba(255,255,255,.7);}
+  .straight-dot.red{background:#c8102e;} .straight-dot.black{background:#17171c;} .straight-dot.green{background:#0a7a3d;}
+  #straightSelect{
+    flex:0 0 104px;min-height:40px;border-radius:12px;cursor:pointer;font-family:inherit;
+    background:var(--panel);color:#ffe97a;border:2px solid rgba(212,175,55,.65);
+    font-size:16px;font-weight:800;text-align:center;padding:4px 2px;outline:none;
+  }
+  #straightSelect:disabled{opacity:.38;cursor:not-allowed;}
+  #straightSelect:focus{box-shadow:0 0 0 2px rgba(212,175,55,.5);}
+
+  /* ---------- controls ---------- */
+  .controls{padding-top:9px;}
+  .bet-row{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;}
+  .bet-label{font-size:12px;letter-spacing:.25em;color:#cbb26a;font-weight:700;}
+  .quick-btn{
+    appearance:none;cursor:pointer;border:1px solid rgba(212,175,55,.7);border-radius:999px;
+    background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;
+    padding:8px 14px;font-size:13px;font-weight:700;min-height:38px;font-family:inherit;
+  }
+  .quick-btn:hover:not(:disabled){box-shadow:0 0 0 1px var(--gold);}
+  .quick-btn:disabled{opacity:.35;cursor:not-allowed;}
+  .bet-input-wrap{display:inline-flex;align-items:center;gap:5px;background:var(--panel);
+    border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:4px 8px 4px 14px;}
+  #betInput{
+    width:72px;background:transparent;border:none;outline:none;color:#fff;
+    font-size:18px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;font-family:inherit;
+  }
+  #betInput:disabled{opacity:.4;}
+  .bet-input-wrap small{color:#e8d9a0;font-size:12px;padding-right:6px;}
+  .slider-row{display:flex;justify-content:center;padding:5px 6px 1px;}
+  input[type=range]{width:min(520px,100%);accent-color:var(--gold);height:26px;cursor:pointer;}
+  input[type=range]:disabled{cursor:not-allowed;opacity:.4;}
+  .action-row{display:flex;justify-content:center;gap:10px;padding-top:6px;flex-wrap:wrap;}
+  .big-btn{
+    appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;
+    min-width:min(320px,86vw);min-height:54px;padding:13px 34px;
+    font-size:18px;font-weight:800;letter-spacing:.18em;text-indent:.18em;
+    color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 55%,#a8821f);
+    border:2px solid #ffe9a3;
+    box-shadow:0 8px 22px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.7);
+    transition:transform .08s,box-shadow .15s,opacity .15s;
+  }
+  .big-btn:hover:not(:disabled){box-shadow:0 8px 26px rgba(0,0,0,.6),0 0 20px rgba(212,175,55,.55);}
+  .big-btn:active:not(:disabled){transform:translateY(2px);}
+  .big-btn:disabled{opacity:.4;cursor:not-allowed;}
+  .reset-btn{
+    appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;
+    min-height:54px;padding:13px 24px;font-size:15px;font-weight:800;letter-spacing:.08em;
+    color:#fff;background:linear-gradient(180deg,#c8102e,#6d0a16);
+    border:2px solid #ff8296;box-shadow:0 8px 22px rgba(0,0,0,.6);
+  }
+  .howto{margin:10px auto 0;max-width:640px;text-align:center;font-size:12px;line-height:1.75;color:#b9a888;}
+  footer{margin-top:7px;text-align:center;font-size:11px;color:#8d7f5e;line-height:1.6;}
+
+  /* ---------- SHOP ---------- */
+  .shop-overlay{
+    position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.78);padding:14px;
+  }
+  .shop-overlay[hidden]{display:none;}
+  .shop-modal{
+    width:min(640px,100%);max-height:92svh;overflow-y:auto;border-radius:22px;
+    background:linear-gradient(180deg,#1a1920,#0a0a0d);
+    border:2px solid var(--gold);
+    box-shadow:0 0 0 2px #3d2c05,0 22px 50px rgba(0,0,0,.8),0 0 34px rgba(212,175,55,.3);
+    padding:18px 16px 16px;
+  }
+  .shop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .shop-title{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:24px;letter-spacing:.22em;color:var(--gold-light);}
+  .shop-close{
+    appearance:none;cursor:pointer;border:1px solid rgba(212,175,55,.7);border-radius:999px;
+    background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;
+    width:38px;height:38px;font-size:17px;font-weight:800;font-family:inherit;
+  }
+  .shop-chips{margin:8px 0 4px;font-size:14px;color:#e8d9a0;}
+  .shop-chips b{color:#fff;font-size:17px;font-variant-numeric:tabular-nums;}
+  .shop-note{margin:0 0 12px;font-size:12px;color:#b9a888;line-height:1.6;}
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+  .shop-item{
+    border:1px solid rgba(212,175,55,.5);border-radius:16px;padding:14px 10px 12px;text-align:center;
+    background:radial-gradient(ellipse 90% 60% at 50% 0%,rgba(143,15,29,.45),transparent 70%),rgba(14,13,16,.94);
+    display:flex;flex-direction:column;align-items:center;gap:6px;
+  }
+  .shop-item.equipped{border-color:var(--gold-light);box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(212,175,55,.5);}
+  .wheel-preview{
+    width:84px;height:84px;border-radius:50%;position:relative;flex:0 0 auto;
+    border:5px solid var(--trim);
+    background:
+      radial-gradient(circle at 50% 50%, var(--hub) 0 26%, transparent 27%),
+      conic-gradient(#0a7a3d 0deg 9.73deg, transparent 9.73deg 360deg),
+      repeating-conic-gradient(#b30f27 0deg 9.73deg, #17171c 9.73deg 19.46deg);
+    box-shadow:inset 0 0 0 3px var(--rim-dark),0 6px 14px rgba(0,0,0,.6),0 0 14px var(--glow);
+  }
+  .wheel-preview::after{
+    content:"";position:absolute;top:5px;left:50%;transform:translateX(-50%);
+    width:13px;height:13px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--ball-light), var(--ball) 55%, var(--ball-dark));
+    border:1px solid var(--ball-stroke);
+    box-shadow:0 2px 4px rgba(0,0,0,.6);
+  }
+  .shop-name{font-weight:800;font-size:14px;letter-spacing:.04em;line-height:1.4;}
+  .shop-price{font-size:13px;color:#e8d9a0;font-variant-numeric:tabular-nums;}
+  .shop-state{font-size:11px;font-weight:800;letter-spacing:.18em;min-height:15px;}
+  .shop-state.equipped{color:var(--green);}
+  .shop-state.owned{color:#cbb26a;}
+  .shop-btn{
+    appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;margin-top:auto;
+    min-height:42px;padding:9px 18px;font-size:14px;font-weight:800;letter-spacing:.06em;
+    color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 55%,#a8821f);
+    border:2px solid #ffe9a3;box-shadow:0 5px 14px rgba(0,0,0,.55);
+  }
+  .shop-btn.equip{background:linear-gradient(180deg,#3a3a42,#141419);color:#f3e5b8;border-color:rgba(212,175,55,.8);}
+  .shop-btn:disabled{opacity:.38;cursor:not-allowed;}
+  .shop-msg{margin:12px 0 0;text-align:center;font-size:13px;font-weight:700;min-height:18px;color:#f3ead2;}
+  .shop-msg.error{color:#ff8296;}
+
+  @media (min-width:720px){
+    .wheel-wrap svg{width:330px;}
+    .dealer-col{flex-basis:132px;padding:10px 6px;}
+    .dealer{width:112px;}
+    .bet-grid{grid-template-columns:repeat(6,1fr);}
+    .straight-row{max-width:520px;margin-left:auto;margin-right:auto;}
+  }
+  @media (max-width:600px) and (max-height:920px){
+    .wrap{padding-top:6px;padding-bottom:7px;}
+    h1{font-size:27px;}
+    .subtitle{font-size:9px;}
+    .statusbar{margin:5px 0 3px;}
+    .stat .value{font-size:17px;}
+    .message{font-size:13px;min-height:19px;margin-bottom:5px;}
+    .message.win,.message.lose{font-size:15px;}
+    .board{padding:8px 7px 6px;}
+    .wheel-wrap svg{width:min(248px,64vw);}
+    .dealer{width:72px;}
+    .result-badge{width:47px;height:47px;font-size:20px;}
+    .history{min-height:29px;}
+    .bet-panel{padding-top:7px;}
+    .bet-type-btn{min-height:37px;font-size:14px;}
+    #straightSelect{min-height:37px;}
+    .controls{padding-top:7px;}
+    .slider-row{padding:2px 6px 0;}
+    input[type=range]{height:22px;}
+    .action-row{padding-top:4px;}
+    .big-btn{min-height:50px;padding:11px 28px;}
+    .reset-btn{min-height:50px;}
+    .howto{display:none;}
+    footer{margin-top:5px;font-size:10px;}
+  }
+  @media (max-height:700px){
+    .wheel-wrap svg{width:min(196px,54vw);}
+    .dealer{width:58px;}
+    .result-badge{width:40px;height:40px;font-size:17px;}
+    .dealer-name{display:none;}
+    h1{font-size:23px;}
+    .bet-type-btn{min-height:33px;}
+    #straightSelect{min-height:33px;}
+    .big-btn{min-height:46px;font-size:16px;}
+  }
+  @media (max-width:420px){
+    .wrap{padding-left:8px;padding-right:8px;}
+    .record{font-size:11px;}
+    .dealer-col{flex-basis:88px;}
+    .stat{padding:4px 6px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back-btn" href="../">← トップ</a>
+    <span class="record">戦績 <b id="recordValue">0勝 0敗</b></span>
+    <button type="button" class="shop-open-btn" id="shopBtn">SHOP</button>
+  </div>
+
+  <header>
+    <h1>ROULETTE</h1>
+    <p class="subtitle">EUROPEAN ROULETTE</p>
+  </header>
+
+  <div class="statusbar">
+    <div class="stat"><span class="label">YOUR CHIPS</span><span class="value" id="chipsValue">1,000<small> 枚</small></span></div>
+    <div class="stat"><span class="label">YOUR BET</span><span class="value" id="betValue">50<small> 枚</small></span></div>
+    <div class="stat"><span class="label">PAYOUT</span><span class="value" id="payoutValue">100<small> 枚</small></span></div>
+  </div>
+
+  <p class="message" id="message" role="status" aria-live="polite"></p>
+
+  <main class="board" aria-label="ルーレット盤">
+    <div class="board-main">
+      <div class="wheel-wrap theme-default" id="wheelWrap">
+        <svg id="wheelSvg" viewBox="0 0 300 300" role="img" aria-label="ルーレットのホイール">
+          <defs>
+            <radialGradient id="rimGrad" cx="38%" cy="32%" r="80%">
+              <stop class="rim-stop-a" offset="0%"/><stop class="rim-stop-b" offset="55%"/><stop class="rim-stop-c" offset="100%"/>
+            </radialGradient>
+            <radialGradient id="hubGrad" cx="38%" cy="32%" r="80%">
+              <stop class="hub-stop-a" offset="0%"/><stop class="hub-stop-b" offset="55%"/><stop class="hub-stop-c" offset="100%"/>
+            </radialGradient>
+            <radialGradient id="ballGrad" cx="35%" cy="30%" r="80%">
+              <stop class="ball-stop-a" offset="0%"/><stop class="ball-stop-b" offset="55%"/><stop class="ball-stop-c" offset="100%"/>
+            </radialGradient>
+          </defs>
+          <circle class="rim-ring" cx="150" cy="150" r="147"/>
+          <g id="wheelGroup"></g>
+          <circle class="trim-ring" cx="150" cy="150" r="141"/>
+          <g id="ballGroup">
+            <circle class="ball" id="ball" cx="150" cy="33" r="8.5"/>
+            <circle class="ball-hl" id="ballHl" cx="147" cy="30" r="2.6"/>
+          </g>
+          <polygon class="pointer" points="141,1 159,1 150,17"/>
+        </svg>
+      </div>
+
+      <div class="dealer-col">
+        <svg class="dealer" id="dealer" data-mood="normal" viewBox="0 0 120 132" role="img" aria-label="ディーラーのルナ">
+          <defs>
+            <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f7f9fc"/><stop offset="55%" stop-color="#ccd4e2"/><stop offset="100%" stop-color="#97a3ba"/>
+            </linearGradient>
+            <linearGradient id="hairGrad2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#b9c2d4"/>
+            </linearGradient>
+          </defs>
+          <!-- 後ろ髪（銀髪ボブ） -->
+          <path d="M20 98 V54 C20 25 37 7 60 7 C83 7 100 25 100 54 V98 C100 107 89 108 85 99 V72 H35 V99 C31 108 20 107 20 98 Z"
+                fill="url(#hairGrad)" stroke="#7d8aa3" stroke-width="1.6"/>
+          <!-- 首・衣装 -->
+          <rect x="53" y="80" width="14" height="16" rx="5" fill="#ffd9c2"/>
+          <path d="M26 132 C28 112 41 102 60 102 C79 102 92 112 94 132 Z" fill="#141419" stroke="#d4af37" stroke-width="1.6"/>
+          <path d="M47 103 L60 126 L73 103 L66 101 H54 Z" fill="#fffdf5"/>
+          <path d="M47 103 L60 126 L54 132 H40 C42 118 44 109 47 103 Z" fill="#23232b"/>
+          <path d="M73 103 L60 126 L66 132 H80 C78 118 76 109 73 103 Z" fill="#23232b"/>
+          <path d="M47 103 L60 126 M73 103 L60 126" stroke="#d4af37" stroke-width="1.4" fill="none"/>
+          <!-- 赤い蝶ネクタイ -->
+          <polygon points="60,106 46,99 46,113" fill="#c8102e" stroke="#7a0a1a" stroke-width="1"/>
+          <polygon points="60,106 74,99 74,113" fill="#c8102e" stroke="#7a0a1a" stroke-width="1"/>
+          <circle cx="60" cy="106" r="3.6" fill="#d4af37" stroke="#8a6d1f"/>
+          <!-- 耳・顔 -->
+          <circle cx="33" cy="58" r="5" fill="#ffe3d0"/>
+          <circle cx="87" cy="58" r="5" fill="#ffe3d0"/>
+          <ellipse cx="60" cy="57" rx="27" ry="30" fill="#ffe3d0"/>
+          <!-- 横髪 -->
+          <path d="M33 40 C30 62 31 80 35 94 C38 96 41 93 40 86 C38 70 38 54 40 42 Z" fill="url(#hairGrad)" stroke="#7d8aa3" stroke-width="1.2"/>
+          <path d="M87 40 C90 62 89 80 85 94 C82 96 79 93 80 86 C82 70 82 54 80 42 Z" fill="url(#hairGrad)" stroke="#7d8aa3" stroke-width="1.2"/>
+          <!-- 前髪 -->
+          <path d="M32 54 C30 29 43 18 60 18 C77 18 90 29 88 54 C82 41 75 45 69 35 C64 45 56 45 51 35 C45 45 38 41 32 54 Z"
+                fill="url(#hairGrad2)" stroke="#7d8aa3" stroke-width="1.4" stroke-linejoin="round"/>
+          <!-- 盤モチーフの髪飾り -->
+          <g transform="translate(89,33)">
+            <circle r="11.5" fill="#17171c" stroke="#d4af37" stroke-width="2.4"/>
+            <path d="M0 0 L0 -9.5 A9.5 9.5 0 0 1 8.2 -4.8 Z" fill="#c8102e"/>
+            <path d="M0 0 L8.2 4.8 A9.5 9.5 0 0 1 0 9.5 Z" fill="#c8102e"/>
+            <path d="M0 0 L-8.2 4.8 A9.5 9.5 0 0 1 -8.2 -4.8 Z" fill="#c8102e"/>
+            <circle r="3.2" fill="#0a7a3d" stroke="#d4af37" stroke-width="1"/>
+            <circle cx="0" cy="-12.5" r="2.2" fill="#f3d97b"/>
+          </g>
+          <!-- 頬 -->
+          <ellipse class="blush" cx="42" cy="70" rx="6.5" ry="3.6" fill="#ff9eb8"/>
+          <ellipse class="blush" cx="78" cy="70" rx="6.5" ry="3.6" fill="#ff9eb8"/>
+          <!-- 通常顔 -->
+          <g class="mood-group mood-normal">
+            <path d="M41 50 Q48 46.5 54 49.5" stroke="#6b768c" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M66 49.5 Q72 46.5 79 50" stroke="#6b768c" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="48" cy="59" rx="5.4" ry="6.4" fill="#fff"/>
+            <ellipse cx="72" cy="59" rx="5.4" ry="6.4" fill="#fff"/>
+            <circle cx="48" cy="60" r="3.9" fill="#1f9d63"/>
+            <circle cx="72" cy="60" r="3.9" fill="#1f9d63"/>
+            <circle cx="48" cy="60" r="1.9" fill="#0c2e1d"/>
+            <circle cx="72" cy="60" r="1.9" fill="#0c2e1d"/>
+            <circle cx="46.6" cy="57.8" r="1.3" fill="#fff"/>
+            <circle cx="70.6" cy="57.8" r="1.3" fill="#fff"/>
+            <path d="M42.5 55.5 Q48 51.5 53.5 55.5" stroke="#3a3a42" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M66.5 55.5 Q72 51.5 77.5 55.5" stroke="#3a3a42" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M60 64 Q61.5 67 60 68.5" stroke="#e0a184" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+            <path d="M53 74 Q60 79.5 67 74" stroke="#c25b72" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- 喜ぶ顔（プレイヤー勝利） -->
+          <g class="mood-group mood-win">
+            <path d="M41 47 Q48 43.5 54 46.5" stroke="#6b768c" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M66 46.5 Q72 43.5 79 47" stroke="#6b768c" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M42 60 Q48 52.5 54 60" stroke="#1f9d63" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <path d="M66 60 Q72 52.5 78 60" stroke="#1f9d63" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <path d="M51 72 Q60 84 69 72 Q60 76.5 51 72 Z" fill="#a83a4e" stroke="#c25b72" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M55 78.5 Q60 81.5 65 78.5 Q60 83 55 78.5 Z" fill="#ff9eb8"/>
+            <text x="14" y="34" font-size="13" fill="#f3d97b">✦</text>
+            <text x="98" y="66" font-size="11" fill="#f3d97b">✦</text>
+            <text x="8" y="76" font-size="10" fill="#f3d97b">✦</text>
+          </g>
+          <!-- 落ち込む顔（プレイヤー敗北） -->
+          <g class="mood-group mood-lose">
+            <path d="M41 47.5 Q48 51 54 47" stroke="#6b768c" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M66 47 Q72 51 79 47.5" stroke="#6b768c" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="48" cy="60" rx="5.2" ry="5.6" fill="#fff"/>
+            <ellipse cx="72" cy="60" rx="5.2" ry="5.6" fill="#fff"/>
+            <circle cx="48" cy="62" r="3.6" fill="#1f9d63"/>
+            <circle cx="72" cy="62" r="3.6" fill="#1f9d63"/>
+            <circle cx="48" cy="62" r="1.8" fill="#0c2e1d"/>
+            <circle cx="72" cy="62" r="1.8" fill="#0c2e1d"/>
+            <path d="M42.5 56.5 Q48 53.5 53.5 56.5" stroke="#3a3a42" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M66.5 56.5 Q72 53.5 77.5 56.5" stroke="#3a3a42" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M79 66 C82 71 82 75 79 76.5 C76 75 76 71 79 66 Z" fill="#8fd0ee" opacity=".9"/>
+            <path d="M53 78 Q56.5 74.5 60 78 Q63.5 81.5 67 78" stroke="#c25b72" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <div class="dealer-name">ディーラー・ルナ</div>
+        <div class="result-badge" id="resultBadge">?</div>
+        <div class="result-label" id="resultLabel">結果待ち</div>
+      </div>
+    </div>
+    <div class="history" id="history" aria-label="最近の結果"></div>
+  </main>
+
+  <section class="bet-panel" aria-label="賭け方の選択">
+    <div class="bet-panel-label">賭け方を選ぶ（1つ）</div>
+    <div class="bet-grid" id="betTypeGrid">
+      <button type="button" class="bet-type-btn type-red" data-bet-type="red">赤<small>2倍</small></button>
+      <button type="button" class="bet-type-btn type-black" data-bet-type="black">黒<small>2倍</small></button>
+      <button type="button" class="bet-type-btn" data-bet-type="odd">奇数<small>2倍</small></button>
+      <button type="button" class="bet-type-btn" data-bet-type="even">偶数<small>2倍</small></button>
+      <button type="button" class="bet-type-btn" data-bet-type="low">1–18<small>2倍</small></button>
+      <button type="button" class="bet-type-btn" data-bet-type="high">19–36<small>2倍</small></button>
+    </div>
+    <div class="straight-row">
+      <button type="button" class="bet-type-btn" data-bet-type="straight">
+        <span class="straight-dot red" id="straightDot"></span>数字1点<small>36倍</small>
+      </button>
+      <select id="straightSelect" aria-label="数字1点の数字を選ぶ"></select>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="ベットと操作">
+    <div id="betControls">
+      <div class="bet-row">
+        <span class="bet-label">ベット</span>
+        <button type="button" class="quick-btn" data-bet="10">10</button>
+        <button type="button" class="quick-btn" data-bet="50">50</button>
+        <button type="button" class="quick-btn" data-bet="100">100</button>
+        <button type="button" class="quick-btn" data-bet="max">MAX</button>
+        <span class="bet-input-wrap">
+          <input id="betInput" type="number" inputmode="numeric" min="1" step="1" value="50" aria-label="ベット額">
+          <small>枚</small>
+        </span>
+      </div>
+      <div class="slider-row">
+        <input id="betSlider" type="range" min="1" max="1000" step="1" value="50" aria-label="ベット額スライダー">
+      </div>
+    </div>
+    <div class="action-row">
+      <button type="button" class="big-btn" id="actionBtn">スピン！</button>
+      <button type="button" class="reset-btn" id="resetBtn" hidden>1,000枚にリセット</button>
+    </div>
+    <p class="howto">ヨーロピアンルーレット（0〜36）。賭け方を1つ選び、ベット額を決めてスピン。赤・黒・奇数・偶数・1–18・19–36は2倍、数字1点は36倍払い戻し。0が出ると数字1点（0）以外はすべて負けです。</p>
+    <footer>実際のお金は使いません。チップ・戦績・購入テーマはお使いのブラウザに保存されます。</footer>
+  </section>
+</div>
+
+<div class="shop-overlay" id="shopModal" hidden role="dialog" aria-modal="true" aria-label="SHOP">
+  <div class="shop-modal">
+    <div class="shop-head">
+      <h2 class="shop-title">SHOP</h2>
+      <button type="button" class="shop-close" id="shopClose" aria-label="閉じる">×</button>
+    </div>
+    <p class="shop-chips">所持チップ <b id="shopChips">1,000</b> 枚</p>
+    <p class="shop-note">ボールと盤の色テーマを購入して装備できます。購入したテーマは次回も残ります。</p>
+    <div class="shop-grid" id="shopGrid">
+      <div class="shop-item" data-item="default">
+        <span class="wheel-preview theme-default"></span>
+        <div class="shop-name">クラシック・カジノ</div>
+        <div class="shop-price">最初から所有</div>
+        <div class="shop-state" data-state="default"></div>
+        <button type="button" class="shop-btn" data-shop-btn="default">装備する</button>
+      </div>
+      <div class="shop-item" data-item="black">
+        <span class="wheel-preview theme-black"></span>
+        <div class="shop-name">ノワール・ブラック</div>
+        <div class="shop-price">500 枚</div>
+        <div class="shop-state" data-state="black"></div>
+        <button type="button" class="shop-btn" data-shop-btn="black">購入する</button>
+      </div>
+      <div class="shop-item" data-item="silver">
+        <span class="wheel-preview theme-silver"></span>
+        <div class="shop-name">シルバームーン</div>
+        <div class="shop-price">2,000 枚</div>
+        <div class="shop-state" data-state="silver"></div>
+        <button type="button" class="shop-btn" data-shop-btn="silver">購入する</button>
+      </div>
+      <div class="shop-item" data-item="pink">
+        <span class="wheel-preview theme-pink"></span>
+        <div class="shop-name">スパークル・ローズピンク</div>
+        <div class="shop-price">5,000 枚</div>
+        <div class="shop-state" data-state="pink"></div>
+        <button type="button" class="shop-btn" data-shop-btn="pink">購入する</button>
+      </div>
+      <div class="shop-item" data-item="blackgold">
+        <span class="wheel-preview theme-blackgold"></span>
+        <div class="shop-name">エンペラー・黒金</div>
+        <div class="shop-price">10,000 枚</div>
+        <div class="shop-state" data-state="blackgold"></div>
+        <button type="button" class="shop-btn" data-shop-btn="blackgold">購入する</button>
+      </div>
+      <div class="shop-item" data-item="ruby">
+        <span class="wheel-preview theme-ruby"></span>
+        <div class="shop-name">ルビー・ロワイヤル</div>
+        <div class="shop-price">100,000 枚</div>
+        <div class="shop-state" data-state="ruby"></div>
+        <button type="button" class="shop-btn" data-shop-btn="ruby">購入する</button>
+      </div>
+    </div>
+    <p class="shop-msg" id="shopMsg" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* ヨーロピアンルーレットの盤配置（時計回り） */
+  var WHEEL_ORDER = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+  var RED_NUMBERS = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+  var SAVE_KEY = "crazy-gamble-roulette-save-v1";
+  var BET_TYPES = {
+    red:      { label:"赤",       mult:2 },
+    black:    { label:"黒",       mult:2 },
+    odd:      { label:"奇数",     mult:2 },
+    even:     { label:"偶数",     mult:2 },
+    low:      { label:"1–18",     mult:2 },
+    high:     { label:"19–36",    mult:2 },
+    straight: { label:"数字1点",  mult:36 }
+  };
+  var THEME_ITEMS = {
+    "default":   { name:"クラシック・カジノ",       price:0 },
+    "black":     { name:"ノワール・ブラック",       price:500 },
+    "silver":    { name:"シルバームーン",           price:2000 },
+    "pink":      { name:"スパークル・ローズピンク", price:5000 },
+    "blackgold": { name:"エンペラー・黒金",         price:10000 },
+    "ruby":      { name:"ルビー・ロワイヤル",       price:100000 }
+  };
+  var THEME_IDS = ["default","black","silver","pink","blackgold","ruby"];
+  var STEP = 360 / 37;
+
+  var els = {};
+  ["message","chipsValue","betValue","payoutValue","recordValue","history",
+   "wheelWrap","wheelGroup","ballGroup","ball","ballHl","dealer",
+   "resultBadge","resultLabel","straightSelect","straightDot",
+   "betInput","betSlider","actionBtn","resetBtn",
+   "shopBtn","shopModal","shopClose","shopChips","shopMsg"].forEach(function(id){
+    els[id] = document.getElementById(id);
+  });
+  var quickBtns = Array.prototype.slice.call(document.querySelectorAll(".quick-btn"));
+  var betTypeBtns = Array.prototype.slice.call(document.querySelectorAll("[data-bet-type]"));
+  var shopItems = {};
+  THEME_IDS.forEach(function(id){
+    shopItems[id] = {
+      root: document.querySelector('[data-item="' + id + '"]'),
+      state: document.querySelector('[data-state="' + id + '"]'),
+      btn: document.querySelector('[data-shop-btn="' + id + '"]')
+    };
+  });
+
+  var save = loadSave();
+  var state = {
+    phase: "setup",           // setup | spinning | finished
+    chips: save.chips,
+    bet: save.bet,
+    betType: save.betType,
+    straight: save.straight,
+    stats: save.stats,
+    owned: save.owned,
+    equipped: save.equipped,
+    history: [],              // 直近の結果（新しい順）
+    lastResult: null,
+    wheelRot: 0,
+    ballRot: 0
+  };
+  state.bet = clampBet(state.bet);
+
+  function loadSave(){
+    var fallback = {
+      chips:1000, bet:50, betType:"red", straight:7,
+      stats:{wins:0,losses:0,draws:0}, owned:["default"], equipped:"default"
+    };
+    try{
+      var raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return fallback;
+      var data = JSON.parse(raw);
+      if(typeof data.chips !== "number" || data.chips < 0) return fallback;
+      var s = data.stats || {};
+      var owned = ["default"];
+      if(Array.isArray(data.owned)){
+        data.owned.forEach(function(id){
+          if(THEME_ITEMS[id] && owned.indexOf(id) < 0) owned.push(id);
+        });
+      }
+      return {
+        chips: Math.floor(data.chips),
+        bet: (typeof data.bet === "number") ? Math.floor(data.bet) : 50,
+        betType: BET_TYPES[data.betType] ? data.betType : "red",
+        straight: (typeof data.straight === "number" && data.straight >= 0 && data.straight <= 36)
+          ? Math.floor(data.straight) : 7,
+        stats: {
+          wins: Math.max(0, Math.floor(s.wins||0)),
+          losses: Math.max(0, Math.floor(s.losses||0)),
+          draws: Math.max(0, Math.floor(s.draws||0))
+        },
+        owned: owned,
+        equipped: (THEME_ITEMS[data.equipped] && owned.indexOf(data.equipped) >= 0)
+          ? data.equipped : "default"
+      };
+    }catch(e){ return fallback; }
+  }
+  function persist(){
+    try{
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        chips: state.chips, bet: state.bet, betType: state.betType, straight: state.straight,
+        stats: state.stats, owned: state.owned, equipped: state.equipped
+      }));
+    }catch(e){ /* 保存できなくてもゲームは続行 */ }
+  }
+  function clampBet(v){
+    v = Math.floor(Number(v) || 1);
+    var hi = Math.max(1, state.chips);
+    return Math.min(hi, Math.max(1, v));
+  }
+  function fmt(n){ return Number(n).toLocaleString("ja-JP"); }
+
+  /* ---------- ルーレット判定 ---------- */
+  function colorOf(n){
+    if(n === 0) return "green";
+    return RED_NUMBERS.indexOf(n) >= 0 ? "red" : "black";
+  }
+  function colorLabel(n){
+    var c = colorOf(n);
+    return c === "red" ? "赤" : (c === "black" ? "黒" : "緑");
+  }
+  /* 的中なら払い戻し倍率（賭け金込み）、外れは0。0は数字1点(0)以外すべて負け */
+  function payoutMult(betType, straight, result){
+    switch(betType){
+      case "red":   return colorOf(result) === "red" ? 2 : 0;
+      case "black": return colorOf(result) === "black" ? 2 : 0;
+      case "odd":   return (result !== 0 && result % 2 === 1) ? 2 : 0;
+      case "even":  return (result !== 0 && result % 2 === 0) ? 2 : 0;
+      case "low":   return (result >= 1 && result <= 18) ? 2 : 0;
+      case "high":  return (result >= 19 && result <= 36) ? 2 : 0;
+      case "straight": return result === straight ? 36 : 0;
+      default: return 0;
+    }
+  }
+  function betTypeLabel(){
+    if(state.betType === "straight") return "数字1点「" + state.straight + "」";
+    return BET_TYPES[state.betType].label;
+  }
+
+  /* ---------- ホイール描画 ---------- */
+  var pocketEls = {};   // 数字 -> path要素
+  function polar(r, degFromTop){
+    var rad = (degFromTop - 90) * Math.PI / 180;
+    return [150 + r * Math.cos(rad), 150 + r * Math.sin(rad)];
+  }
+  function buildWheel(){
+    var rOut = 140, rIn = 94, half = STEP / 2;
+    var html = "";
+    WHEEL_ORDER.forEach(function(n, i){
+      var a = i * STEP;
+      var p1 = polar(rOut, -half), p2 = polar(rOut, half);
+      var p3 = polar(rIn, half), p4 = polar(rIn, -half);
+      html += '<g transform="rotate(' + a.toFixed(3) + ' 150 150)">' +
+        '<path class="pocket pocket-' + colorOf(n) + '" data-pocket="' + n + '" d="M' +
+          p1[0].toFixed(2) + " " + p1[1].toFixed(2) +
+          " A" + rOut + " " + rOut + " 0 0 1 " + p2[0].toFixed(2) + " " + p2[1].toFixed(2) +
+          " L" + p3[0].toFixed(2) + " " + p3[1].toFixed(2) +
+          " A" + rIn + " " + rIn + " 0 0 0 " + p4[0].toFixed(2) + " " + p4[1].toFixed(2) +
+          ' Z"/>' +
+        '<text class="pocket-num" x="150" y="40" dominant-baseline="central">' + n + "</text>" +
+        "</g>";
+    });
+    /* 内側の盤面・スポーク・中心 */
+    html += '<circle class="hub-disc" cx="150" cy="150" r="93"/>';
+    for(var k = 0; k < 8; k++){
+      var pt = polar(88, k * 45 + 22.5);
+      html += '<line class="spoke" x1="150" y1="150" x2="' + pt[0].toFixed(1) + '" y2="' + pt[1].toFixed(1) + '"/>';
+      var gem = polar(72, k * 45);
+      html += '<circle cx="' + gem[0].toFixed(1) + '" cy="' + gem[1].toFixed(1) +
+        '" r="4" fill="#d4af37" stroke="#8a6d1f"/>';
+    }
+    html += '<circle class="trim-ring" cx="150" cy="150" r="56"/>' +
+      '<circle class="hub-core" cx="150" cy="150" r="36"/>' +
+      '<text class="hub-mark" x="150" y="152" dominant-baseline="central">♛</text>';
+    els.wheelGroup.innerHTML = html;
+    Array.prototype.forEach.call(els.wheelGroup.querySelectorAll("[data-pocket]"), function(p){
+      pocketEls[p.getAttribute("data-pocket")] = p;
+    });
+  }
+  function setWheelRot(deg){
+    els.wheelGroup.setAttribute("transform", "rotate(" + deg + " 150 150)");
+  }
+  function setBall(deg, radius){
+    els.ballGroup.setAttribute("transform", "rotate(" + deg + " 150 150)");
+    els.ball.setAttribute("cy", String(150 - radius));
+    els.ballHl.setAttribute("cy", String(150 - radius - 3));
+  }
+
+  /* ---------- 表情 ---------- */
+  function setMood(mood){
+    els.dealer.setAttribute("data-mood", mood);
+    var label = mood === "win" ? "ディーラーのルナ（喜んでいる）"
+      : mood === "lose" ? "ディーラーのルナ（落ち込んでいる）"
+      : "ディーラーのルナ";
+    els.dealer.setAttribute("aria-label", label);
+  }
+
+  /* ---------- 描画 ---------- */
+  function render(){
+    els.chipsValue.innerHTML = fmt(state.chips) + "<small> 枚</small>";
+    els.betValue.innerHTML = fmt(state.bet) + "<small> 枚</small>";
+    els.payoutValue.innerHTML = fmt(state.bet * BET_TYPES[state.betType].mult) + "<small> 枚</small>";
+    els.recordValue.textContent = state.stats.wins + "勝 " + state.stats.losses + "敗";
+
+    var busy = state.phase === "spinning";
+    var noChips = state.chips <= 0;
+    els.betInput.disabled = busy || noChips;
+    els.betSlider.disabled = busy || noChips;
+    els.betSlider.max = String(Math.max(1, state.chips));
+    if(document.activeElement !== els.betInput) els.betInput.value = String(state.bet);
+    els.betSlider.value = String(state.bet);
+    quickBtns.forEach(function(b){ b.disabled = busy || noChips; });
+    betTypeBtns.forEach(function(b){
+      b.disabled = busy;
+      b.classList.toggle("selected", b.getAttribute("data-bet-type") === state.betType);
+    });
+    els.straightSelect.disabled = busy;
+    els.straightSelect.value = String(state.straight);
+    els.straightDot.className = "straight-dot " + colorOf(state.straight);
+    els.shopBtn.disabled = busy;
+
+    els.wheelWrap.className = "wheel-wrap theme-" + state.equipped;
+
+    /* 結果バッジ */
+    if(state.lastResult === null){
+      els.resultBadge.textContent = "?";
+      els.resultBadge.className = "result-badge";
+      els.resultLabel.textContent = busy ? "回転中…" : "結果待ち";
+    }else{
+      els.resultBadge.textContent = String(state.lastResult);
+      els.resultBadge.className = "result-badge " + colorOf(state.lastResult);
+      els.resultLabel.textContent = colorLabel(state.lastResult) + "の" + state.lastResult;
+    }
+
+    /* 履歴 */
+    els.history.innerHTML = "";
+    var label = document.createElement("span");
+    label.className = "hist-label";
+    label.textContent = "最近の結果";
+    els.history.appendChild(label);
+    if(state.history.length === 0){
+      var empty = document.createElement("span");
+      empty.className = "empty";
+      empty.textContent = "まだありません";
+      els.history.appendChild(empty);
+    }else{
+      state.history.forEach(function(n, idx){
+        var chip = document.createElement("span");
+        chip.className = "hist-chip " + colorOf(n) + (idx === 0 ? " recent" : "");
+        chip.textContent = String(n);
+        els.history.appendChild(chip);
+      });
+    }
+
+    var btn = els.actionBtn;
+    if(busy){
+      btn.textContent = "回転中…";
+      btn.disabled = true;
+    }else{
+      btn.textContent = state.phase === "finished" ? "もう一度スピン！" : "スピン！";
+      btn.disabled = noChips;
+    }
+    els.resetBtn.hidden = !(noChips && !busy);
+
+    renderShop();
+  }
+
+  function renderShop(){
+    els.shopChips.textContent = fmt(state.chips);
+    THEME_IDS.forEach(function(id){
+      var item = THEME_ITEMS[id];
+      var ui = shopItems[id];
+      var owned = state.owned.indexOf(id) >= 0;
+      var equipped = state.equipped === id;
+      ui.root.classList.toggle("equipped", equipped);
+      if(equipped){
+        ui.state.textContent = "装備中";
+        ui.state.className = "shop-state equipped";
+        ui.btn.textContent = "装備中";
+        ui.btn.className = "shop-btn equip";
+        ui.btn.disabled = true;
+      }else if(owned){
+        ui.state.textContent = "購入済み";
+        ui.state.className = "shop-state owned";
+        ui.btn.textContent = "装備する";
+        ui.btn.className = "shop-btn equip";
+        ui.btn.disabled = false;
+      }else{
+        ui.state.textContent = "";
+        ui.state.className = "shop-state";
+        ui.btn.textContent = fmt(item.price) + "枚で購入";
+        ui.btn.className = "shop-btn";
+        ui.btn.disabled = state.chips < item.price;
+      }
+    });
+  }
+
+  function setMessage(text, kind){
+    els.message.textContent = text;
+    els.message.className = "message" + (kind ? " " + kind : "");
+  }
+  function setupMessage(){
+    if(state.chips <= 0){
+      setMessage("チップがなくなりました。リセットして続けられます。");
+    }else{
+      setMessage(betTypeLabel() + "に " + fmt(state.bet) + "枚 ― 決まったらスピン！");
+    }
+  }
+
+  /* ---------- 操作 ---------- */
+  betTypeBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      if(state.phase === "spinning") return;
+      state.betType = b.getAttribute("data-bet-type");
+      persist();
+      setupMessage();
+      render();
+    });
+  });
+  els.straightSelect.addEventListener("change", function(){
+    if(state.phase === "spinning") return;
+    state.straight = Number(els.straightSelect.value);
+    state.betType = "straight";
+    persist();
+    setupMessage();
+    render();
+  });
+  function setBet(v){
+    if(state.phase === "spinning") return;
+    state.bet = clampBet(v);
+    persist();
+    render();
+  }
+  els.betInput.addEventListener("input", function(){ setBet(els.betInput.value); });
+  els.betInput.addEventListener("change", function(){ els.betInput.value = String(state.bet); });
+  els.betSlider.addEventListener("input", function(){ setBet(els.betSlider.value); });
+  quickBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      setBet(b.getAttribute("data-bet") === "max" ? state.chips : Number(b.getAttribute("data-bet")));
+    });
+  });
+
+  els.actionBtn.addEventListener("click", function(){
+    if(state.phase !== "spinning") spin();
+  });
+  els.resetBtn.addEventListener("click", function(){
+    if(state.phase === "spinning" || state.chips > 0) return;
+    state.chips = 1000;
+    state.bet = clampBet(state.bet);
+    state.phase = "setup";
+    setMood("normal");
+    persist();
+    setupMessage();
+    render();
+  });
+
+  /* ---------- SHOP ---------- */
+  function setShopMsg(text, isError){
+    els.shopMsg.textContent = text;
+    els.shopMsg.className = "shop-msg" + (isError ? " error" : "");
+  }
+  els.shopBtn.addEventListener("click", function(){
+    setShopMsg("");
+    els.shopModal.hidden = false;
+    renderShop();
+  });
+  els.shopClose.addEventListener("click", function(){
+    els.shopModal.hidden = true;
+  });
+  els.shopModal.addEventListener("click", function(ev){
+    if(ev.target === els.shopModal) els.shopModal.hidden = true;
+  });
+  THEME_IDS.forEach(function(id){
+    shopItems[id].btn.addEventListener("click", function(){
+      var item = THEME_ITEMS[id];
+      var owned = state.owned.indexOf(id) >= 0;
+      if(!owned){
+        if(state.chips < item.price){
+          setShopMsg("チップが足りません（" + fmt(item.price) + "枚必要）", true);
+          return;
+        }
+        state.chips -= item.price;
+        state.owned.push(id);
+        state.equipped = id;
+        state.bet = clampBet(state.bet);
+        persist();
+        setShopMsg(item.name + "を購入して装備しました！");
+      }else{
+        state.equipped = id;
+        persist();
+        setShopMsg(item.name + "を装備しました。");
+      }
+      render();
+    });
+  });
+
+  /* ---------- スピン ---------- */
+  function spin(){
+    if(state.phase === "spinning" || state.chips <= 0) return;
+    state.bet = clampBet(state.bet);
+    var bet = state.bet;
+    var betType = state.betType;
+    var straight = state.straight;
+    state.chips -= bet;
+    state.phase = "spinning";
+    state.lastResult = null;
+    setMood("normal");
+    Object.keys(pocketEls).forEach(function(k){ pocketEls[k].classList.remove("win-pocket"); });
+    persist();
+    setMessage("ボールが回っています… " + betTypeLabel() + "に " + fmt(bet) + "枚");
+    render();
+
+    var result = Math.floor(Math.random() * 37);
+    var index = WHEEL_ORDER.indexOf(result);
+
+    /* 当選ポケットが真上（ポインタ位置）に来るまで盤を回す */
+    var targetMod = ((-index * STEP) % 360 + 360) % 360;
+    var currentMod = ((state.wheelRot % 360) + 360) % 360;
+    var wheelDelta = ((targetMod - currentMod) % 360 + 360) % 360 + 720;
+    var wheelFrom = state.wheelRot;
+    var wheelTo = wheelFrom + wheelDelta;
+    /* ボールは逆回転して真上のポケットに落ちる */
+    var ballFrom = state.ballRot;
+    var ballTo = (Math.ceil(ballFrom / 360) - 4) * 360;
+
+    var reduceMotion = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var duration = reduceMotion ? 350 : 4200;
+    var start = null;
+
+    function frame(ts){
+      if(start === null) start = ts;
+      var t = Math.min(1, (ts - start) / duration);
+      var wheelEase = 1 - Math.pow(1 - t, 3);
+      var ballEase = 1 - Math.pow(1 - t, 5);
+      setWheelRot(wheelFrom + (wheelTo - wheelFrom) * wheelEase);
+      var radius;
+      if(t < 0.7){
+        radius = 133;
+      }else{
+        var u = (t - 0.7) / 0.3;
+        var smooth = u * u * (3 - 2 * u);
+        radius = 133 + (117 - 133) * smooth;
+      }
+      setBall(ballFrom + (ballTo - ballFrom) * ballEase, radius);
+      if(t < 1){
+        requestAnimationFrame(frame);
+      }else{
+        state.wheelRot = ((wheelTo % 360) + 360) % 360;
+        state.ballRot = 0;
+        setWheelRot(state.wheelRot);
+        setBall(0, 117);
+        settle(result, bet, betType, straight);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function settle(result, bet, betType, straight){
+    state.phase = "finished";
+    state.lastResult = result;
+    state.history.unshift(result);
+    if(state.history.length > 14) state.history.length = 14;
+    if(pocketEls[result]) pocketEls[result].classList.add("win-pocket");
+
+    var mult = payoutMult(betType, straight, result);
+    var resultText = colorLabel(result) + "の " + result;
+    if(mult > 0){
+      var payout = bet * mult;
+      state.chips += payout;
+      state.stats.wins++;
+      setMood("win");
+      setMessage("結果は " + resultText + "！ 勝利 ― " + fmt(payout) +
+        "枚払い戻し（+" + fmt(payout - bet) + "枚）", "win");
+    }else{
+      state.stats.losses++;
+      setMood("lose");
+      setMessage("結果は " + resultText + "… 残念、" + fmt(bet) + "枚没収", "lose");
+    }
+    state.bet = clampBet(state.bet);
+    persist();
+    render();
+  }
+
+  /* ---------- 初期化 ---------- */
+  (function initStraightSelect(){
+    var html = "";
+    for(var n = 0; n <= 36; n++){
+      html += '<option value="' + n + '">' + n + "（" + colorLabel(n) + "）</option>";
+    }
+    els.straightSelect.innerHTML = html;
+  })();
+  buildWheel();
+  setWheelRot(0);
+  state.ballRot = -32;
+  setBall(state.ballRot, 133);
+  setMood("normal");
+  setupMessage();
+  render();
+})();
+</script>
+</body>
+</html>

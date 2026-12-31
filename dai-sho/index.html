@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>大小（タイサイ） | CRAZY GAMBLE</title>
+<meta name="description" content="サイコロ3個の合計が小（4〜10）か大（11〜17）かを予想するカジノ風ゲーム。ゾロ目は負け、配当2倍。実際のお金は使いません。">
+<style>
+  :root{
+    --gold:#d4af37; --gold-light:#f3d97b; --gold-dark:#8a6d1f;
+    --red:#6d0a16; --red-deep:#3d060c; --red-bright:#c8102e;
+    --black:#070708; --panel:rgba(14,13,16,.94); --white:#fffdf5;
+    --green:#2ecc71;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;overflow-x:hidden;}
+  body{
+    min-height:100svh;color:var(--white);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+    background:
+      radial-gradient(ellipse 95% 50% at 50% -8%, rgba(143,15,29,.5), transparent 62%),
+      radial-gradient(ellipse 75% 45% at 50% 112%, rgba(212,175,55,.14), transparent 60%),
+      linear-gradient(180deg,#141318 0%,#050506 100%);
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:10px 12px 14px;display:flex;flex-direction:column;min-height:100svh;}
+
+  /* ---------- top bar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .back-btn,.shop-open-btn{
+    display:inline-flex;align-items:center;gap:4px;text-decoration:none;cursor:pointer;
+    border:1px solid rgba(212,175,55,.7);border-radius:999px;font-family:inherit;
+    background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;
+    padding:7px 16px;font-size:13px;font-weight:700;letter-spacing:.1em;white-space:nowrap;
+  }
+  .back-btn:hover,.shop-open-btn:hover{box-shadow:0 0 0 1px var(--gold),0 0 14px rgba(212,175,55,.35);}
+  .shop-open-btn{color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 60%,#a8821f);border-color:#ffe9a3;}
+  .record{font-size:12px;color:#cbb26a;letter-spacing:.08em;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .record b{color:#fff;font-size:13px;}
+
+  header{text-align:center;padding:2px 0 0;}
+  h1{
+    margin:0;font-family:Georgia,"Times New Roman","Hiragino Mincho ProN","Yu Mincho",serif;
+    font-size:clamp(30px,8vw,48px);letter-spacing:.34em;text-indent:.34em;font-weight:700;line-height:1.15;
+    background:linear-gradient(180deg,#fff6c9 0%,var(--gold-light) 35%,var(--gold) 55%,#9a7b24 80%,var(--gold-light) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.85));
+  }
+  .subtitle{margin:0;font-size:10px;letter-spacing:.42em;text-indent:.42em;color:#e8d9a0;}
+
+  /* ---------- status ---------- */
+  .statusbar{display:flex;gap:8px;justify-content:center;margin:7px 0 7px;}
+  .stat{
+    background:var(--panel);border:1px solid rgba(212,175,55,.55);border-radius:12px;
+    padding:4px 14px;text-align:center;flex:1 1 0;min-width:0;max-width:190px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.7),0 3px 10px rgba(0,0,0,.5);
+  }
+  .stat .label{display:block;font-size:9px;letter-spacing:.3em;color:#cbb26a;}
+  .stat .value{display:block;font-size:20px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;}
+  .stat .value small{font-size:12px;color:#e8d9a0;font-weight:600;}
+
+  /* ---------- board ---------- */
+  .board{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:8px;
+    padding:12px 10px;border-radius:24px;position:relative;
+    background:radial-gradient(ellipse 88% 72% at 50% 40%, #8f0f1d 0%, var(--red) 52%, #42050d 100%);
+    border:3px solid var(--gold);
+    box-shadow:inset 0 0 0 2px #3d2c05,inset 0 0 60px rgba(0,0,0,.55),0 14px 34px rgba(0,0,0,.65);
+  }
+  .board::before{content:"";position:absolute;inset:8px;border:1px solid rgba(243,217,123,.45);border-radius:17px;pointer-events:none;}
+
+  /* dealer girl + speech */
+  .dealer-row{
+    display:flex;align-items:center;gap:10px;width:100%;max-width:560px;position:relative;z-index:1;
+  }
+  .dealer{flex:0 0 auto;width:82px;height:96px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.55));}
+  .dealer svg{width:100%;height:100%;display:block;overflow:visible;}
+  .speech{
+    flex:1;min-width:0;position:relative;border-radius:14px;padding:9px 12px;
+    background:linear-gradient(165deg,rgba(26,24,30,.96),rgba(8,8,10,.96));
+    border:1.5px solid rgba(212,175,55,.65);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.8),0 6px 16px rgba(0,0,0,.5);
+  }
+  .speech::before{
+    content:"";position:absolute;left:-8px;top:50%;width:13px;height:13px;
+    transform:translateY(-50%) rotate(45deg);
+    background:#141319;border-left:1.5px solid rgba(212,175,55,.65);border-bottom:1.5px solid rgba(212,175,55,.65);
+  }
+  .speech .dealer-name{font-size:10px;font-weight:800;letter-spacing:.28em;color:#c9a7eb;}
+  .message{margin:2px 0 0;font-size:15px;font-weight:700;line-height:1.45;color:#f3ead2;min-height:22px;}
+  .message.win{color:var(--green);}
+  .message.lose{color:#ff8296;}
+
+  /* plate & dice */
+  .plate-wrap{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;z-index:1;width:100%;}
+  .plate{
+    width:min(430px,94vw);min-height:128px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 26px;
+    background:radial-gradient(ellipse at 50% 38%, #4c4c56 0%, #232329 55%, #0c0c0f 100%);
+    border:3px solid rgba(212,175,55,.85);
+    box-shadow:inset 0 12px 28px rgba(0,0,0,.85),inset 0 -6px 16px rgba(255,255,255,.08),0 10px 26px rgba(0,0,0,.65),0 0 0 2px rgba(61,44,5,.9);
+  }
+  .result-line{
+    min-height:30px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+    font-size:17px;font-weight:800;letter-spacing:.1em;color:#f3ead2;text-shadow:0 1px 3px rgba(0,0,0,.8);
+    font-variant-numeric:tabular-nums;text-align:center;
+  }
+  .result-line .total-num{font-size:26px;color:#fff;}
+  .result-badge{
+    display:inline-flex;align-items:center;border-radius:999px;padding:3px 16px;font-size:16px;
+    border:2px solid var(--gold-light);color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37);
+    box-shadow:0 0 14px rgba(212,175,55,.55);
+  }
+  .result-badge.small{background:linear-gradient(180deg,#3a3a42,#101014);color:#f3e5b8;}
+  .result-badge.big{background:linear-gradient(180deg,#d21f3c,#6d0a16);color:#fff;border-color:#ff8296;}
+  .result-badge.triple{background:linear-gradient(180deg,#7b4bb7,#3d1d66);color:#fff;border-color:#c9a7eb;}
+
+  /* ---------- die & skins (isometric illustration) ---------- */
+  .die{
+    width:clamp(84px,25vw,104px);aspect-ratio:1;position:relative;flex:0 0 auto;display:block;
+    filter:drop-shadow(0 7px 9px rgba(0,0,0,.5));
+  }
+  .die svg{width:100%;height:100%;display:block;overflow:visible;}
+  .die .face{stroke:var(--edge);stroke-width:3;stroke-linejoin:round;}
+  .die .face-top{fill:var(--f-top);}
+  .die .face-front{fill:var(--f-front);}
+  .die .face-right{fill:var(--f-right);}
+  .die .pip{fill:var(--pip);}
+  .die .pip-red{fill:var(--pip-red);}
+  .die .pip-side{opacity:.78;}
+  .die .sparkle{fill:#fff;opacity:.95;}
+  .die .die-q{fill:var(--q);font-family:Georgia,serif;font-weight:700;font-size:44px;}
+  .die.rolling{animation:roll .62s cubic-bezier(.3,.7,.4,1);}
+  .die.rolling.d2{animation-delay:.07s;}
+  .die.rolling.d3{animation-delay:.14s;}
+  @keyframes roll{
+    0%{transform:rotate(0deg) translate(0,0) scale(1);}
+    25%{transform:rotate(140deg) translate(6px,-9px) scale(1.08);}
+    55%{transform:rotate(260deg) translate(-6px,5px) scale(.96);}
+    80%{transform:rotate(335deg) translate(3px,-3px) scale(1.03);}
+    100%{transform:rotate(360deg) translate(0,0) scale(1);}
+  }
+  .die.skin-default{--f-top:#ffffff;--f-front:#f7f4ec;--f-right:#eae7de;--edge:#9aa0a6;
+    --pip:#2b2b33;--pip-red:#d81f36;--q:#8a6d1f;}
+  .die.skin-black{--f-top:#34343e;--f-front:#17171c;--f-right:#23232b;--edge:#6b6b78;
+    --pip:#ffffff;--pip-red:#ff5b6e;--q:#f3d97b;
+    filter:drop-shadow(0 7px 10px rgba(0,0,0,.65));}
+  .die.skin-silver{--f-top:#ffffff;--f-front:#d7dce4;--f-right:#b9c1cd;--edge:#8a93a3;
+    --pip:#23262e;--pip-red:#d81f36;--q:#5b6575;
+    filter:drop-shadow(0 7px 10px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(220,230,245,.55));}
+  .die.skin-pink{--f-top:#ffe9f5;--f-front:#ffb7d9;--f-right:#ff8fc0;--edge:#e14e87;
+    --pip:#8e1150;--pip-red:#d81f5e;--q:#a1124a;
+    filter:drop-shadow(0 7px 10px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(247,127,174,.8));}
+  .die.skin-blackgold{--f-top:#33333d;--f-front:#0e0e12;--f-right:#1e1e26;--edge:#d4af37;
+    --pip:#f3d97b;--pip-red:#ff5b6e;--q:#f3d97b;
+    filter:drop-shadow(0 7px 10px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(212,175,55,.5));}
+  .die.skin-ruby{--f-top:#ff7d92;--f-front:#c8102e;--f-right:#8f0f28;--edge:#f3d97b;
+    --pip:#ffffff;--pip-red:#ffe97a;--q:#fff;
+    filter:drop-shadow(0 7px 10px rgba(0,0,0,.55)) drop-shadow(0 0 14px rgba(255,60,90,.75));}
+
+  /* choice 小 / 大 */
+  .choice-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:520px;position:relative;z-index:1;}
+  .choice-btn{
+    appearance:none;cursor:pointer;font-family:inherit;border-radius:18px;padding:9px 6px 8px;
+    border:2px solid rgba(212,175,55,.45);color:#e8dcc0;
+    background:linear-gradient(165deg,rgba(26,24,30,.96),rgba(8,8,10,.96));
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.8),0 6px 16px rgba(0,0,0,.55);
+    transition:transform .08s,box-shadow .15s,border-color .15s,opacity .15s;
+  }
+  .choice-btn .choice-kanji{
+    display:block;font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;
+    font-size:34px;font-weight:700;line-height:1.1;
+  }
+  .choice-btn .choice-range{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;color:#cbb26a;margin-top:2px;}
+  .choice-btn .choice-pay{display:block;font-size:11px;color:#9d8f68;margin-top:1px;}
+  .choice-btn:hover:not(:disabled){box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(212,175,55,.5);}
+  .choice-btn:active:not(:disabled){transform:translateY(2px) scale(.98);}
+  .choice-btn:disabled{cursor:default;opacity:.75;}
+  .choice-btn.selected-small{
+    border-color:var(--gold-light);color:#fff;
+    background:linear-gradient(165deg,#3a3a42,#101014);
+    box-shadow:0 0 0 2px var(--gold),0 0 20px rgba(212,175,55,.6),inset 0 0 22px rgba(212,175,55,.14);
+  }
+  .choice-btn.selected-big{
+    border-color:#ff8296;color:#fff;
+    background:linear-gradient(165deg,#d21f3c,#6d0a16);
+    box-shadow:0 0 0 2px rgba(255,130,150,.9),0 0 20px rgba(200,16,46,.65),inset 0 0 22px rgba(255,255,255,.1);
+  }
+  .choice-btn.selected-small .choice-range,.choice-btn.selected-big .choice-range{color:#ffeec0;}
+  .choice-btn.selected-small .choice-pay,.choice-btn.selected-big .choice-pay{color:#f3e5b8;}
+  .triple-note{margin:0;font-size:11px;color:#e8d9a0;letter-spacing:.06em;text-align:center;position:relative;z-index:1;}
+
+  /* ---------- controls ---------- */
+  .controls{padding-top:10px;}
+  .bet-row{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;}
+  .bet-label{font-size:12px;letter-spacing:.25em;color:#cbb26a;font-weight:700;}
+  .quick-btn{
+    appearance:none;cursor:pointer;border:1px solid rgba(212,175,55,.7);border-radius:999px;
+    background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;
+    padding:8px 12px;font-size:13px;font-weight:700;min-height:38px;font-family:inherit;
+  }
+  .quick-btn:hover:not(:disabled){box-shadow:0 0 0 1px var(--gold);}
+  .quick-btn:disabled{opacity:.35;cursor:not-allowed;}
+  .bet-input-wrap{display:inline-flex;align-items:center;gap:4px;background:var(--panel);
+    border:1px solid rgba(212,175,55,.6);border-radius:999px;padding:4px 6px 4px 10px;}
+  #betInput{
+    width:56px;background:transparent;border:none;outline:none;color:#fff;
+    font-size:18px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;font-family:inherit;
+  }
+  .bet-input-wrap small{color:#e8d9a0;font-size:12px;padding-right:6px;}
+  .slider-row{display:flex;justify-content:center;padding:5px 6px 0;}
+  input[type=range]{width:min(520px,100%);accent-color:var(--gold);height:28px;cursor:pointer;}
+  input[type=range]:disabled{cursor:not-allowed;opacity:.4;}
+  .action-row{display:flex;justify-content:center;gap:10px;padding-top:7px;flex-wrap:wrap;}
+  .big-btn{
+    appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;
+    min-width:min(320px,86vw);min-height:54px;padding:13px 34px;
+    font-size:18px;font-weight:800;letter-spacing:.18em;text-indent:.18em;
+    color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 55%,#a8821f);
+    border:2px solid #ffe9a3;
+    box-shadow:0 8px 22px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.7);
+    transition:transform .08s,box-shadow .15s,opacity .15s;
+  }
+  .big-btn:hover:not(:disabled){box-shadow:0 8px 26px rgba(0,0,0,.6),0 0 20px rgba(212,175,55,.55);}
+  .big-btn:active:not(:disabled){transform:translateY(2px);}
+  .big-btn:disabled{opacity:.4;cursor:not-allowed;}
+  .reset-btn{
+    appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;
+    min-height:54px;padding:13px 26px;font-size:15px;font-weight:800;letter-spacing:.08em;
+    color:#fff;background:linear-gradient(180deg,#c8102e,#6d0a16);
+    border:2px solid #ff8296;box-shadow:0 8px 22px rgba(0,0,0,.6);
+  }
+  .howto{margin:9px auto 0;max-width:640px;text-align:center;font-size:12px;line-height:1.65;color:#b9a888;}
+  .howto b{color:#e8d9a0;}
+  footer{margin-top:5px;text-align:center;font-size:11px;color:#8d7f5e;}
+
+  /* ---------- SHOP ---------- */
+  .shop-overlay{
+    position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.78);padding:14px;
+  }
+  .shop-overlay[hidden]{display:none;}
+  .shop-modal{
+    width:min(640px,100%);max-height:92svh;overflow-y:auto;border-radius:22px;
+    background:linear-gradient(180deg,#1a1920,#0a0a0e);
+    border:2px solid var(--gold);
+    box-shadow:0 0 0 2px #3d2c05,0 22px 50px rgba(0,0,0,.8),0 0 34px rgba(212,175,55,.3);
+    padding:18px 16px 16px;
+  }
+  .shop-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .shop-title{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:24px;letter-spacing:.22em;color:var(--gold-light);}
+  .shop-close{
+    appearance:none;cursor:pointer;border:1px solid rgba(212,175,55,.7);border-radius:999px;
+    background:linear-gradient(180deg,#26262e,#101014);color:#f3e5b8;
+    width:38px;height:38px;font-size:17px;font-weight:800;font-family:inherit;
+  }
+  .shop-chips{margin:8px 0 4px;font-size:14px;color:#e8d9a0;}
+  .shop-chips b{color:#fff;font-size:17px;font-variant-numeric:tabular-nums;}
+  .shop-note{margin:0 0 12px;font-size:12px;color:#b9a888;line-height:1.6;}
+  .shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+  .shop-item{
+    border:1px solid rgba(212,175,55,.5);border-radius:16px;padding:10px 8px 10px;text-align:center;
+    background:radial-gradient(ellipse 90% 60% at 50% 0%,rgba(143,15,29,.45),transparent 70%),rgba(14,13,16,.94);
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+  }
+  .shop-item.equipped{border-color:var(--gold-light);box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(212,175,55,.5);}
+  .shop-item .die{width:62px;}
+  .shop-name{font-weight:800;font-size:14px;letter-spacing:.06em;}
+  .shop-price{font-size:13px;color:#e8d9a0;font-variant-numeric:tabular-nums;}
+  .shop-state{font-size:11px;font-weight:800;letter-spacing:.18em;min-height:15px;}
+  .shop-state.equipped{color:var(--green);}
+  .shop-state.owned{color:#cbb26a;}
+  .shop-state.short{color:#ff8296;}
+  .shop-btn{
+    appearance:none;cursor:pointer;border-radius:999px;font-family:inherit;margin-top:auto;
+    min-height:40px;padding:8px 14px;font-size:13px;font-weight:800;letter-spacing:.04em;white-space:nowrap;
+    color:#241a02;background:linear-gradient(180deg,#ffe9a3,#d4af37 55%,#a8821f);
+    border:2px solid #ffe9a3;box-shadow:0 5px 14px rgba(0,0,0,.55);
+  }
+  .shop-btn.equip{background:linear-gradient(180deg,#3a3a42,#141419);color:#f3e5b8;border-color:rgba(212,175,55,.8);}
+  .shop-btn:disabled{opacity:.38;cursor:not-allowed;}
+  .shop-msg{margin:12px 0 0;text-align:center;font-size:13px;font-weight:700;min-height:18px;color:#f3ead2;}
+  .shop-msg.error{color:#ff8296;}
+
+  @media (max-width:600px) and (max-height:920px){
+    .wrap{padding-top:6px;padding-bottom:8px;}
+    h1{font-size:32px;}
+    .subtitle{font-size:9px;}
+    .statusbar{margin:5px 0;}
+    .stat .value{font-size:18px;}
+    .board{gap:6px;padding:10px 8px;}
+    .dealer{width:72px;height:84px;}
+    .message{font-size:14px;}
+    .plate{min-height:112px;padding:12px 22px;gap:6px;}
+    .die{width:clamp(78px,23.5vw,94px);}
+    .result-line{min-height:27px;font-size:15px;}
+    .result-line .total-num{font-size:23px;}
+    .choice-btn{padding:7px 6px 6px;}
+    .choice-btn .choice-kanji{font-size:29px;}
+    .controls{padding-top:8px;}
+    .slider-row{padding:2px 6px 0;}
+    input[type=range]{height:24px;}
+    .action-row{padding-top:5px;}
+    .big-btn{min-height:50px;padding:11px 28px;}
+    .howto{margin-top:7px;font-size:11px;line-height:1.55;}
+    footer{margin-top:4px;font-size:10px;}
+  }
+  @media (max-height:700px){
+    h1{font-size:26px;}
+    .stat{padding:2px 14px;} .stat .value{font-size:16px;}
+    .board{gap:4px;padding:8px;}
+    .dealer{width:58px;height:68px;}
+    .speech{padding:6px 10px;}
+    .message{font-size:13px;min-height:18px;}
+    .plate{min-height:92px;padding:8px 20px;}
+    .die{width:clamp(66px,20vw,80px);}
+    .choice-btn .choice-kanji{font-size:24px;}
+    .choice-btn .choice-pay{display:none;}
+    .triple-note{display:none;}
+    .big-btn{min-height:46px;padding:9px 28px;font-size:16px;}
+    .howto{display:none;}
+  }
+  @media (max-width:420px){
+    .stat{padding:4px 8px;}
+    .record{display:none;}
+    .wrap{padding-left:8px;padding-right:8px;}
+    .board{padding-left:7px;padding-right:7px;}
+    .dealer-row{gap:7px;}
+    .quick-btn{padding:8px 11px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back-btn" href="../">← トップ</a>
+    <span class="record">戦績 <b id="recordValue">0勝 0敗</b></span>
+    <button type="button" class="shop-open-btn" id="shopBtn">SHOP</button>
+  </div>
+
+  <header>
+    <h1>大小</h1>
+    <p class="subtitle">TAI SAI</p>
+  </header>
+
+  <div class="statusbar">
+    <div class="stat"><span class="label">YOUR CHIPS</span><span class="value" id="chipsValue">1,000<small> 枚</small></span></div>
+    <div class="stat"><span class="label">YOUR BET</span><span class="value" id="betValue">50<small> 枚</small></span></div>
+  </div>
+
+  <main class="board" aria-label="ゲーム画面">
+    <div class="dealer-row">
+      <div class="dealer" id="dealer" role="img" aria-label="紫髪の女の子ディーラー"></div>
+      <div class="speech">
+        <div class="dealer-name">DEALER</div>
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="plate-wrap">
+      <div class="plate" aria-label="皿の上のサイコロ3個">
+        <span class="die skin-default d1" id="die1"></span>
+        <span class="die skin-default d2" id="die2"></span>
+        <span class="die skin-default d3" id="die3"></span>
+      </div>
+      <div class="result-line" id="resultLine"></div>
+    </div>
+
+    <div class="choice-row" role="group" aria-label="小か大か予想を選ぶ">
+      <button type="button" class="choice-btn" id="choiceSmall" aria-pressed="true">
+        <span class="choice-kanji">小</span>
+        <span class="choice-range">合計 4 〜 10</span>
+        <span class="choice-pay">当たれば2倍払い戻し</span>
+      </button>
+      <button type="button" class="choice-btn" id="choiceBig" aria-pressed="false">
+        <span class="choice-kanji">大</span>
+        <span class="choice-range">合計 11 〜 17</span>
+        <span class="choice-pay">当たれば2倍払い戻し</span>
+      </button>
+    </div>
+    <p class="triple-note">※ ゾロ目（3個とも同じ目）は、小・大どちらでも負けです</p>
+  </main>
+
+  <section class="controls" aria-label="ベットと操作">
+    <div id="betControls">
+      <div class="bet-row">
+        <span class="bet-label">ベット</span>
+        <button type="button" class="quick-btn" data-bet="10">10</button>
+        <button type="button" class="quick-btn" data-bet="50">50</button>
+        <button type="button" class="quick-btn" data-bet="100">100</button>
+        <button type="button" class="quick-btn" data-bet="max">MAX</button>
+        <span class="bet-input-wrap">
+          <input id="betInput" type="number" inputmode="numeric" min="1" step="1" value="50" aria-label="ベット額">
+          <small>枚</small>
+        </span>
+      </div>
+      <div class="slider-row">
+        <input id="betSlider" type="range" min="1" max="1000" step="1" value="50" aria-label="ベット額スライダー">
+      </div>
+    </div>
+    <div class="action-row">
+      <button type="button" class="big-btn" id="actionBtn">サイコロを振る</button>
+      <button type="button" class="reset-btn" id="resetBtn" hidden>1,000枚にリセット</button>
+    </div>
+    <p class="howto"><b>遊び方：</b>小（合計4〜10）か大（合計11〜17）を選んでベットし、サイコロ3個を振ります。当たれば賭け金の<b>2倍</b>が戻ります。ゾロ目はどちらでも負けです。</p>
+    <footer>実際のお金は使いません。チップ・戦績・購入ダイスはお使いのブラウザに保存されます。</footer>
+  </section>
+</div>
+
+<div class="shop-overlay" id="shopModal" hidden role="dialog" aria-modal="true" aria-label="SHOP">
+  <div class="shop-modal">
+    <div class="shop-head">
+      <h2 class="shop-title">SHOP</h2>
+      <button type="button" class="shop-close" id="shopClose" aria-label="閉じる">×</button>
+    </div>
+    <p class="shop-chips">所持チップ <b id="shopChips">1,000</b> 枚</p>
+    <p class="shop-note">豪華なダイスを購入して装備できます。サイコロ3個の見た目が変わり、購入したダイスは次回も残ります。</p>
+    <div class="shop-grid" id="shopGrid"></div>
+    <p class="shop-msg" id="shopMsg" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var SAVE_KEY = "crazy-gamble-dai-sho-save-v1";
+  var INITIAL_CHIPS = 1000;
+  var PIP_MAP = {
+    1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]
+  };
+  var DICE_ITEMS = [
+    { id:"default",   name:"クラシックホワイト",   price:0 },
+    { id:"black",     name:"ブラックダイス",       price:500 },
+    { id:"silver",    name:"シルバーダイス",       price:2000 },
+    { id:"pink",      name:"キラキラピンク",       price:5000 },
+    { id:"blackgold", name:"ブラックゴールド",     price:10000 },
+    { id:"ruby",      name:"ルビーダイス",         price:100000 }
+  ];
+  var DICE_BY_ID = {};
+  DICE_ITEMS.forEach(function(item){ DICE_BY_ID[item.id] = item; });
+
+  var els = {};
+  ["message","chipsValue","betValue","recordValue","dealer","resultLine",
+   "choiceSmall","choiceBig","betInput","betSlider","actionBtn","resetBtn",
+   "shopBtn","shopModal","shopClose","shopChips","shopGrid","shopMsg"].forEach(function(id){
+    els[id] = document.getElementById(id);
+  });
+  var diceEls = [document.getElementById("die1"), document.getElementById("die2"), document.getElementById("die3")];
+  var quickBtns = Array.prototype.slice.call(document.querySelectorAll(".quick-btn"));
+
+  var save = loadSave();
+  var state = {
+    phase: "setup",            // setup | rolling | finished
+    chips: save.chips,
+    bet: save.bet,
+    choice: save.choice,       // "small" | "big"
+    dice: [null, null, null],
+    mood: "normal",            // normal | happy | sad
+    stats: save.stats,
+    ownedDice: save.ownedDice,
+    equippedDice: save.equippedDice
+  };
+  state.bet = clampBet(state.bet);
+
+  function loadSave(){
+    var fallback = {
+      chips: INITIAL_CHIPS, bet: 50, choice: "small",
+      stats: { wins:0, losses:0 },
+      ownedDice: ["default"], equippedDice: "default"
+    };
+    try{
+      var raw = localStorage.getItem(SAVE_KEY);
+      if(!raw) return fallback;
+      var data = JSON.parse(raw);
+      if(typeof data.chips !== "number" || !(data.chips >= 0)) return fallback;
+      var s = data.stats || {};
+      var owned = ["default"];
+      if(Array.isArray(data.ownedDice)){
+        data.ownedDice.forEach(function(id){
+          if(DICE_BY_ID[id] && owned.indexOf(id) < 0) owned.push(id);
+        });
+      }
+      var equipped = (DICE_BY_ID[data.equippedDice] && owned.indexOf(data.equippedDice) >= 0)
+        ? data.equippedDice : "default";
+      return {
+        chips: Math.floor(data.chips),
+        bet: (typeof data.bet === "number") ? Math.floor(data.bet) : 50,
+        choice: data.choice === "big" ? "big" : "small",
+        stats: {
+          wins: Math.max(0, Math.floor(s.wins || 0)),
+          losses: Math.max(0, Math.floor(s.losses || 0))
+        },
+        ownedDice: owned,
+        equippedDice: equipped
+      };
+    }catch(e){ return fallback; }
+  }
+  function persist(){
+    try{
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        chips: state.chips, bet: state.bet, choice: state.choice, stats: state.stats,
+        ownedDice: state.ownedDice, equippedDice: state.equippedDice
+      }));
+    }catch(e){ /* 保存できなくてもゲームは続行 */ }
+  }
+  function clampBet(v){
+    v = Math.floor(Number(v) || 1);
+    var hi = Math.max(1, state.chips);
+    return Math.min(hi, Math.max(1, v));
+  }
+  function fmt(n){ return Number(n).toLocaleString("ja-JP"); }
+  function choiceLabel(choice){ return choice === "big" ? "大" : "小"; }
+
+  /* ---------- 判定ロジック ---------- */
+  // dice: [1-6,1-6,1-6], choice: "small"|"big"
+  // 戻り値 category: "small"(4-10) | "big"(11-17) | "triple"(ゾロ目=どちらも負け)
+  function judge(choice, dice){
+    var total = dice[0] + dice[1] + dice[2];
+    var triple = dice[0] === dice[1] && dice[1] === dice[2];
+    var category = triple ? "triple" : (total <= 10 ? "small" : "big");
+    return { total: total, triple: triple, category: category, win: !triple && category === choice };
+  }
+
+  /* ---------- サイコロ描画（立体イラスト風SVG、正面が出目） ---------- */
+  function frontPip(i, red){
+    var r = Math.floor(i / 3), c = i % 3;
+    var x = 36 + c * 18, y = 52 + r * 18;
+    return '<circle class="pip' + (red ? " pip-red" : "") + '" cx="' + x + '" cy="' + y +
+      '" r="' + (red ? 11 : 7.6) + '"/>';
+  }
+  function sidePips(){
+    var out = '<ellipse class="pip pip-side" cx="46" cy="23" rx="6.4" ry="3.6"/>' +
+      '<ellipse class="pip pip-side" cx="80" cy="23" rx="6.4" ry="3.6"/>';
+    [[99,42],[99,66],[99,90]].forEach(function(pt){
+      out += '<ellipse class="pip pip-side" cx="' + pt[0] + '" cy="' + pt[1] + '" rx="3.8" ry="6"/>';
+    });
+    return out;
+  }
+  function sparkles(skinId){
+    if(skinId !== "pink" && skinId !== "ruby" && skinId !== "silver") return "";
+    function star(cx, cy, s){
+      return '<path class="sparkle" d="M' + cx + " " + (cy - s) +
+        " L" + (cx + s * 0.28) + " " + (cy - s * 0.28) +
+        " L" + (cx + s) + " " + cy +
+        " L" + (cx + s * 0.28) + " " + (cy + s * 0.28) +
+        " L" + cx + " " + (cy + s) +
+        " L" + (cx - s * 0.28) + " " + (cy + s * 0.28) +
+        " L" + (cx - s) + " " + cy +
+        " L" + (cx - s * 0.28) + " " + (cy - s * 0.28) + ' Z"/>';
+    }
+    return star(30, 44, 6) + star(84, 96, 5) + star(96, 24, 4.5);
+  }
+  function renderDie(dieEl, value, skinId, extraClass){
+    var rolling = dieEl.classList && dieEl.classList.contains("rolling");
+    dieEl.className = "die skin-" + skinId + (extraClass ? " " + extraClass : "") + (rolling ? " rolling" : "");
+    var front = "";
+    if(!value){
+      front = '<text class="die-q" x="54" y="88" text-anchor="middle">?</text>';
+    }else{
+      PIP_MAP[value].forEach(function(i){ front += frontPip(i, value === 1); });
+    }
+    dieEl.innerHTML =
+      '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">' +
+      '<polygon class="face face-top" points="20,34 38,13 110,13 92,34"/>' +
+      '<polygon class="face face-right" points="92,34 110,13 110,85 92,106"/>' +
+      '<rect class="face face-front" x="20" y="34" width="72" height="72" rx="13"/>' +
+      sidePips() + front + sparkles(skinId) +
+      "</svg>";
+    if(dieEl.setAttribute){
+      dieEl.setAttribute("aria-label", value ? "サイコロの出目 " + value : "サイコロ");
+    }
+  }
+
+  /* ---------- ディーラー（紫髪ロング＋月の髪飾り、表情3種） ---------- */
+  function renderDealer(mood){
+    var eyes, brows, mouth, extra = "";
+    if(mood === "happy"){
+      brows = '<path d="M38 47 Q45 42 52 46" fill="none" stroke="#4a2a6b" stroke-width="2.4" stroke-linecap="round"/>' +
+              '<path d="M68 46 Q75 42 82 47" fill="none" stroke="#4a2a6b" stroke-width="2.4" stroke-linecap="round"/>';
+      eyes = '<path d="M38 58 Q45 50 52 58" fill="none" stroke="#33203f" stroke-width="3.2" stroke-linecap="round"/>' +
+             '<path d="M68 58 Q75 50 82 58" fill="none" stroke="#33203f" stroke-width="3.2" stroke-linecap="round"/>';
+      mouth = '<path d="M50 70 Q60 82 70 70 Q60 76 50 70 Z" fill="#b83a52" stroke="#8e2440" stroke-width="1.6"/>';
+      extra = '<path d="M18 34 l2.2 5 5 2.2 -5 2.2 -2.2 5 -2.2 -5 -5 -2.2 5 -2.2 Z" fill="#f3d97b"/>' +
+              '<path d="M102 52 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#f3d97b"/>';
+    }else if(mood === "sad"){
+      brows = '<path d="M38 45 Q45 50 52 47" fill="none" stroke="#4a2a6b" stroke-width="2.4" stroke-linecap="round"/>' +
+              '<path d="M68 47 Q75 50 82 45" fill="none" stroke="#4a2a6b" stroke-width="2.4" stroke-linecap="round"/>';
+      eyes = '<path d="M39 57 Q45 61 51 57" fill="none" stroke="#33203f" stroke-width="3" stroke-linecap="round"/>' +
+             '<path d="M69 57 Q75 61 81 57" fill="none" stroke="#33203f" stroke-width="3" stroke-linecap="round"/>';
+      mouth = '<path d="M52 76 Q60 70 68 76" fill="none" stroke="#a34a5e" stroke-width="2.6" stroke-linecap="round"/>';
+      extra = '<path d="M30 62 q-4 7 0 10 q4 -3 0 -10 Z" fill="#9fd4f5" opacity=".9"/>';
+    }else{
+      brows = '<path d="M38 48 Q45 45 52 48" fill="none" stroke="#4a2a6b" stroke-width="2.4" stroke-linecap="round"/>' +
+              '<path d="M68 48 Q75 45 82 48" fill="none" stroke="#4a2a6b" stroke-width="2.4" stroke-linecap="round"/>';
+      eyes = '<ellipse cx="45" cy="57" rx="3.6" ry="5" fill="#33203f"/>' +
+             '<ellipse cx="75" cy="57" rx="3.6" ry="5" fill="#33203f"/>' +
+             '<circle cx="46.4" cy="55" r="1.3" fill="#fff"/><circle cx="76.4" cy="55" r="1.3" fill="#fff"/>' +
+             '<path d="M39 52 Q45 49 51 52" fill="none" stroke="#33203f" stroke-width="2" stroke-linecap="round"/>' +
+             '<path d="M69 52 Q75 49 81 52" fill="none" stroke="#33203f" stroke-width="2" stroke-linecap="round"/>';
+      mouth = '<path d="M53 71 Q60 76 67 71" fill="none" stroke="#b83a52" stroke-width="2.6" stroke-linecap="round"/>';
+    }
+    var blushOpacity = mood === "happy" ? ".85" : ".55";
+    els.dealer.innerHTML =
+      '<svg viewBox="0 0 120 140" aria-hidden="true" focusable="false">' +
+      // ロングヘア（後ろ）
+      '<path d="M60 6 C30 6 20 30 22 58 C23 84 18 108 14 128 C26 122 30 126 34 132 C38 120 40 104 40 92 L80 92 C80 104 82 120 86 132 C90 126 94 122 106 128 C102 108 97 84 98 58 C100 30 90 6 60 6 Z" fill="#6d3fa0"/>' +
+      '<path d="M60 6 C38 6 27 22 25 44 C34 30 46 24 60 24 C74 24 86 30 95 44 C93 22 82 6 60 6 Z" fill="#8450bd"/>' +
+      // 体（ドレス＋リボン）
+      '<path d="M38 140 C40 116 48 104 60 104 C72 104 80 116 82 140 Z" fill="#2a1220"/>' +
+      '<path d="M44 140 C46 120 52 110 60 110 C68 110 74 120 76 140 Z" fill="#6d0a16"/>' +
+      '<path d="M60 112 L46 104 L48 120 Z M60 112 L74 104 L72 120 Z" fill="#d4af37"/>' +
+      '<circle cx="60" cy="112" r="4" fill="#f3d97b"/>' +
+      // 首・顔
+      '<rect x="53" y="84" width="14" height="18" rx="6" fill="#ffd9c2"/>' +
+      '<ellipse cx="60" cy="56" rx="27" ry="31" fill="#ffe3d0"/>' +
+      // 前髪
+      '<path d="M32 54 C30 28 42 16 60 16 C78 16 90 28 88 54 C82 40 76 34 70 44 C66 34 54 34 50 44 C44 34 38 40 32 54 Z" fill="#7b47b3"/>' +
+      '<path d="M33 50 C31 72 33 92 30 106 C38 100 40 84 39 62 Z" fill="#7b47b3"/>' +
+      '<path d="M87 50 C89 72 87 92 90 106 C82 100 80 84 81 62 Z" fill="#7b47b3"/>' +
+      // 月の髪飾り
+      '<defs><mask id="moonCut"><rect x="0" y="0" width="120" height="140" fill="#fff"/>' +
+      '<circle cx="95" cy="23" r="10.5" fill="#000"/></mask></defs>' +
+      '<circle cx="87" cy="29" r="12.5" fill="#f3d97b" stroke="#a8821f" stroke-width="1.4" mask="url(#moonCut)"/>' +
+      '<path d="M100 42 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8 Z" fill="#ffe9a3"/>' +
+      // 顔
+      brows + eyes +
+      '<ellipse cx="38" cy="67" rx="6" ry="3.6" fill="#ffb7c9" opacity="' + blushOpacity + '"/>' +
+      '<ellipse cx="82" cy="67" rx="6" ry="3.6" fill="#ffb7c9" opacity="' + blushOpacity + '"/>' +
+      mouth + extra +
+      "</svg>";
+    els.dealer.setAttribute("data-mood", mood);
+  }
+
+  /* ---------- 描画 ---------- */
+  function setMessage(text, kind){
+    els.message.textContent = text;
+    els.message.className = "message" + (kind ? " " + kind : "");
+  }
+  function render(){
+    els.chipsValue.innerHTML = fmt(state.chips) + "<small> 枚</small>";
+    els.betValue.innerHTML = fmt(state.bet) + "<small> 枚</small>";
+    els.recordValue.textContent = state.stats.wins + "勝 " + state.stats.losses + "敗";
+
+    var canBet = state.phase !== "rolling" && state.chips > 0;
+    els.betInput.disabled = !canBet;
+    els.betSlider.disabled = !canBet;
+    els.betSlider.max = String(Math.max(1, state.chips));
+    if(document.activeElement !== els.betInput) els.betInput.value = String(state.bet);
+    els.betSlider.value = String(state.bet);
+    quickBtns.forEach(function(b){ b.disabled = !canBet; });
+
+    // 予想ボタン
+    var small = state.choice === "small";
+    els.choiceSmall.className = "choice-btn" + (small ? " selected-small" : "");
+    els.choiceBig.className = "choice-btn" + (!small ? " selected-big" : "");
+    els.choiceSmall.setAttribute("aria-pressed", String(small));
+    els.choiceBig.setAttribute("aria-pressed", String(!small));
+    els.choiceSmall.disabled = state.phase === "rolling";
+    els.choiceBig.disabled = state.phase === "rolling";
+
+    // サイコロ3個
+    if(state.phase !== "rolling"){
+      diceEls.forEach(function(dieEl, i){
+        renderDie(dieEl, state.dice[i], state.equippedDice, "d" + (i + 1));
+      });
+    }
+
+    // 結果表示
+    if(state.phase === "finished" && state.dice[0]){
+      var j = judge(state.choice, state.dice);
+      var badge = j.triple
+        ? '<span class="result-badge triple">ゾロ目</span>'
+        : '<span class="result-badge ' + j.category + '">' + choiceLabel(j.category) + "</span>";
+      els.resultLine.innerHTML =
+        "<span>" + state.dice.join(" ＋ ") + " ＝ 合計</span>" +
+        '<span class="total-num">' + j.total + "</span>" + badge;
+    }else if(state.phase === "rolling"){
+      els.resultLine.textContent = "サイコロが転がっています…";
+    }else{
+      els.resultLine.textContent = "「" + choiceLabel(state.choice) + "」に " + fmt(state.bet) + " 枚ベット中";
+    }
+
+    renderDealer(state.mood);
+
+    // アクションボタン
+    var btn = els.actionBtn;
+    if(state.phase === "rolling"){
+      btn.textContent = "…";
+      btn.disabled = true;
+    }else if(state.chips <= 0){
+      btn.textContent = "サイコロを振る";
+      btn.disabled = true;
+    }else{
+      btn.textContent = state.phase === "finished" ? "もう一度振る" : "サイコロを振る";
+      btn.disabled = false;
+    }
+    els.resetBtn.hidden = !(state.chips <= 0 && state.phase !== "rolling");
+
+    renderShop();
+  }
+
+  /* ---------- SHOP ---------- */
+  function buildShop(){
+    els.shopGrid.innerHTML = "";
+    DICE_ITEMS.forEach(function(item){
+      var root = document.createElement("div");
+      root.className = "shop-item";
+      root.setAttribute("data-item", item.id);
+      root.innerHTML =
+        '<span class="die skin-' + item.id + '" data-preview="' + item.id + '"></span>' +
+        '<div class="shop-name">' + item.name + "</div>" +
+        '<div class="shop-price">' + (item.price === 0 ? "最初から所有" : fmt(item.price) + " 枚") + "</div>" +
+        '<div class="shop-state" data-state="' + item.id + '"></div>' +
+        '<button type="button" class="shop-btn" data-shop-btn="' + item.id + '">購入する</button>';
+      els.shopGrid.appendChild(root);
+      root.querySelector("[data-shop-btn]").addEventListener("click", function(){
+        buyOrEquip(item.id);
+      });
+    });
+  }
+  function renderShop(){
+    els.shopChips.textContent = fmt(state.chips);
+    DICE_ITEMS.forEach(function(item){
+      var root = els.shopGrid.querySelector('[data-item="' + item.id + '"]');
+      if(!root) return;
+      var preview = root.querySelector("[data-preview]");
+      var stateEl = root.querySelector("[data-state]");
+      var btn = root.querySelector("[data-shop-btn]");
+      var owned = state.ownedDice.indexOf(item.id) >= 0;
+      var equipped = state.equippedDice === item.id;
+      renderDie(preview, 5, item.id);
+      root.classList.toggle("equipped", equipped);
+      if(equipped){
+        stateEl.textContent = "装備中";
+        stateEl.className = "shop-state equipped";
+        btn.textContent = "装備中";
+        btn.className = "shop-btn equip";
+        btn.disabled = true;
+      }else if(owned){
+        stateEl.textContent = "購入済み";
+        stateEl.className = "shop-state owned";
+        btn.textContent = "装備する";
+        btn.className = "shop-btn equip";
+        btn.disabled = false;
+      }else if(state.chips < item.price){
+        stateEl.textContent = "チップ不足";
+        stateEl.className = "shop-state short";
+        btn.textContent = fmt(item.price) + "枚で購入";
+        btn.className = "shop-btn";
+        btn.disabled = true;
+      }else{
+        stateEl.textContent = "";
+        stateEl.className = "shop-state";
+        btn.textContent = fmt(item.price) + "枚で購入";
+        btn.className = "shop-btn";
+        btn.disabled = false;
+      }
+    });
+  }
+  function setShopMsg(text, isError){
+    els.shopMsg.textContent = text;
+    els.shopMsg.className = "shop-msg" + (isError ? " error" : "");
+  }
+  function buyOrEquip(id){
+    var item = DICE_BY_ID[id];
+    var owned = state.ownedDice.indexOf(id) >= 0;
+    if(!owned){
+      if(state.chips < item.price){
+        setShopMsg("チップが足りません（" + fmt(item.price) + "枚必要）", true);
+        return;
+      }
+      state.chips -= item.price;
+      state.ownedDice.push(id);
+      state.equippedDice = id;
+      state.bet = clampBet(state.bet);
+      persist();
+      setShopMsg(item.name + "を購入して装備しました！");
+    }else{
+      state.equippedDice = id;
+      persist();
+      setShopMsg(item.name + "を装備しました。");
+    }
+    render();
+  }
+
+  /* ---------- 操作 ---------- */
+  function setupMessage(){
+    if(state.chips <= 0){
+      setMessage("チップがなくなりました…リセットして続けられます。");
+    }else{
+      setMessage("小か大か選んで、ベットして振ってください♪");
+    }
+  }
+  function setChoice(choice){
+    if(state.phase === "rolling") return;
+    state.choice = choice;
+    if(state.phase === "finished"){
+      // 結果表示は前回の予想基準のまま残し、次回の予想だけ切り替える
+      setMessage("次は「" + choiceLabel(choice) + "」ですね。ベットして振ってください♪");
+    }
+    persist();
+    render();
+  }
+  els.choiceSmall.addEventListener("click", function(){ setChoice("small"); });
+  els.choiceBig.addEventListener("click", function(){ setChoice("big"); });
+
+  function setBet(v){
+    if(state.phase === "rolling") return;
+    state.bet = clampBet(v);
+    persist();
+    render();
+  }
+  els.betInput.addEventListener("input", function(){ setBet(els.betInput.value); });
+  els.betInput.addEventListener("change", function(){ els.betInput.value = String(state.bet); });
+  els.betSlider.addEventListener("input", function(){ setBet(els.betSlider.value); });
+  quickBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      setBet(b.dataset.bet === "max" ? state.chips : Number(b.dataset.bet));
+    });
+  });
+
+  els.actionBtn.addEventListener("click", function(){
+    if(state.phase !== "rolling") roll();
+  });
+  els.resetBtn.addEventListener("click", function(){
+    if(state.phase === "rolling") return;
+    state.chips = INITIAL_CHIPS;
+    state.bet = clampBet(state.bet);
+    state.phase = "setup";
+    state.dice = [null, null, null];
+    state.mood = "normal";
+    persist();
+    setupMessage();
+    render();
+  });
+
+  els.shopBtn.addEventListener("click", function(){
+    setShopMsg("");
+    els.shopModal.hidden = false;
+    renderShop();
+  });
+  els.shopClose.addEventListener("click", function(){ els.shopModal.hidden = true; });
+  els.shopModal.addEventListener("click", function(ev){
+    if(ev.target === els.shopModal) els.shopModal.hidden = true;
+  });
+  document.addEventListener("keydown", function(ev){
+    if(ev.key === "Escape") els.shopModal.hidden = true;
+  });
+
+  /* ---------- ゲーム進行 ---------- */
+  function roll(){
+    if(state.phase === "rolling" || state.chips <= 0) return;
+    state.bet = clampBet(state.bet);
+    var bet = state.bet;
+    var choice = state.choice;
+    state.chips -= bet;               // ベットは開始時に差し引き
+    state.phase = "rolling";
+    state.mood = "normal";
+    persist();
+    setMessage("「" + choiceLabel(choice) + "」に " + fmt(bet) + " 枚！ いきますよ〜");
+    render();
+    diceEls.forEach(function(dieEl){
+      dieEl.classList.remove("rolling");
+      void dieEl.offsetWidth;
+      dieEl.classList.add("rolling");
+    });
+    var spins = 0;
+    var timer = setInterval(function(){
+      spins++;
+      diceEls.forEach(function(dieEl, i){
+        renderDie(dieEl, 1 + Math.floor(Math.random() * 6), state.equippedDice, "d" + (i + 1));
+      });
+      if(spins >= 9){
+        clearInterval(timer);
+        finishRoll(bet, choice);
+      }
+    }, 80);
+  }
+
+  function finishRoll(bet, choice){
+    state.dice = [0, 1, 2].map(function(){ return 1 + Math.floor(Math.random() * 6); });
+    diceEls.forEach(function(dieEl){ dieEl.classList.remove("rolling"); });
+    var j = judge(choice, state.dice);
+    state.phase = "finished";
+    if(j.win){
+      var payout = bet * 2;
+      state.chips += payout;
+      state.stats.wins++;
+      state.mood = "happy";
+      setMessage("やった！ 合計" + j.total + "で「" + choiceLabel(j.category) +
+        "」的中！ " + fmt(payout) + " 枚払い戻しです♪", "win");
+    }else{
+      state.stats.losses++;
+      state.mood = "sad";
+      if(j.triple){
+        setMessage("ゾロ目（" + state.dice[0] + "・" + state.dice[1] + "・" + state.dice[2] +
+          "）…小でも大でも負けです。ごめんなさい…", "lose");
+      }else{
+        setMessage("合計" + j.total + "で「" + choiceLabel(j.category) +
+          "」でした…はずれです。次こそ！", "lose");
+      }
+    }
+    state.bet = clampBet(state.bet);
+    persist();
+    render();
+    if(state.chips <= 0){
+      setMessage("チップがなくなりました…リセットして続けられます。", "lose");
+    }
+  }
+
+  /* ---------- 初期化 ---------- */
+  buildShop();
+  setupMessage();
+  render();
+
+  // 検証用（判定ロジックと状態の読み取り専用アクセス）
+  window.__daiSho = {
+    judge: judge,
+    getState: function(){
+      return {
+        phase: state.phase, chips: state.chips, bet: state.bet, choice: state.choice,
+        dice: state.dice.slice(), mood: state.mood,
+        stats: { wins: state.stats.wins, losses: state.stats.losses },
+        ownedDice: state.ownedDice.slice(), equippedDice: state.equippedDice
+      };
+    }
+  };
+})();
+</script>
+</body>
+</html>
