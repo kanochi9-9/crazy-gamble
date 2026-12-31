@@ -148,12 +148,14 @@
 
   /* ---------- die & skins ---------- */
   .die{
-    width:clamp(84px,24vw,118px);aspect-ratio:1;border-radius:19%;position:relative;overflow:hidden;
+    width:clamp(84px,24vw,118px);aspect-ratio:1;border-radius:26%;position:relative;overflow:hidden;
     display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
-    padding:13%;flex:0 0 auto;
-    box-shadow:0 8px 18px rgba(0,0,0,.7),inset 0 -5px 10px rgba(0,0,0,.2);
+    padding:15%;flex:0 0 auto;
+    box-shadow:0 10px 20px rgba(0,0,0,.55),inset 0 -6px 12px rgba(0,0,0,.14),inset 0 3px 6px rgba(255,255,255,.65);
   }
-  .die .pip{border-radius:50%;align-self:center;justify-self:center;width:82%;aspect-ratio:1;}
+  .die .pip{border-radius:50%;align-self:center;justify-self:center;width:58%;aspect-ratio:1;position:relative;}
+  .die .pip.on::after{content:"";position:absolute;left:18%;top:12%;width:34%;height:26%;
+    border-radius:50%;background:rgba(255,255,255,.75);transform:rotate(-18deg);}
   .die .q{grid-column:1/4;grid-row:1/4;display:flex;align-items:center;justify-content:center;
     font-family:Georgia,serif;font-weight:700;font-size:clamp(40px,12vw,58px);}
   .die.rolling{animation:roll .62s cubic-bezier(.3,.7,.4,1);}
@@ -164,9 +166,12 @@
     80%{transform:rotate(335deg) translate(3px,-3px) scale(1.03);}
     100%{transform:rotate(360deg) translate(0,0) scale(1);}
   }
-  .die.skin-default{background:linear-gradient(145deg,#ffffff,#e9e2cf);}
-  .die.skin-default .pip.on{background:#17171c;box-shadow:inset 0 1px 2px rgba(0,0,0,.7);}
-  .die.skin-default .pip.on.red{background:#c8102e;}
+  .die.skin-default{background:linear-gradient(145deg,#ffffff,#f6ecd9);}
+  .die.skin-default .pip.on{background:radial-gradient(circle at 35% 30%,#55555f,#26262e 70%);
+    box-shadow:0 2px 4px rgba(0,0,0,.25),inset 0 -2px 3px rgba(0,0,0,.35);}
+  .die.skin-default .pip.on.red{width:88%;
+    background:radial-gradient(circle at 35% 30%,#ff8fa3,#e63950 65%,#b3122e);
+    box-shadow:0 3px 6px rgba(179,18,46,.35),inset 0 -3px 5px rgba(120,0,25,.35);}
   .die.skin-default .q{color:#8a6d1f;}
 
   .die.skin-gold{background:linear-gradient(145deg,#fff3b0,#f3d97b 30%,#d4af37 58%,#9a7b24 85%,#e8c95c);
