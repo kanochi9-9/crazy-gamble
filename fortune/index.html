@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ゆとりの毎日占い | CRAZY GAMBLE</title>
-<meta name="description" content="時音ゆとりが占う、12星座ランキングと今日の暇つぶし度。毎日更新、スマホで無料。">
+<meta name="description" content="時音ゆとりが占う、12星座ランキングと今日の退屈度。毎日更新、スマホで無料。">
 <meta property="og:title" content="ゆとりの毎日占い">
-<meta property="og:description" content="今日の1位は何座？ラッキーアイテムと暇つぶし度をゆとりが占います。">
+<meta property="og:description" content="今日の1位は何座？ラッキーアイテムと退屈度をゆとりが占います。">
 <meta property="og:image" content="https://kanochi9-9.github.io/crazy-gamble/og.jpg">
 <meta property="og:url" content="https://kanochi9-9.github.io/crazy-gamble/fortune/">
 <style>
@@ -28,30 +28,19 @@ h1{text-align:center;font-size:30px;letter-spacing:.08em;color:#ffe9a8;text-shad
 .meter div{height:100%;background:linear-gradient(90deg,#7aa2ff,#ffd97a,#ff9ecb);border-radius:999px;transition:width 1s ease}
 .meter-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
 .meter-num{font-size:30px;font-weight:800;color:#ffd97a}
-.grid2{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
-.mini{background:rgba(255,255,255,.06);border:1px solid rgba(185,196,238,.28);border-radius:18px;padding:14px;text-align:center}
-.mini .lab{font-size:12px;color:#b9c4ee}
-.mini .val{font-size:20px;font-weight:800;color:#ffe9a8;margin-top:4px;line-height:1.35}
-.mini a{font-size:13px}
-.signs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.signs button{background:rgba(255,255,255,.07);color:#f5eeda;border:1px solid rgba(185,196,238,.35);border-radius:12px;padding:9px 2px;font-size:13px;cursor:pointer}
-.signs button.on{background:linear-gradient(180deg,#ffe9a8,#f5c451);color:#3a2a00;font-weight:800;border-color:#ffe9a8}
-.mine{margin-top:14px;background:linear-gradient(180deg,rgba(255,217,122,.16),rgba(255,255,255,.05));border:1px solid rgba(255,217,122,.6);border-radius:16px;padding:16px;text-align:center}
-.mine .rank{font-size:15px;color:#ffd97a;font-weight:800}
-.mine .name{font-size:28px;font-weight:900;margin:2px 0}
-.stars{font-size:24px;color:#ffd97a;letter-spacing:.15em}
-.mine .row{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:8px;font-size:14px}
-.mine .advice{margin-top:10px;font-size:15px;line-height:1.6}
 ol.rank{list-style:none}
 ol.rank li{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid rgba(185,196,238,.18);font-size:15px}
 ol.rank li:last-child{border-bottom:none}
 ol.rank .n{width:34px;text-align:center;font-weight:900;color:#b9c4ee}
 ol.rank .s{flex:1;font-weight:700;white-space:nowrap}
 ol.rank .st{color:#ffd97a;font-size:13px;letter-spacing:.08em}
-ol.rank .it{color:#b9c4ee;font-size:12px;text-align:right;max-width:38%}
+ol.rank .it{display:block;color:#b9c4ee;font-size:12px;margin-top:3px}
 ol.rank li.first{background:linear-gradient(90deg,rgba(255,217,122,.28),rgba(255,217,122,.05));border:1px solid rgba(255,217,122,.7);border-radius:14px;padding:14px 10px;font-size:19px}
 ol.rank li.first .n{color:#ffd97a;font-size:24px}
-ol.rank li.me{outline:2px solid #ff9ecb;border-radius:12px}
+ol.rank li.first .luck{font-size:13px}
+.luck{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:#b9c4ee;margin-top:3px}
+.luck b{color:#ffd97a;font-weight:700;letter-spacing:0}
+.rank-main{flex:1;min-width:0}
 .share{display:block;width:100%;margin-top:18px;background:#000;color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:15px;font-size:17px;font-weight:800;cursor:pointer}
 .note{text-align:center;color:#8d99c9;font-size:12px;margin-top:16px;line-height:1.7}
 </style>
@@ -69,21 +58,12 @@ ol.rank li.me{outline:2px solid #ff9ecb;border-radius:12px}
 </div>
 
 <div class="card">
-<h2>🎈 今日の暇つぶし度</h2>
+<h2>🥱 今日の退屈度</h2>
 <div class="meter-row"><span id="meterLab"></span><span class="meter-num" id="meterNum"></span></div>
 <div class="meter"><div id="meterBar" style="width:0%"></div></div>
 <p style="margin-top:8px;font-size:14px" id="meterMsg"></p>
 </div>
 
-<div class="grid2">
-<div class="mini"><div class="lab">🪙 今日のラッキーチップ数</div><div class="val" id="chips"></div><div style="font-size:12px;color:#b9c4ee">ベットの参考にどうぞ</div></div>
-</div>
-
-<div class="card">
-<h2>⭐ あなたの星座は？</h2>
-<div class="signs" id="signs"></div>
-<div class="mine" id="mine"></div>
-</div>
 
 
 
@@ -100,35 +80,22 @@ const rnd=seedRand(key*7919+13);
 const order=SIGNS.map((s,i)=>i);
 for(let i=order.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
 const lastItem=ITEMS[Math.floor(rnd()*ITEMS.length)];
-const data=order.map((si,rank)=>({sign:si,rank:rank+1}));
-const bySign={};data.forEach(d=>bySign[d.sign]=d);
+const data=order.map((si,rank)=>{const base=5-Math.floor(rank/3);const luck=[0,1,2].map(()=>Math.max(1,Math.min(5,base+(rnd()<.35?1:rnd()<.3?-1:0))));return{sign:si,rank:rank+1,luck}});
 const hima=55+Math.floor(rnd()*46);
-const chips=[7,11,21,33,77,100,111,222,333,500,777,1000][Math.floor(rnd()*12)];
 const speech=SPEECH[Math.floor(rnd()*SPEECH.length)];
 const wd="日月火水木金土"[now.getDay()];
 document.getElementById("date").textContent=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日（${wd}）の運勢`;
 document.getElementById("speech").innerHTML=`<b>ゆとり：</b>${speech}`;
 document.getElementById("meterNum").textContent=hima+"%";
-document.getElementById("meterLab").textContent=hima>=90?"暇つぶし大吉日！":hima>=75?"かなり良い日":hima>=60?"なかなかの日":"のんびり行こう";
-document.getElementById("meterMsg").textContent=hima>=90?"今日は遊ぶほど運気が上がる日。全力で暇つぶししよう！":hima>=75?"ゲームも音楽も楽しめる日。気になるものからどうぞ。":hima>=60?"ほどよく遊んで、ほどよく休むのが吉。":"今日は無理せず昼寝も選択肢。占いだけ見て帰ってもOK。";
+document.getElementById("meterLab").textContent=hima>=90?"退屈MAX…！":hima>=75?"かなり退屈":hima>=60?"ほどほどに退屈":"あんまり退屈じゃない";
+document.getElementById("meterMsg").textContent=hima>=90?"今日は退屈が強い日。何か面白いことを見つけにいこう。":hima>=75?"退屈しやすい日。音楽でもゲームでも、気になるものからどうぞ。":hima>=60?"ほどよく退屈、ほどよくのんびり。無理せず過ごすのが吉。":"今日は退屈しにくい日。そのままのペースで大丈夫。";
 requestAnimationFrame(()=>document.getElementById("meterBar").style.width=hima+"%");
-document.getElementById("chips").textContent=chips.toLocaleString()+" 枚";
-let my=parseInt(localStorage.getItem("yutori-fortune-sign")||"-1",10);
-const signsEl=document.getElementById("signs");
-SIGNS.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s[1]+" "+s[0];b.onclick=()=>{my=i;localStorage.setItem("yutori-fortune-sign",String(i));render()};signsEl.appendChild(b)});
-function render(){
-[...signsEl.children].forEach((b,i)=>b.classList.toggle("on",i===my));
-const mine=document.getElementById("mine");
-if(my<0){mine.innerHTML=`<div class="advice">星座を選ぶと、今日の運勢を大きく表示します。<br>選んだ星座は覚えておくよ。</div>`}
-else{const d=bySign[my];mine.innerHTML=`<div class="rank">今日は ${d.rank} 位</div><div class="name">${SIGNS[my][1]} ${SIGNS[my][0]}</div>`+(d.rank===12?`<div class="advice">🍀 ラッキーアイテムは「${lastItem}」<br>これを持てば大丈夫、きっと良い日になるよ。</div>`:"")}
-document.getElementById("ranking").innerHTML=data.map(d=>`<li class="${d.rank===1?"first":""} ${d.sign===my?"me":""}"><span class="n">${d.rank===1?"👑":d.rank}</span><span class="s">${SIGNS[d.sign][1]} ${SIGNS[d.sign][0]}</span>${d.rank===12?`<span class="it">🍀 ラッキーアイテム「${lastItem}」</span>`:""}</li>`).join("");
-}
-render();
+const star=n=>"⭐︎".repeat(n)+"☆".repeat(5-n);
+document.getElementById("ranking").innerHTML=data.map(d=>`<li class="${d.rank===1?"first":""}"><span class="n">${d.rank===1?"👑":d.rank}</span><span class="rank-main"><span class="s">${SIGNS[d.sign][1]} ${SIGNS[d.sign][0]}</span><span class="luck"><span>金 <b>${star(d.luck[0])}</b></span><span>仕事 <b>${star(d.luck[1])}</b></span><span>恋愛 <b>${star(d.luck[2])}</b></span>${d.rank===12?`<span class="it">🍀 ラッキーアイテム「${lastItem}」</span>`:""}</span></span></li>`).join("");
 document.getElementById("share").onclick=()=>{
 const first=SIGNS[data[0].sign][0];
 const last=SIGNS[data[11].sign][0];
-let t=`🌙ゆとりの毎日占い（${now.getMonth()+1}/${now.getDate()}）\n今日の1位は${first}！最下位の${last}はラッキーアイテム「${lastItem}」で運気アップ🍀\n暇つぶし度${hima}%`;
-if(my>=0)t+=`\n私の${SIGNS[my][0]}は${bySign[my].rank}位でした⭐`;
+let t=`🌙ゆとりの毎日占い（${now.getMonth()+1}/${now.getDate()}）\n今日の1位は${first}！最下位の${last}はラッキーアイテム「${lastItem}」で運気アップ🍀\n退屈度${hima}%`;
 t+=`\n#ゆとりの毎日占い #暇つぶし`;
 window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(t)+"&url="+encodeURIComponent("https://kanochi9-9.github.io/crazy-gamble/fortune/"),"_blank");
 };
