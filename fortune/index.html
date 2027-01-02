@@ -73,6 +73,12 @@ ol.rank li.mine{background:linear-gradient(90deg,rgba(255,158,203,.3),rgba(255,1
 /* プチュン: 真っ黒 */
 #fx.blackout{background:#000}
 #fx.blackout .stage,#fx.blackout .fx-skip{opacity:0}
+/* プチュンの瞬間: 横一線の光＋十字星型フレア（白〜紫） */
+.puchun-flare{position:absolute;left:50%;top:50%;width:130px;height:130px;transform:translate(-50%,-50%);z-index:5;pointer-events:none;animation:flareIn .16s ease-out both}
+.puchun-flare::before{content:"";position:absolute;left:50%;top:50%;width:100vw;height:2px;transform:translate(-50%,-50%);background:linear-gradient(90deg,rgba(140,80,255,.25) 0%,rgba(180,130,255,.9) 30%,#ffffff 50%,rgba(180,130,255,.9) 70%,rgba(140,80,255,.25) 100%);box-shadow:0 0 10px 2px rgba(190,140,255,.95),0 0 36px 8px rgba(130,70,255,.55)}
+.puchun-flare::after{content:"";position:absolute;left:50%;top:50%;width:2px;height:42vh;transform:translate(-50%,-50%);background:linear-gradient(180deg,transparent 0%,rgba(180,130,255,.85) 32%,#ffffff 50%,rgba(180,130,255,.85) 68%,transparent 100%);box-shadow:0 0 10px 2px rgba(190,140,255,.9),0 0 32px 7px rgba(130,70,255,.5)}
+.puchun-flare svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(190,140,255,.95)) drop-shadow(0 0 34px rgba(130,70,255,.7))}
+@keyframes flareIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.25,.6)}55%{opacity:1;transform:translate(-50%,-50%) scale(1.12,1)}100%{opacity:1;transform:translate(-50%,-50%) scale(1,1)}}
 /* 金色の光 */
 #fx.gold{background:radial-gradient(circle at 50% 45%,#fff6d8 0%,#ffd94d 34%,#b8860b 68%,#3a2a00 100%)}
 #fx.gold .big-rank{color:#7a5200;text-shadow:0 2px 0 #fff6d8,0 6px 34px rgba(255,190,0,.8)}
@@ -193,7 +199,12 @@ const fx=document.getElementById("fx"),fxStage=document.getElementById("fxStage"
 let timers=[],phase="idle",myRank=0;
 function later(fn,ms){timers.push(setTimeout(fn,ms));}
 function clearTimers(){timers.forEach(clearTimeout);timers=[];}
-function clearFxDecor(){fx.querySelectorAll(".star-dot,.confetti,.burst-ring").forEach(el=>el.remove());}
+function clearFxDecor(){fx.querySelectorAll(".star-dot,.confetti,.burst-ring,.puchun-flare").forEach(el=>el.remove());}
+function addPuchunFlare(){
+  const d=document.createElement("div");d.className="puchun-flare";
+  d.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="pfCore"><stop offset="0%" stop-color="#ffffff"/><stop offset="18%" stop-color="#efe6ff"/><stop offset="45%" stop-color="rgba(170,115,255,.55)"/><stop offset="100%" stop-color="rgba(140,80,255,0)"/></radialGradient></defs><path d="M100 0 Q102.5 97.5 200 100 Q102.5 102.5 100 200 Q97.5 102.5 0 100 Q97.5 97.5 100 0 Z" fill="url(#pfCore)"/><circle cx="100" cy="100" r="7" fill="#ffffff"/></svg>`;
+  fx.appendChild(d);
+}
 function addStars(){
   for(let i=0;i<36;i++){
     const d=document.createElement("div");d.className="star-dot";d.textContent="✦";
@@ -218,13 +229,13 @@ function reveal(){
   fxSkip.style.display="none";
   const signName=SIGNS[mySign][0],sym=SIGNS[mySign][1];
   let cls,extra="";
-  if(myRank<=3){cls="gold";extra=`<div class="fx-msg" style="color:#7a5200;text-shadow:0 1px 0 #fff6d8">${myRank===1?"👑 今日の1位！":"✨ 大当たり級の運勢！"}</div>`;}
+  if(myRank<=3){cls="gold";extra="";} /* 金背景は順位と星座名のみ */
   else if(myRank<=9){cls="red";extra=`<div class="fx-msg">今日もいい日になりそう</div>`;}
   else{cls="plain";extra=myRank===12
     ?`<div><span class="fx-item">🍀 ラッキーアイテム「${lastItem}」を持ってね</span></div>`
     :`<div class="fx-msg" style="color:#b9c4ee">のんびりいこう</div>`;}
   fx.className="on "+cls;
-  fxStage.innerHTML=`<div class="${myRank<=9?"popin":"fadein"}"><div class="big-sign">${sym} ${signName}</div><div class="big-rank">${myRank}位</div>${extra}<div class="fx-tap">タップでランキングを見る 👇</div></div>`;
+  fxStage.innerHTML=`<div class="${myRank<=9?"popin":"fadein"}"><div class="big-sign">${sym} ${signName}</div><div class="big-rank">${myRank}位</div>${extra}${myRank<=3?"":`<div class="fx-tap">タップでランキングを見る 👇</div>`}</div>`;
   if(myRank<=3)addConfetti();
   soundFor(myRank);
 }
@@ -240,8 +251,9 @@ function startFx(){
     later(()=>{fxStage.innerHTML=`<div class="fx-sign pulsing">${sym} ${signName}</div><div class="fx-msg">ドキドキ…💓</div>`;tone(660,0,.25,"triangle",.06);},1600);
     later(()=>{fxStage.innerHTML=`<div class="fx-sign pulsing">${sym} ${signName}</div><div class="fx-msg">きたきたきた…！🔥</div>`;tone(880,0,.3,"triangle",.07);},2700);
     later(()=>{fx.className="on blackout";clearFxDecor();tone(120,0,.25,"square",.05);},3400);
-    later(()=>{fx.className="on gold";fxStage.innerHTML=`<div class="fx-msg popin" style="color:#7a5200;font-size:30px;text-shadow:0 1px 0 #fff6d8">✨ プチュン ✨</div>`;addConfetti();tone(1568,0,.6,"triangle",.09);},4200);
-    later(reveal,5000);
+    /* プチュン: 真っ黒に横一線の光＋十字フレア → そのまま順位表示 */
+    later(()=>{addPuchunFlare();tone(2093,0,.7,"sine",.07);},3950);
+    later(reveal,4750);
   }else if(myRank<=9){
     /* 青→赤 煽り */
     fx.className="on aori";addStars();
