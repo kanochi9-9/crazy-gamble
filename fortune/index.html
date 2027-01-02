@@ -47,7 +47,8 @@ ol.rank li.first .n{color:#ffd97a;font-size:24px}
 ol.rank li.mine{background:linear-gradient(90deg,rgba(255,158,203,.3),rgba(255,158,203,.06));border:2px solid #ff9ecb;border-radius:14px;padding-left:8px;padding-right:8px}
 .you{background:#ff9ecb;color:#4a1030;font-size:11px;font-weight:900;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
 .luck{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:#b9c4ee;margin-top:3px}
-.luck b{color:#ffd97a;font-weight:700;letter-spacing:0}
+.luck b{color:#ffd97a;font-weight:700;letter-spacing:0;font-size:12.5px}
+.luck .st-off{color:#5f6ca3}
 .rank-main{flex:1;min-width:0}
 .share{display:block;width:100%;margin-top:18px;background:#000;color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:15px;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
 .again{display:block;width:100%;margin-top:10px;background:transparent;color:#ffd97a;border:1px solid rgba(255,217,122,.5);border-radius:999px;padding:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
@@ -148,7 +149,7 @@ document.getElementById("speech").innerHTML=`<b>ゆとり：</b>${speech}`;
 document.getElementById("meterNum").textContent=hima+"%";
 document.getElementById("meterLab").textContent=hima>=90?"退屈MAX…！":hima>=75?"かなり退屈":hima>=60?"ほどほどに退屈":"あんまり退屈じゃない";
 document.getElementById("meterMsg").textContent=hima>=90?"今日は退屈が強い日。何か面白いことを見つけにいこう。":hima>=75?"退屈しやすい日。音楽でもゲームでも、気になるものからどうぞ。":hima>=60?"ほどよく退屈、ほどよくのんびり。無理せず過ごすのが吉。":"今日は退屈しにくい日。そのままのペースで大丈夫。";
-const star=n=>"⭐︎".repeat(n)+"☆".repeat(5-n);
+const star=n=>`<span class="st-on">${"★".repeat(n)}</span><span class="st-off">${"☆".repeat(5-n)}</span>`;
 
 /* 星座選択 */
 let mySign=-1;
@@ -233,12 +234,13 @@ function startFx(){
   fx.className="on";fxSkip.style.display="block";
   const signName=SIGNS[mySign][0],sym=SIGNS[mySign][1];
   if(myRank<=3){
-    /* プチュン: 星空で煽る→暗転→金色の光→順位 */
-    addStars();
-    fxStage.innerHTML=`<div class="fx-sign pulsing">${sym} ${signName}</div><div class="fx-msg">ゆとりが星を読み取り中…🌙</div>`;
-    later(()=>{fxStage.innerHTML=`<div class="fx-sign pulsing">${sym} ${signName}</div><div class="fx-msg">……ん？　これは……！</div>`;tone(880,0,.3,"triangle",.06);},1800);
-    later(()=>{fx.className="on blackout";clearFxDecor();tone(120,0,.25,"square",.05);},3000);
-    later(()=>{fx.className="on gold";fxStage.innerHTML=`<div class="fx-msg popin" style="color:#7a5200;font-size:30px;text-shadow:0 1px 0 #fff6d8">✨ プチュン ✨</div>`;addConfetti();tone(1568,0,.6,"triangle",.09);},3900);
+    /* プチュン: 4〜9位と同じ青→紫→赤の煽りの途中でブラックアウト→金色の光→順位 */
+    fx.className="on aori";addStars();
+    fxStage.innerHTML=`<div class="fx-sign pulsing">${sym} ${signName}</div><div class="fx-msg">運勢、上がってきてる…？</div>`;
+    later(()=>{fxStage.innerHTML=`<div class="fx-sign pulsing">${sym} ${signName}</div><div class="fx-msg">ドキドキ…💓</div>`;tone(660,0,.25,"triangle",.06);},1600);
+    later(()=>{fxStage.innerHTML=`<div class="fx-sign pulsing">${sym} ${signName}</div><div class="fx-msg">きたきたきた…！🔥</div>`;tone(880,0,.3,"triangle",.07);},2700);
+    later(()=>{fx.className="on blackout";clearFxDecor();tone(120,0,.25,"square",.05);},3400);
+    later(()=>{fx.className="on gold";fxStage.innerHTML=`<div class="fx-msg popin" style="color:#7a5200;font-size:30px;text-shadow:0 1px 0 #fff6d8">✨ プチュン ✨</div>`;addConfetti();tone(1568,0,.6,"triangle",.09);},4200);
     later(reveal,5000);
   }else if(myRank<=9){
     /* 青→赤 煽り */
